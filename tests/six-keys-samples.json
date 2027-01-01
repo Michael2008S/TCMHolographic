@@ -1,0 +1,242 @@
+{
+  "entry_path": "prompts/six-keys.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "examples": [
+          ["html_exists","button#mkMode2"]
+        ]
+      }
+    },
+    {
+      "id": "samples",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMode2",
+          "value": "mkMode2"
+        }
+      },
+      "checks": {
+        "examples": [
+          ["html_text","span#mkLabel","=","十九病机 · 选五例"],
+          ["html_text","span#mkTopic","=","风掉眩"],
+          ["html_text","span#mkCenter","=","肝"],
+          ["html_exists","button#mkCase0"],
+          ["html_exists","button#mkCase1"],
+          ["html_exists","button#mkCase2"],
+          ["html_exists","button#mkCase3"],
+          ["html_exists","button#mkCase4"]
+        ]
+      }
+    },
+    {
+      "id": "fast",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "samples#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer0",
+          "value": "mkAnswer0"
+        }
+      },
+      "checks": {
+        "examples": [
+          ["html_text","span#mkMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "wait",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fast#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer1",
+          "value": "mkAnswer1"
+        }
+      },
+      "checks": {
+        "examples": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "cold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wait#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkCase1",
+          "value": "mkCase1"
+        }
+      },
+      "checks": {
+        "cold": [
+          ["html_text","span#mkTopic","=","寒收引"],
+          ["html_text","span#mkCenter","=","肾"],
+          ["html_text","span#mkMark","=","尚未作答"],
+          ["html_count","span#mkObserved","=",0]
+        ]
+      }
+    },
+    {
+      "id": "cold-pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer0",
+          "value": "mkAnswer0"
+        }
+      },
+      "checks": {
+        "cold": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "pain",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cold-pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkCase2",
+          "value": "mkCase2"
+        }
+      },
+      "checks": {
+        "pain": [
+          ["html_text","span#mkTopic","=","痛痒疮"],
+          ["html_text","span#mkCenter","=","心"],
+          ["html_text","span#mkMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "pain-order",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pain#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer1",
+          "value": "mkAnswer1"
+        }
+      },
+      "checks": {
+        "pain": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "damp",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pain-order#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkCase3",
+          "value": "mkCase3"
+        }
+      },
+      "checks": {
+        "damp": [
+          ["html_text","span#mkTopic","=","湿肿满"],
+          ["html_text","span#mkCenter","=","脾"],
+          ["html_text","span#mkMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "damp-strength",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "damp#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer1",
+          "value": "mkAnswer1"
+        }
+      },
+      "checks": {
+        "damp": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "wind",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "damp-strength#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkCase4",
+          "value": "mkCase4"
+        }
+      },
+      "checks": {
+        "wind": [
+          ["html_text","span#mkTopic","=","暴强直"],
+          ["html_text","span#mkCenter","=","风"],
+          ["html_text","span#mkMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "category",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wind#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer0",
+          "value": "mkAnswer0"
+        }
+      },
+      "checks": {
+        "wind": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    }
+  ]
+}

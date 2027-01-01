@@ -1,0 +1,301 @@
+{
+  "entry_path": "prompts/six-timing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfName","=","太阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_exists","button#tfName2"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName2",
+          "value": "tfName2"
+        }
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfName","=","厥阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfOutline",
+          "value": "tfOutline"
+        }
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfHost","=","六经提纲"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfEvidence",
+          "value": "tfEvidence"
+        }
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfHost","=","同症异机对读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfGates",
+          "value": "tfGates"
+        }
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfHost","=","三阴三阳开合枢"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfPhases",
+          "value": "tfPhases"
+        }
+      },
+      "checks": {
+        "early": [
+          ["html_text","span#tfHost","=","六经时相辨析"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfKeys",
+          "value": "tfKeys"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text","span#tfHost","=","病机关键条件"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfContext",
+          "value": "tfContext"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text","span#tfHost","=","四时脉与方论异读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "spatial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSpatial",
+          "value": "tfSpatial"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text","span#tfHost","=","六经三维辨读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text","span#tfBranch","=","卯"],
+          ["html_text","span#tfGua","=","大壮"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text","span#tfHost","=","六经时相对读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfBack",
+          "value": "tfBack"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#tfHost","=","六经提纲"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#tfHost","=","时序藏象"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName5",
+          "value": "tfName5"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#tfName","=","阳明"],
+          ["html_text","span#tfBranch","=","申"],
+          ["html_text","span#tfGua","=","否"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#tfHost","=","十二消息"],
+          ["html_text","span#tfClock","=","16:00"]
+        ]
+      }
+    }
+  ]
+}

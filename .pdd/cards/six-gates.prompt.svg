@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="726" viewBox="0 0 920 726" role="img"><title>Inputs, outputs and dependencies of prompts/six-gates</title><style>.f10{fill:#0F172A}.f11{fill:#FFFFFF}.f12{fill:#A5B4C8}.f13{fill:#334155}.f14{fill:#F8FAFC}.f15{fill:#64748B}.f18{fill:#4338CA}.f19{fill:#0F172A}.f1c{fill:#475569}.f1d{fill:#475569}.f1e{fill:#F1F5F9}.f1f{fill:#334155}.f1g{fill:#FFFFFF}.s1a{stroke:#E2E8F0}.s1b{stroke:#CBD5E1}.s1d{stroke:#475569}@media (prefers-color-scheme:dark){.f10{fill:#262C36}.f11{fill:#F0F6FC}.f12{fill:#9DA7B3}.f13{fill:#C9D1D9}.f14{fill:#0D1117}.f15{fill:#8B949E}.f18{fill:#A5B4FC}.f19{fill:#F0F6FC}.f1c{fill:#9DA7B3}.f1d{fill:#9DA7B3}.f1e{fill:#1C2128}.f1f{fill:#C9D1D9}.f1g{fill:#161B22}.s1a{stroke:#30363D}.s1b{stroke:#3D444D}.s1d{stroke:#9DA7B3}}</style>
+<rect x="0.5" y="0.5" width="919" height="725" rx="12" class="f14 s1a"/>
+<rect x="296" y="23" width="328" height="686" rx="10" class="f10" opacity="0.07"/>
+<rect x="295" y="20" width="330" height="686" rx="10" class="f1g s1b"/>
+<path d="M295 56V30A10 10 0 0 1 305 20H615A10 10 0 0 1 625 30V56Z" class="f10"/>
+<line x1="295" y1="106" x2="625" y2="106" class="s1a"/>
+<line x1="295" y1="156" x2="625" y2="156" class="s1a"/>
+<line x1="295" y1="190" x2="625" y2="190" class="s1a"/>
+<line x1="295" y1="240" x2="625" y2="240" class="s1a"/>
+<line x1="295" y1="290" x2="625" y2="290" class="s1a"/>
+<line x1="295" y1="340" x2="625" y2="340" class="s1a"/>
+<line x1="295" y1="390" x2="625" y2="390" class="s1a"/>
+<line x1="295" y1="440" x2="625" y2="440" class="s1a"/>
+<line x1="295" y1="490" x2="625" y2="490" class="s1a"/>
+<line x1="295" y1="524" x2="625" y2="524" class="s1a"/>
+<line x1="295" y1="574" x2="625" y2="574" class="s1a"/>
+<line x1="295" y1="640" x2="625" y2="640" class="s1a"/>
+<rect x="180.2" y="353.23" width="58.8" height="26" rx="6" class="f1e s1b"/>
+<rect x="681" y="60.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="118" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="160" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="202" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="252" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="302" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="352" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="402" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="452" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="494" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="536" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="594" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="652.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<g fill="none" stroke-width="1.5">
+<path d="M239 366.23C263 366.23 263 81 287 81M239 366.23C263 366.23 263 131 287 131M239 366.23C263 366.23 263 173 287 173M239 366.23C263 366.23 263 215 287 215M239 366.23C263 366.23 263 265 287 265M239 366.23C263 366.23 263 315 287 315M239 366.23C263 366.23 263 365 287 365M239 366.23C263 366.23 263 415 287 415M239 366.23C263 366.23 263 465 287 465M239 366.23C263 366.23 263 507 287 507M239 366.23C263 366.23 263 549 287 549M239 366.23C263 366.23 263 607 287 607M239 366.23C263 366.23 263 673 287 673M625 81H673M625 131H673M625 173H673M625 215H673M625 265H673M625 315H673M625 365H673M625 415H673M625 465H673M625 507H673M625 549H673M625 607H673M625 673H673" class="s1d"/>
+</g>
+<path d="M294 131l-8 -5v10zM294 173l-8 -5v10zM294 215l-8 -5v10zM294 265l-8 -5v10zM294 315l-8 -5v10zM294 365l-8 -5v10zM294 415l-8 -5v10zM294 465l-8 -5v10zM294 507l-8 -5v10zM294 549l-8 -5v10zM294 607l-8 -5v10zM294 673l-8 -5v10zM294 81l-8 -5v10zM680 131l-8 -5v10zM680 173l-8 -5v10zM680 215l-8 -5v10zM680 265l-8 -5v10zM680 315l-8 -5v10zM680 365l-8 -5v10zM680 415l-8 -5v10zM680 465l-8 -5v10zM680 507l-8 -5v10zM680 549l-8 -5v10zM680 607l-8 -5v10zM680 673l-8 -5v10zM680 81l-8 -5v10z" class="f1d"/>
+<circle cx="239" cy="366.23" r="3" class="f1d"/>
+<circle cx="625" cy="81" r="3" class="f1d"/>
+<circle cx="625" cy="131" r="3" class="f1d"/>
+<circle cx="625" cy="173" r="3" class="f1d"/>
+<circle cx="625" cy="215" r="3" class="f1d"/>
+<circle cx="625" cy="265" r="3" class="f1d"/>
+<circle cx="625" cy="315" r="3" class="f1d"/>
+<circle cx="625" cy="365" r="3" class="f1d"/>
+<circle cx="625" cy="415" r="3" class="f1d"/>
+<circle cx="625" cy="465" r="3" class="f1d"/>
+<circle cx="625" cy="507" r="3" class="f1d"/>
+<circle cx="625" cy="549" r="3" class="f1d"/>
+<circle cx="625" cy="607" r="3" class="f1d"/>
+<circle cx="625" cy="673" r="3" class="f1d"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<g font-size="11.5" text-anchor="end" class="f12"><text x="609" y="43">13 controls</text></g>
+<g font-size="11" font-weight="700" class="f15"><text x="309" y="77.5">1</text><text x="309" y="127.5">2</text><text x="309" y="177.5">3</text><text x="309" y="211.5">4</text><text x="309" y="261.5">5</text><text x="309" y="311.5">6</text><text x="309" y="361.5">7</text><text x="309" y="411.5">8</text><text x="309" y="461.5">9</text><text x="309" y="511.5">10</text><text x="309" y="545.5">11</text><text x="309" y="595.5">12</text><text x="309" y="661.5">13</text></g>
+<g font-size="12.5" font-weight="700" class="f19"><text x="331" y="77.5">太阴、少阴、厥阴、少阳、太阳、阳明<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="127.5">同组、交接、表里、排行、同名<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="177.5">遮名辨字、揭示分工<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtMask</tspan></text><text x="331" y="211.5">能、依据不足<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtGuess0,</tspan></text><text x="331" y="261.5">释放／收藏、收藏／释放、都向外<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="311.5">收起解释、失调举例<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtClose,</tspan></text><text x="331" y="361.5">阳明 → 太阴、厥阴 → 太阳<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtFlow0,</tspan></text><text x="331" y="411.5">能、不能<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtCheck0,</tspan></text><text x="331" y="461.5">手经、足经<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#gtLimb0,</tspan></text><text x="331" y="511.5">试读三支<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olHour0, button#olHour2</tspan></text><text x="331" y="545.5">查本经提纲、同症异机对读<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="595.5">看时相对读、带到天人时序、带到医易同观<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="661.5">看六子六经、看气机推演、返回<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f18"><text x="180.2" y="43">INPUTS</text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f1f"><text x="681" y="43">OUTPUTS</text></g>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">
+<g font-size="13.5" font-weight="700" class="f11"><text x="311" y="43">prompts/six-gates</text></g>
+<g font-size="11" class="f1c"><text x="331" y="93.5">button#gtName0, button#gtName5</text><text x="331" y="143.5">button#gtMode0, button#gtMode4</text><text x="331" y="227.5">button#gtGuess1</text><text x="331" y="277.5">button#gtAnswer0, button#gtAnswer2</text><text x="331" y="327.5">button#gtExample</text><text x="331" y="377.5">button#gtFlow1</text><text x="331" y="427.5">button#gtCheck1</text><text x="331" y="477.5">button#gtLimb1</text><text x="331" y="561.5">button#gtOutline, button#gtEvidence</text><text x="331" y="611.5">button#olGrid, button#olTime,</text><text x="331" y="627.5">button#olYi</text><text x="331" y="677.5">button#olFamily, button#gtMotion,</text><text x="331" y="693.5">button#gtBack</text></g>
+<g font-size="11.5" class="f13"><text x="191.2" y="370.23">click</text><text x="692" y="77.5">state.name,</text><text x="692" y="92.5">state.branch, state.turn</text><text x="692" y="135">state.mode, state.turn</text><text x="692" y="177">state.masked, state.guess</text><text x="692" y="219">state.guess</text><text x="692" y="269">state.answer, state.open</text><text x="692" y="319">state.open, state.example</text><text x="692" y="369">state.turn</text><text x="692" y="419">state.check</text><text x="692" y="469">state.limb</text><text x="692" y="511">state.branch</text><text x="692" y="553">state.view</text><text x="692" y="611">state.view, state.clock</text><text x="692" y="669.5">state.view, state.name,</text><text x="692" y="684.5">state.branch</text></g>
+</g>
+</svg>

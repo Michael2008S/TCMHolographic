@@ -1,0 +1,326 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "covered": [
+          ["html_exists","button#cxMode3"]
+        ]
+      }
+    },
+    {
+      "id": "mask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMode3",
+          "value": "cxMode3"
+        }
+      },
+      "checks": {
+        "covered": [
+          ["html_text","span#cxCount","=","1 / 6"],
+          ["html_text","span#cxTask","=","提纲把微、细与睡意并读的是哪一行？"],
+          ["html_exists","button#cxGuess0"],
+          ["html_exists","button#cxGuess1"],
+          ["html_exists","button#cxGuess2"],
+          ["html_exists","button#cxGuess3"],
+          ["html_exists","button#cxGuess4"],
+          ["html_exists","button#cxGuess5"],
+          ["html_count","span#cxName","=",0],
+          ["html_count","span#cxResult","=",0],
+          ["html_count","span#cxGua","=",0],
+          ["html_count","span#cxRecord","=",0],
+          ["html_count","button#cxTrace","=",0],
+          ["html_count","button#cxShow","=",0],
+          ["html_count","button#cxOutline","=",0]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxGuess0",
+          "value": "cxGuess0"
+        }
+      },
+      "checks": {
+        "first-try": [
+          ["html_attr","button#cxGuess0","aria-pressed","=","true"],
+          ["html_exists","button#cxHint"],
+          ["html_exists","button#cxShow"],
+          ["html_count","span#cxResult","=",0]
+        ]
+      }
+    },
+    {
+      "id": "hint",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxHint",
+          "value": "cxHint"
+        }
+      },
+      "checks": {
+        "first-try": [
+          ["html_text","span#cxHelp","=","先拆脉词，再找另一项感受"],
+          ["html_count","span#cxResult","=",0]
+        ]
+      }
+    },
+    {
+      "id": "retry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hint#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxGuess1",
+          "value": "cxGuess1"
+        }
+      },
+      "checks": {
+        "first-try": [
+          ["html_attr","button#cxGuess0","aria-pressed","=","false"],
+          ["html_attr","button#cxGuess1","aria-pressed","=","true"],
+          ["html_count","span#cxResult","=",0],
+          ["html_count","span#cxRecord","=",0]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "retry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxShow",
+          "value": "cxShow"
+        }
+      },
+      "checks": {
+        "first-try": [
+          ["html_text","span#cxResult","=","少阴"],
+          ["html_text","span#cxRecord","=","首答太阴 · 末答少阴 · 看过提示"],
+          ["html_exists","button#cxTrace"],
+          ["html_exists","button#cxNext"],
+          ["html_count","button#cxGuess0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxTrace",
+          "value": "cxTrace"
+        }
+      },
+      "checks": {
+        "first-try": [
+          ["html_text","span#cxHost","=","六经提纲"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "continue",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxNext",
+          "value": "cxNext"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_text","span#cxCount","=","2 / 6"],
+          ["html_text","span#cxTask","=","哪一行在另段才补出不渴？"],
+          ["html_count","span#cxRecord","=",0],
+          ["html_count","span#cxResult","=",0],
+          ["html_count","span#cxHelp","=",0],
+          ["html_count","button#cxShow","=",0]
+        ]
+      }
+    },
+    {
+      "id": "guess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "continue#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxGuess0",
+          "value": "cxGuess0"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_exists","button#cxShow"]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "guess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxShow",
+          "value": "cxShow"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_text","span#cxResult","=","太阴"],
+          ["html_text","span#cxRecord","=","首答太阴 · 末答太阴 · 未用提示"],
+          ["html_exists","button#cxTrace"]
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxCol3",
+          "value": "cxCol3"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_attr","button#cxCol3","aria-pressed","=","true"],
+          ["html_text","span#cxCount","=","1 / 6"],
+          ["html_text","span#cxTask","=","提纲把微、细与睡意并读的是哪一行？"],
+          ["html_count","span#cxResult","=",0],
+          ["html_count","span#cxRecord","=",0],
+          ["html_count","button#cxHint","=",0]
+        ]
+      }
+    },
+    {
+      "id": "afternoon",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "change#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxCol9",
+          "value": "cxCol9"
+        }
+      },
+      "checks": {
+        "other-map": [
+          ["html_text","span#cxCount","=","1 / 2"],
+          ["html_text","span#cxTask","=","哪一行提纲要拆读胃、家、实？"]
+        ]
+      }
+    },
+    {
+      "id": "yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "afternoon#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxGuess5",
+          "value": "cxGuess5"
+        }
+      },
+      "checks": {
+        "other-map": [
+          ["html_exists","button#cxShow"]
+        ]
+      }
+    },
+    {
+      "id": "reveal-yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxShow",
+          "value": "cxShow"
+        }
+      },
+      "checks": {
+        "other-map": [
+          ["html_text","span#cxResult","=","阳明"]
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal-yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxNext",
+          "value": "cxNext"
+        }
+      },
+      "checks": {
+        "other-map": [
+          ["html_text","span#cxCount","=","2 / 2"],
+          ["html_text","span#cxTask","=","日晡另段给哪一行增加了条件？"],
+          ["html_count","span#cxResult","=",0],
+          ["html_count","span#cxRecord","=",0],
+          ["html_count","button#cxTrace","=",0]
+        ]
+      }
+    }
+  ]
+}

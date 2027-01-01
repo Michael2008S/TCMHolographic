@@ -4,10 +4,13 @@ import {readingMap} from './timeAtlasReadings.js'
 import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
 import {setupGuide} from './timeAtlasGuide.js'
-import {stage} from './timeAtlasStage.js'
+import {stage,spatialTools} from './timeAtlasStage.js'
 import {setupStudy,studyTopic} from './timeAtlasStudy.js'
 import studyCss from './timeAtlasStudy.css'
 import {setupYi} from './timeAtlasYi.js'
+import {setupSixWindows,takeSixTime} from './timeAtlasSixWindows.js'
+import sixCss from './timeAtlasSixWindows.css'
+import outlineCss from './timeAtlasSixOutlines.css'
 import yiCss from './timeAtlasYi.css'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -37,6 +40,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
  root.innerHTML='<style>'+css+yiCss+studyCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
+ root.querySelector('style').append(sixCss,outlineCss)
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
@@ -61,6 +65,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    resume.drawing=true
    launch({mode:7,version:244,selection:{pattern},returnRow:resume})
  })
+ const sixView=setupSixWindows($,takeSix,()=>spatialTools(getSource()))
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -121,6 +126,7 @@ function body(s){
  shell.style.setProperty('--tide',color)
  for(const b of all('[data-mode]'))on(b,+b.dataset.mode===mode)
  $('trad').hidden=!!mode;$('classic').hidden=mode!==2
+ $('sixEntries').hidden=mode!==0
  $('beam').setAttribute('transform','rotate('+((s.i-3)*15+7.5)+' 300 300)')
  txt('seasonName',seasonNames[s.season]+'季 · '+s.term.longitude+'°')
  txt('termName',s.term.name)
@@ -181,6 +187,7 @@ function clearPersonalComparison(){
  $('versus').hidden=true;txt('diff','');txt('vsname','');txt('swap','')
 }
 function render(){
+ $('sixArrival')?.remove()
  if(mode!==5||!guideView.sharingLocal())clearPersonalComparison()
  $('date').value=dateOf(a.ms);$('hour').value=clock(a.ms)
  txt('datetype',duo?'对照 '+(sel?'B':'A'):type)
@@ -201,6 +208,24 @@ function other(k){return k==='year'?shiftYear(a,1):k==='term'?nextTerm(a):a.ms+d
 function jump(ms,label='手动选时'){
  if(Number.isFinite(ms)){a=read(clamp(ms));duo=null;type=label}
  render()
+}
+function takeSix(destination,branch,name,options){
+ const ms=destination==='time'||destination==='yi'?takeSixTime(a,branch):a.ms
+ guideView.leave()
+ mode=destination==='time'?0:destination==='motion'?3:destination==='study'?7:6
+ let ready
+ if(mode===7)ready=studyView.select(...options)
+ else if(destination==='motion')motionView.example(false,options.motion)
+ else if(destination==='family')yiView.showFamily(name,options)
+ else if(destination==='figure')yiView.showReading(options)
+ else if(mode===6)yiView.showDay()
+ else{feature='sense';layer='hour'}
+ $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
+ $('center').click()
+ if(ms!==a.ms)jump(ms,'六经时相对读')
+ else render()
+ root.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+ return ready
 }
 function stop(){
  yiView.pause()
@@ -254,6 +279,10 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
+ if(sixView.accepts(d)){
+   sixView.open(b,a)
+   return
+ }
  if(b.id==='leave'){shell.close();return}
  if(d.study){studyView.act(b);return}
  if(d.yiJump){
@@ -321,6 +350,7 @@ root.addEventListener('keydown',e=>e.stopPropagation())
 // open shadow roots must only see the main atlas controls in that state.
 function detach(){
  if(shell.open||!host.isConnected)return
+ if($('sixPanel').open)$('sixPanel').close()
  stop();yiView.leaveReading()
  clearPersonalComparison();guideView.end();journal.close();environment.clear();motionView.close();draw?.stop()
  $('tags').replaceChildren();$('leaders').replaceChildren()

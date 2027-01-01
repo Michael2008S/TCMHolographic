@@ -1,0 +1,304 @@
+{
+  "entry_path": "prompts/six-sleep.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "three-words": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_text","span#wmBranch","=","丑"],
+          ["html_text","span#wmGua","=","临"],
+          ["html_text","span#wmForce","=","脉微"],
+          ["html_text","span#wmWidth","=","脉细"],
+          ["html_text","span#wmWant","=","但欲寐"],
+          ["html_count","span#wmReading","=",0],
+          ["html_text","span#wmRecord","=","我有些困。"],
+          ["html_text","span#wmMark","=","未作答"],
+          ["html_count","span#wmWhy","=",0],
+          ["html_exists","button#wmIdea"],
+          ["html_exists","button#wmWord1"],
+          ["html_exists","button#wmMode3"]
+        ]
+      }
+    },
+    {
+      "id": "interpret",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmIdea",
+          "value": "wmIdea"
+        }
+      },
+      "checks": {
+        "three-words": [
+          ["html_text","span#wmReading","=","想睡而难入睡，醒时也难清爽"],
+          ["html_text","span#wmRecord","=","我有些困。"]
+        ]
+      }
+    },
+    {
+      "id": "narrow",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "interpret#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmWord1",
+          "value": "wmWord1"
+        }
+      },
+      "checks": {
+        "one-word": [
+          ["html_count","span#wmWidth","=",0],
+          ["html_text","span#wmForce","=","脉微"],
+          ["html_text","span#wmQuestion","=","眼前的脉词写了哪些方面？"],
+          ["html_text","span#wmMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "narrow#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer0",
+          "value": "wmAnswer0"
+        }
+      },
+      "checks": {
+        "one-word": [
+          ["html_text","span#wmMark","=","再想一想"],
+          ["html_text","span#wmWhy","=","只能查到力度。"]
+        ]
+      }
+    },
+    {
+      "id": "force",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer1",
+          "value": "wmAnswer1"
+        }
+      },
+      "checks": {
+        "one-word": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","只能查到力度。"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "force#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmWord2",
+          "value": "wmWord2"
+        }
+      },
+      "checks": {
+        "one-word": [
+          ["html_count","span#wmWant","=",0],
+          ["html_count","span#wmReading","=",0],
+          ["html_count","span#wmWhy","=",0],
+          ["html_text","span#wmMark","=","未作答"],
+          ["html_count","button#wmIdea","=",0]
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAsk1",
+          "value": "wmAsk1"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmQuestion","=","只看例记，睡着了吗？"],
+          ["html_text","span#wmRecord","=","我有些困。"],
+          ["html_exists","button#wmNote1"],
+          ["html_exists","button#wmNote2"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer0",
+          "value": "wmAnswer0"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","记了困意，没记结果。"]
+        ]
+      }
+    },
+    {
+      "id": "slept",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmNote1",
+          "value": "wmNote1"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmRecord","=","过了一会儿，我睡着了。"],
+          ["html_text","span#wmMark","=","未作答"],
+          ["html_count","span#wmWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "yes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "slept#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer1",
+          "value": "wmAnswer1"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","例记明确写了睡着。"]
+        ]
+      }
+    },
+    {
+      "id": "awake",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmNote2",
+          "value": "wmNote2"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmRecord","=","到这时我一直没睡着。"],
+          ["html_count","span#wmWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "no",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "awake#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer2",
+          "value": "wmAnswer2"
+        }
+      },
+      "checks": {
+        "three-notes": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","例记明确说没睡着。"]
+        ]
+      }
+    },
+    {
+      "id": "only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmOnly",
+          "value": "wmOnly"
+        }
+      },
+      "checks": {
+        "outline-only": [
+          ["html_text","span#wmForce","=","脉微"],
+          ["html_text","span#wmWidth","=","脉细"],
+          ["html_text","span#wmWant","=","但欲寐"],
+          ["html_count","span#wmRecord","=",0],
+          ["html_count","span#wmReading","=",0],
+          ["html_count","span#wmWhy","=",0],
+          ["html_exists","button#wmNote0"],
+          ["html_exists","button#wmIdea"],
+          ["html_count","button#wmHide","=",0]
+        ]
+      }
+    },
+    {
+      "id": "hidden",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "only#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer3",
+          "value": "wmAnswer3"
+        }
+      },
+      "checks": {
+        "outline-only": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","例记已经收起。"]
+        ]
+      }
+    }
+  ]
+}

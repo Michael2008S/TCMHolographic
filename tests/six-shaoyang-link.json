@@ -1,0 +1,309 @@
+{
+  "entry_path": "prompts/six-shaoyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syName", "=", "少阳"],
+          ["html_text", "span#syBranch", "=", "寅"],
+          ["html_text", "span#syGua", "=", "泰"],
+          ["html_exists", "button#syOutline"],
+          ["html_exists", "button#syContext"],
+          ["html_exists", "button#syKeys"],
+          ["html_exists", "button#sySleep"],
+          ["html_exists", "button#syTransition"],
+          ["html_exists", "button#syBearing"],
+          ["html_exists", "button#syBlind"],
+          ["html_exists", "button#olHour1"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syOutline",
+          "value": "syOutline"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syHost", "=", "六经提纲"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syEvidence",
+          "value": "syEvidence"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syHost", "=", "同症异机对读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syGates",
+          "value": "syGates"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syHost", "=", "三阴三阳开合枢"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPhases",
+          "value": "syPhases"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syHost", "=", "六经时相辨析"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syKeys",
+          "value": "syKeys"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#syHost", "=", "病机关键条件"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syContext",
+          "value": "syContext"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#syHost", "=", "四时脉与方论异读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "spatial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sySpatial",
+          "value": "sySpatial"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#syHost", "=", "六经三维辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "timing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTiming",
+          "value": "syTiming"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#syHost", "=", "六经时相与方义"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sySleep",
+          "value": "sySleep"
+        }
+      },
+      "checks": {
+        "last": [
+          ["html_text", "span#syHost", "=", "少阴寤寐辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "transition",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTransition",
+          "value": "syTransition"
+        }
+      },
+      "checks": {
+        "last": [
+          ["html_text", "span#syHost", "=", "厥阴交接与厥热辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "bearing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syBearing",
+          "value": "syBearing"
+        }
+      },
+      "checks": {
+        "last": [
+          ["html_text", "span#syHost", "=", "太阴承载与四时辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "transfer": [
+          ["html_text", "span#syHost", "=", "时序藏象"],
+          ["html_text", "span#syClock", "=", "04:00"]
+        ]
+      }
+    },
+    {
+      "id": "rabbit",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "transfer": [
+          ["html_text", "span#syBranch", "=", "卯"],
+          ["html_text", "span#syGua", "=", "大壮"],
+          ["html_text", "span#syName", "=", "少阳"],
+          ["html_exists", "button#olYi"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rabbit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "transfer": [
+          ["html_text", "span#syHost", "=", "十二消息"],
+          ["html_text", "span#syClock", "=", "06:00"]
+        ]
+      }
+    }
+  ]
+}

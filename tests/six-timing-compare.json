@@ -1,0 +1,315 @@
+{
+  "entry_path": "prompts/six-timing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#tfSlot","=","亥子丑"],
+          ["html_text","span#tfOther","=","巳午未"],
+          ["html_exists","button#tfName4"]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName4",
+          "value": "tfName4"
+        }
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#tfName","=","太阳"],
+          ["html_text","span#tfSlot","=","巳午未"],
+          ["html_text","span#tfOther","=","亥子丑"],
+          ["html_text","span#tfExample","=","麻黄汤"],
+          ["html_text","span#tfImage","=","借盛夏说开"]
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfTrace",
+          "value": "tfTrace"
+        }
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#tfHost","=","六经时相辨析"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "summer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfEssay",
+          "value": "tfEssay"
+        }
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#tfHost","=","四时脉与方论异读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName5",
+          "value": "tfName5"
+        }
+      },
+      "checks": {
+        "autumn": [
+          ["html_text","span#tfName","=","阳明"],
+          ["html_text","span#tfBranch","=","申"],
+          ["html_text","span#tfGua","=","否"],
+          ["html_text","span#tfSlot","=","申酉戌"],
+          ["html_text","span#tfOther","=","寅卯辰"],
+          ["html_text","span#tfExample","=","白虎汤"],
+          ["html_text","span#tfImage","=","借秋凉说降"]
+        ]
+      }
+    },
+    {
+      "id": "shade",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource1",
+          "value": "tfSource1"
+        }
+      },
+      "checks": {
+        "autumn": [
+          ["html_count","span#tfOther","=",0],
+          ["html_count","button#tfTrace","=",0],
+          ["html_text","span#tfSlot","=","申酉戌"],
+          ["html_text","span#tfExample","=","白虎汤"]
+        ]
+      }
+    },
+    {
+      "id": "unshade",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shade#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource1",
+          "value": "tfSource1"
+        }
+      },
+      "checks": {
+        "autumn": [
+          ["html_text","span#tfOther","=","寅卯辰"],
+          ["html_exists","button#tfTrace"]
+        ]
+      }
+    },
+    {
+      "id": "spring",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unshade#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName3",
+          "value": "tfName3"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfName","=","少阳"],
+          ["html_text","span#tfBranch","=","寅"],
+          ["html_text","span#tfGua","=","泰"],
+          ["html_text","span#tfSlot","=","寅卯辰"],
+          ["html_text","span#tfOther","=","本课未列"],
+          ["html_text","span#tfExample","=","小柴胡汤"],
+          ["html_text","span#tfImage","=","借春气说舒展"]
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "spring#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAsk1",
+          "value": "tfAsk1"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfAsk","=","能把所列与方义并读吗？"]
+        ]
+      }
+    },
+    {
+      "id": "seen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "seen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource2",
+          "value": "tfSource2"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_count","span#tfWhy","=",0],
+          ["html_count","span#tfExample","=",0],
+          ["html_count","span#tfImage","=",0],
+          ["html_count","button#tfEssay","=",0],
+          ["html_text","span#tfSlot","=","寅卯辰"]
+        ]
+      }
+    },
+    {
+      "id": "failed",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "hidden",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "failed#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer1",
+          "value": "tfAnswer1"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#tfMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hidden#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource2",
+          "value": "tfSource2"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_text","span#tfImage","=","借春气说舒展"],
+          ["html_exists","button#tfEssay"]
+        ]
+      }
+    },
+    {
+      "id": "seek",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfEssay",
+          "value": "tfEssay"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#tfHost","=","四时脉与方论异读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

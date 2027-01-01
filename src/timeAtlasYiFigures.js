@@ -1,5 +1,6 @@
 import {hours} from './timeAtlasCycles.js'
 import {numberedTerm} from './timeAtlasStudyKit.js'
+import {figureButton} from './timeAtlasSixEntries.js'
 import {describe,levels,operations,gua,changed} from './timeAtlasYiLab.js'
 import * as book from './timeAtlasYiModel.js'
 const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt,kin,twin,rankMate,checkedPairings}=book
@@ -20,7 +21,7 @@ export const lessons=[
   intro:['05　/　从四到五','只有四季，五脏中的脾放在哪里？','拨动四方，沿着春夏秋冬读一圈，再试试晨午夕夜。点圆心，看看土为什么还有另一种画法。'],
   quiz:['如果从四季切到一日，图里的中央需要改成一个新时辰吗？',['是，补一个时辰','不需要'],1,'这里的中央取枢转。第二册还列举其他配时方法，要另行标明。']},
  {version:'V5.12',name:'卦象推演',figure:lab,
-  intro:['06　/　从组合到变化','同样是三阴三阳，交换上下卦会改变什么？','选择上卦和下卦，或直接点一条爻。对照变动前后，再沿记录回看每一步。'],
+  intro:['06　/　从组合到变化','交换上下卦，哪些爻位的阴阳会变？','选择上卦和下卦，或直接点一条爻。对照变动前后，再沿记录回看每一步。'],
   quiz:['泰与否互换上下卦后，哪一项保持不变？',['当位爻数','各爻的位置与阴阳','相应的对数'],2,'泰有四爻当位，否有两爻当位。两卦都是三对相应。']},
 ]
 
@@ -105,7 +106,7 @@ function water(s){
   diagram:svg(heading+'，'+legend,chart),
   legend,
   read,
-  controls:select('互换上下卦','gua',['水火既济','火水未济'],idx)+select('选择读法','layer',['看卦象','查当位','看相应','读心肾'],mode),
+  controls:select('互换上下卦','gua',['水火既济','火水未济'],idx)+select('选择读法','layer',['看卦象','查当位','看相应','读心肾'],mode)+(mode===3?figureButton('wm'):''),
   under:'可拖转人体。卦画与箭头只在图解中变化。',
   refs:mode===3?source([1,'AKTYAHND','图308'],[1,'AK2DU5DG'],[1,'AKJWPFEC','图420'],[2,'BKK7UDP2'],[2,'BKEWKRTB']):mode===0?source([1,'AKQ45GMG'],[2,'BKTXHWJZ','图447'],[2,'BKL8WCJR','图406'],'ji','wei'):source([1,'AKE5PEU3'],[1,'AK9HV6HC'],[1,'AKAXZFVK'],'ji','wei'),
   lights:[['heart',red,'心'],['kidneys',blue,'双肾']]
@@ -308,6 +309,14 @@ function axes(s,axisControls){
 }
 
 
+// In the 子-first cycle, each block of three has a middle month,
+// a season's last month and the first month of the following season.
+function figureLink(name){
+ if(name==='晋'||name==='明夷')return figureButton('wm',name)
+ const season=cycle.indexOf(name)%3>0?figureButton('jt',name):''
+ if(name==='泰'||name==='否')return season+figureButton('sy',name)
+ return name==='坤'?season+figureButton('ty',name):season
+}
 function lab(s){
  const {trail,cursor}=s.track,last=trail.length-1
  const {seq,action,why}=trail[cursor],now=describe(seq)
@@ -341,7 +350,8 @@ function lab(s){
    <small>回到前一步再改卦会替换后续步骤。重置返回既济。</small>`
  return {
    fighead:`第 ${now.number} 卦 · ${now.name}　上${now.high}下${now.low}`,diagram,transport:nav,
-   legend:'点击任一爻变阴阳 · 金色标出本步变化',controls,read,
+   legend:'点击任一爻变阴阳 · 金色标出本步变化',read,
+   controls:controls+figureLink(now.name),
    bodyhead:example===0||example===1?'心与双肾':'本步只读卦画',
    lights:example===0||example===1?[['heart',red,'心'],['kidneys',blue,'双肾']]:[],
    under:'卦序据《周易》。变化操作为读图练习，不作占断。',

@@ -52,7 +52,8 @@ function substitute({candidate:i,passage:p,job:j},c){
 }
 function pivot({passage:p,gate:i},c){
  const terms=['太阳','阳明','少阳'],letters=['开','合','枢']
- return {title:p?terms[i]+' · '+letters[i]:'原句收起 · 暂不连读',controls:paragraph(p),
+ return {title:p?terms[i]+' · '+letters[i]:'原句收起 · 暂不连读',controls:paragraph(p)+
+   (p?'<button class="gtOpen" data-six-gates="'+terms[i]+'" aria-haspopup="dialog">另读材料 · 两组开合枢</button>':''),
   plot:figure('保留原文开合枢三个字，撤据后只留三阳名',159,terms.map((name,k)=>{
    const x=54+106*k
    return (p?path('M'+x+' 65 V96',k===i?gold:ink,2):'')+text(x,124,p?letters[k]:'待核',p?mint:ink,19)

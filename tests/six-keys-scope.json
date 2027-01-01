@@ -1,0 +1,223 @@
+{
+  "entry_path": "prompts/six-keys.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "one-sign": [
+          ["html_exists","button#mkScope0"],
+          ["html_exists","button#mkMode1"],
+          ["html_text","span#mkTerm","=","症机"],
+          ["html_text","span#mkFocus","=","初记发热"],
+          ["html_text","span#mkBasis","=","所需记录齐"]
+        ]
+      }
+    },
+    {
+      "id": "group",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkScope1",
+          "value": "mkScope1"
+        }
+      },
+      "checks": {
+        "one-stage": [
+          ["html_text","span#mkTerm","=","证机"],
+          ["html_text","span#mkFocus","=","初记发热与恶寒"],
+          ["html_text","span#mkBasis","=","所需记录齐"]
+        ]
+      }
+    },
+    {
+      "id": "whole",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "group#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkScope2",
+          "value": "mkScope2"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text","span#mkTerm","=","病机（狭义）"],
+          ["html_text","span#mkFocus","=","三次热势变化"],
+          ["html_text","span#mkBasis","=","所需记录齐"],
+          ["html_text","span#mkAgain","=","热仍在"],
+          ["html_exists","button#mkMiddle"]
+        ]
+      }
+    },
+    {
+      "id": "fast",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "whole#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer0",
+          "value": "mkAnswer0"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text","span#mkMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fast#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer1",
+          "value": "mkAnswer1"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "gap",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "compare#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMiddle",
+          "value": "mkMiddle"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#mkBasis","=","缺复记"],
+          ["html_count","span#mkAgain","=",0],
+          ["html_text","span#mkMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "single",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "gap#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkScope0",
+          "value": "mkScope0"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#mkTerm","=","症机"],
+          ["html_text","span#mkBasis","=","所需记录齐"]
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "single#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkScope1",
+          "value": "mkScope1"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#mkTerm","=","证机"],
+          ["html_text","span#mkBasis","=","所需记录齐"]
+        ]
+      }
+    },
+    {
+      "id": "full",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkScope2",
+          "value": "mkScope2"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#mkBasis","=","缺复记"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "full#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMiddle",
+          "value": "mkMiddle"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#mkAgain","=","热仍在"],
+          ["html_text","span#mkBasis","=","所需记录齐"]
+        ]
+      }
+    },
+    {
+      "id": "lesson",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkReason",
+          "value": "mkReason"
+        }
+      },
+      "checks": {
+        "scope-lesson": [
+          ["html_text","span#mkHost","=","病证症机"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

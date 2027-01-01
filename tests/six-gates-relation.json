@@ -1,0 +1,296 @@
+{
+  "entry_path": "prompts/six-gates.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first-turn": [
+          ["html_exists","button#gtName5"],
+          ["html_exists","button#gtAnswer0"]
+        ]
+      }
+    },
+    {
+      "id": "bright",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName5",
+          "value": "gtName5"
+        }
+      },
+      "checks": {
+        "first-turn": [
+          ["html_text","span#gtName","=","阳明"]
+        ]
+      }
+    },
+    {
+      "id": "answer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bright#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtAnswer0",
+          "value": "gtAnswer0"
+        }
+      },
+      "checks": {
+        "first-turn": [
+          ["result","/state/open","=",true]
+        ]
+      }
+    },
+    {
+      "id": "turn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "answer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMode1",
+          "value": "gtMode1"
+        }
+      },
+      "checks": {
+        "first-turn": [
+          ["html_text","span#gtArrow","=","阳明合 → 太阴开"],
+          ["result","/state/turn","=",0]
+        ]
+      }
+    },
+    {
+      "id": "contrast",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "turn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtCheck1",
+          "value": "gtCheck1"
+        }
+      },
+      "checks": {
+        "different-rule": [
+          ["html_text","span#gtMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "contrast#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMode2",
+          "value": "gtMode2"
+        }
+      },
+      "checks": {
+        "different-rule": [
+          ["html_text","span#gtPair","=","先选手足"],
+          ["html_count","span#gtArrow","=",0],
+          ["result","/state/turn","=",null]
+        ]
+      }
+    },
+    {
+      "id": "hand",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtLimb0",
+          "value": "gtLimb0"
+        }
+      },
+      "checks": {
+        "different-rule": [
+          ["html_text","span#gtPair","=","手阳明大肠经 ↔ 手太阴肺经"]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hand#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName4",
+          "value": "gtName4"
+        }
+      },
+      "checks": {
+        "change-subject": [
+          ["html_text","span#gtPair","=","手太阳小肠经 ↔ 手少阴心经"]
+        ]
+      }
+    },
+    {
+      "id": "foot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtLimb1",
+          "value": "gtLimb1"
+        }
+      },
+      "checks": {
+        "change-subject": [
+          ["html_text","span#gtPair","=","足太阳膀胱经 ↔ 足少阴肾经"]
+        ]
+      }
+    },
+    {
+      "id": "rank",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "foot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMode3",
+          "value": "gtMode3"
+        }
+      },
+      "checks": {
+        "change-subject": [
+          ["html_text","span#gtPair","=","太阳长男 · 太阴长女"]
+        ]
+      }
+    },
+    {
+      "id": "names",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rank#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMode4",
+          "value": "gtMode4"
+        }
+      },
+      "checks": {
+        "change-subject": [
+          ["html_text","span#gtPair","=","手太阳小肠经、足太阳膀胱经"]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "names#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMode1",
+          "value": "gtMode1"
+        }
+      },
+      "checks": {
+        "second-turn": [
+          ["html_text","span#gtArrow","=","厥阴合 → 太阳开"],
+          ["result","/state/turn","=",1]
+        ]
+      }
+    },
+    {
+      "id": "replay",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtFlow0",
+          "value": "gtFlow0"
+        }
+      },
+      "checks": {
+        "second-turn": [
+          ["html_text","span#gtArrow","=","阳明合 → 太阴开"],
+          ["html_text","span#gtName","=","太阳"],
+          ["result","/state/clock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "pivot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "replay#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName3",
+          "value": "gtName3"
+        }
+      },
+      "checks": {
+        "no-invented-turn": [
+          ["html_text","span#gtPair","=","枢调本组"],
+          ["html_count","span#gtArrow","=",0],
+          ["result","/state/turn","=",null]
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pivot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtClose",
+          "value": "gtClose"
+        }
+      },
+      "checks": {
+        "no-invented-turn": [
+          ["html_text","span#gtPair","=","太阳、阳明"],
+          ["html_text","span#gtMark","=","尚未作答"],
+          ["result","/state/mode","=",0],
+          ["result","/state/check","=",null],
+          ["html_count","span#gtArrow","=",0]
+        ]
+      }
+    }
+  ]
+}

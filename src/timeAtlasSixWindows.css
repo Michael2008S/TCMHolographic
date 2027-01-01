@@ -1,0 +1,62 @@
+/* Prompt: prompts/six-windows.prompt.md */
+
+#screen .sixOpen{width:100%;border:1px solid #38645c;background:#103332;color:var(--sea);margin:9px 0 3px;padding:8px 4px;letter-spacing:.06em}
+#screen .sixOpen:hover,#sixPanel .sixActions button:hover,#sixClose:hover{background:#23514b}
+#sixPanel{width:min(760px,96vw);max-width:none;max-height:94vh;max-height:94svh;padding:0 clamp(12px,4vw,32px) 20px;overscroll-behavior:contain;scrollbar-color:#467170 var(--base);background:linear-gradient(145deg,#0d2929,#071a1c);font-size:15px;color:var(--ink)}
+#sixPanel .sixTop{display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:2;padding:18px 0;background:#0c2728;border-bottom:1px solid var(--line)}
+#sixTitle{font:600 25px/1.25 var(--serif);color:var(--gold);letter-spacing:.04em}
+#sixWhen{color:#c5d9d3;font-variant-numeric:tabular-nums}
+#sixClose{margin-left:auto;background:#173d3a;padding:10px 14px}
+#sixGrid{display:grid;grid-template-columns:4.3em repeat(12,minmax(0,1fr));gap:2px;margin:14px 0 10px}
+#sixGrid>div,#sixGrid button{display:grid;grid-template-rows:38px repeat(6,28px) 32px;gap:4px;align-items:stretch;text-align:center;min-width:0;padding:2px 0;color:var(--soft)}
+#sixGrid>div span,#sixGrid b,#sixGrid button span,#sixGrid i{display:grid;place-items:center}
+#sixGrid>div{font-weight:500;text-align:left}
+#sixGrid>div span{justify-items:start;padding-left:4px}
+#sixGrid>div span:nth-child(n+2):nth-child(-n+4){color:var(--sea)}
+#sixGrid>div span:nth-child(n+5):nth-child(-n+7){color:var(--gold)}
+#sixGrid button{border-radius:7px;position:relative;font-size:15px}
+#sixGrid b{font:600 18px/1 var(--serif);color:var(--light);border-radius:6px}
+#sixGrid button:hover{background:#244542}
+#sixGrid i{background:#143334;border-radius:4px;pointer-events:none}
+#sixGrid i.yin{background:#306864}
+#sixGrid i.yang{background:#815f37}
+#sixGrid button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--sea);background:#193e3c;color:var(--light)}
+#sixGrid button[aria-pressed=true] b{color:var(--base);background:var(--sea)}
+#sixGrid button[aria-pressed=true] i:is(.yin,.yang)::before,#sixGrid button i.same::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--light)}
+#sixGrid button i.same::before,#sixGrid button[aria-pressed=true] i.same::before{border-radius:1px;transform:rotate(45deg);background:#ffedbe;width:10px;height:10px}
+#sixGrid button[data-pinned]::after{content:"";position:absolute;inset:0;border:1.5px dashed var(--gold);border-radius:7px}
+#sixGrid button[data-pinned] span{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+#sixPanel button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;z-index:1}
+.sixFacts{display:grid;grid-template-columns:1.25fr 1.1fr .75fr;gap:10px;padding-top:14px;border-top:1px solid var(--line);font-size:17px}
+#sixPanel .sixFacts small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-bottom:3px}
+#sixLines{display:inline-grid;gap:2px;width:29px;margin-left:12px;vertical-align:middle}
+#sixLines i{height:2px;background:var(--gold)}
+#sixLines .split{background:linear-gradient(to right,var(--gold) 42%,transparent 42% 58%,var(--gold) 58%)}
+#sixLegend,#sixNotice{font-size:13px;color:var(--soft);margin-top:12px}
+#sixCompare{border-left:2px solid var(--gold);padding:6px 12px;margin-top:12px;background:#102f30}
+#sixPair{color:var(--gold);font-weight:500}
+#sixPanel #sixDiff{font-size:14px;margin:2px 0;color:var(--ink)}
+#sixHint{margin-top:6px;font-size:14px}
+#sixPanel .sixActions{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr 1.35fr 1.35fr;gap:10px}
+#sixPanel .sixActions button{border:1px solid #42645e;min-height:43px}
+#sixPanel #sixPin[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#sixPanel #sixTime{background:#1c4845}
+#sixPanel #sixYi{background:var(--sea);color:var(--base)}
+#sixPanel #sixTime:hover{background:#285b56}
+#sixPanel #sixYi:hover{background:#aaf1dd}
+@media(max-width:620px){
+ #sixPanel{padding:0 12px 14px;font-size:14px}
+ #sixPanel .sixTop{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 0}
+ #sixTitle{font-size:21px}
+ #sixClose{grid-column:2;grid-row:1/3}
+ #sixGrid{grid-template-columns:2.55em repeat(12,minmax(0,1fr));gap:1px;margin:8px 0}
+ #sixGrid>div,#sixGrid button{grid-template-rows:32px repeat(6,23px) 26px;gap:3px;font-size:13px}
+ #sixGrid b{font-size:15px}
+ #sixGrid>div span{padding-left:0}
+ .sixFacts{grid-template-columns:1fr;gap:5px;font-size:15px;padding-top:10px}
+ #sixPanel .sixFacts small{display:inline-block;width:6.4em;margin:0}
+ #sixPanel .sixActions{grid-template-columns:1fr 1fr;margin-top:10px;gap:7px}
+ #sixLegend,#sixNotice{font-size:12px;margin-top:9px}
+ #sixPanel #sixCompare{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){#sixPanel button{transition:none}}

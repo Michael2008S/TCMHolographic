@@ -1,0 +1,184 @@
+{
+  "entry_path": "prompts/six-windows.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "read-chou": [
+          ["html_exists","button#six3"],
+          ["html_text","span#sixNames","=","太阴、少阴、厥阴"],
+          ["html_text","span#sixRoute","=","足厥阴肝经"],
+          ["html_text","span#sixGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "pin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixPin",
+          "value": "sixPin"
+        }
+      },
+      "checks": {
+        "pin-chou": [
+          ["result","/state/pin","=","丑"]
+        ]
+      }
+    },
+    {
+      "id": "yin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "six3",
+          "value": "six3"
+        }
+      },
+      "checks": {
+        "pin-chou": [
+          ["result","/state/clock","=","02:00"],
+          ["html_text","span#sixNames","=","少阴、厥阴、少阳"],
+          ["html_text","span#sixRoute","=","手太阴肺经"],
+          ["html_text","span#sixGua","=","泰"],
+          ["html_text","p#sixDiff","=","共同 少阴、厥阴 · 加入 少阳 · 退出 太阴"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixMask",
+          "value": "sixMask"
+        }
+      },
+      "checks": {
+        "hide-route": [
+          ["html_text","span#sixRoute","=","已遮住"],
+          ["result","/state/mask","=",true]
+        ]
+      }
+    },
+    {
+      "id": "wei",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "six8",
+          "value": "six8"
+        }
+      },
+      "checks": {
+        "hide-route": [
+          ["result","/state/mask","=",true],
+          ["html_text","span#sixRoute","=","已遮住"],
+          ["html_text","span#sixNames","=","太阳"],
+          ["html_text","span#sixGua","=","遯"]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wei#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixMask",
+          "value": "sixMask"
+        }
+      },
+      "checks": {
+        "reveal-route": [
+          ["html_text","span#sixRoute","=","手太阳小肠经"]
+        ]
+      }
+    },
+    {
+      "id": "unpin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixPin",
+          "value": "sixPin"
+        }
+      },
+      "checks": {
+        "reveal-route": [
+          ["result","/state/pin","=",null],
+          ["result","/state/branch","=","未"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unpin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixClose",
+          "value": "sixClose"
+        }
+      },
+      "checks": {
+        "return-unchanged": [
+          ["html_text","span#sixHost","=","时序藏象"],
+          ["html_text","span#sixClock","=","02:00"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "back#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixOpen",
+          "value": "sixOpen"
+        }
+      },
+      "checks": {
+        "return-unchanged": [
+          ["result","/state/pin","=",null],
+          ["result","/state/branch","=","丑"],
+          ["result","/state/open","=",true]
+        ]
+      }
+    }
+  ]
+}

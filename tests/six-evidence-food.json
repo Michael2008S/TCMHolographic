@@ -1,0 +1,287 @@
+{
+  "entry_path": "prompts/six-evidence.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "food-entry": [
+          ["html_exists","button#evRow3"],
+          ["html_exists","button#evPeer"],
+          ["html_text","span#evPeerName","=","厥阴"],
+          ["html_text","button#evTopic0","=","三段饮食"],
+          ["html_text","span#evName","=","太阴"],
+          ["html_text","span#evBranch","=","丑"],
+          ["html_text","span#evCell0_0","=","未述"],
+          ["html_text","span#evCell0_1","=","未述"],
+          ["html_text","span#evCell0_2","=","吃不下"]
+        ]
+      }
+    },
+    {
+      "id": "peer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evPeer",
+          "value": "evPeer"
+        }
+      },
+      "checks": {
+        "food-entry": [
+          ["html_text","span#evPeerName","=","少阳"],
+          ["html_text","span#evName","=","太阴"],
+          ["html_text","span#evBranch","=","丑"]
+        ]
+      }
+    },
+    {
+      "id": "example",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "peer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow3",
+          "value": "evRow3"
+        }
+      },
+      "checks": {
+        "example-scope": [
+          ["html_text","span#evSource","=","另段举例"],
+          ["html_text","span#evCell3_0","=","未述"],
+          ["html_text","span#evCell3_1","=","不想吃"]
+        ]
+      }
+    },
+    {
+      "id": "negative",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "example#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer1",
+          "value": "evAnswer1"
+        }
+      },
+      "checks": {
+        "example-scope": [
+          ["html_text","span#evMark","=","再读一遍"]
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "negative#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer2",
+          "value": "evAnswer2"
+        }
+      },
+      "checks": {
+        "example-scope": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "missing#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow2",
+          "value": "evRow2"
+        }
+      },
+      "checks": {
+        "separate-hunger": [
+          ["html_text","span#evName","=","厥阴"],
+          ["html_text","span#evPeerName","=","少阳"],
+          ["html_text","span#evCell2_0","=","有饥感"],
+          ["html_text","span#evCell2_1","=","不想吃"],
+          ["html_text","span#evCell2_3","=","有前提"]
+        ]
+      }
+    },
+    {
+      "id": "hungry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer0",
+          "value": "evAnswer0"
+        }
+      },
+      "checks": {
+        "separate-hunger": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hungry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evCol0",
+          "value": "evCol0"
+        }
+      },
+      "checks": {
+        "hide-hunger": [
+          ["html_text","span#evCell2_0","=","已遮"],
+          ["result","/state/choice","=",null],
+          ["html_text","span#evMark","=","尚未作答"],
+          ["html_text","span#evSupport","=","缺依据"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer2",
+          "value": "evAnswer2"
+        }
+      },
+      "checks": {
+        "hide-hunger": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "show-all",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAll",
+          "value": "evAll"
+        }
+      },
+      "checks": {
+        "reveal-one": [
+          ["html_text","span#evSupport","=","可对读"],
+          ["html_text","span#evCell2_0","=","有饥感"]
+        ]
+      }
+    },
+    {
+      "id": "hide-all",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show-all#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAll",
+          "value": "evAll"
+        }
+      },
+      "checks": {
+        "reveal-one": [
+          ["html_text","span#evCell3_1","=","已遮"],
+          ["html_text","span#evCell2_0","=","已遮"]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide-all#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evCol1",
+          "value": "evCol1"
+        }
+      },
+      "checks": {
+        "reveal-one": [
+          ["html_text","span#evCell3_1","=","不想吃"],
+          ["html_text","span#evCell2_1","=","不想吃"],
+          ["html_text","span#evCell2_0","=","已遮"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evNext",
+          "value": "evNext"
+        }
+      },
+      "checks": {
+        "reveal-one": [
+          ["result","/state/field","=",1]
+        ]
+      }
+    },
+    {
+      "id": "no-intent",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer1",
+          "value": "evAnswer1"
+        }
+      },
+      "checks": {
+        "reveal-one": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    }
+  ]
+}

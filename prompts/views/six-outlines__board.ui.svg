@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="692" viewBox="0 0 740 692">
+<title>六经提纲 · 少阴</title>
+<desc>固定一个经名，从词义读到病机，区分提纲、补充和推演。下方三支仅为预览。</desc>
+<rect x="0" y="0" width="740" height="692" rx="9" fill="#091e20" />
+<text x="32" y="42" fill="#f6da92" font-size="23">六经提纲   /   少阴</text><text x="475" y="42" fill="#eddfba" font-size="16">丑时 · 临</text><text x="650" y="42" fill="#eddfba" font-size="16">返回</text>
+<g aria-label="六经"><rect x="32" y="64" width="106" height="39" rx="9" fill="#173c3a" /><text x="50" y="90" fill="#c2e0d2" font-size="16">太阴</text><rect x="146" y="64" width="106" height="39" rx="9" fill="#2d6655" /><text x="164" y="90" fill="#ffe5a2" font-size="16">少阴</text><rect x="260" y="64" width="106" height="39" rx="9" fill="#173c3a" /><text x="278" y="90" fill="#c2e0d2" font-size="16">厥阴</text><rect x="374" y="64" width="106" height="39" rx="9" fill="#173c3a" /><text x="392" y="90" fill="#c2e0d2" font-size="16">少阳</text><rect x="488" y="64" width="106" height="39" rx="9" fill="#173c3a" /><text x="506" y="90" fill="#c2e0d2" font-size="16">太阳</text><rect x="602" y="64" width="106" height="39" rx="9" fill="#173c3a" /><text x="620" y="90" fill="#c2e0d2" font-size="16">阳明</text></g>
+<g aria-label="读法"><rect x="32" y="116" width="220" height="39" rx="9" fill="#173c3a" /><text x="50" y="142" fill="#c2e0d2" font-size="16">提纲辨读</text><rect x="260" y="116" width="220" height="39" rx="9" fill="#173c3a" /><text x="278" y="142" fill="#c2e0d2" font-size="16">名称多义</text><rect x="488" y="116" width="220" height="39" rx="9" fill="#2d6655" /><text x="506" y="142" fill="#ffe5a2" font-size="16">病机拆解</text></g>
+<g aria-label="辨别出处">
+<rect x="32" y="174" width="676" height="185" rx="9" fill="#123331" />
+<text x="50" y="205" fill="#eddfba" font-size="16">提纲所述</text><text x="162" y="205" fill="#d6e8dd" font-size="16">脉的力度、形态和困倦感是三条线索。</text>
+<text x="50" y="243" fill="#eddfba" font-size="16">归类改写</text><text x="162" y="243" fill="#d6e8dd" font-size="16">将三条线索并列，再问为何会归入少阴。</text>
+<text x="50" y="281" fill="#eddfba" font-size="16">解释推演</text><text x="162" y="281" fill="#d6e8dd" font-size="16">睡意和实际睡眠要分开讨论。</text>
+<rect x="50" y="300" width="138" height="39" rx="9" fill="#265043" /><text x="67" y="326" fill="#eddfba" font-size="16">＋ 展开补充</text>
+</g>
+<text x="32" y="396" fill="#e7e9d5" font-size="18">把有睡意再解释为无法入睡，应归在哪一层？</text>
+<g aria-label="试分层"><rect x="32" y="415" width="220" height="39" rx="9" fill="#173c3a" /><text x="50" y="441" fill="#c2e0d2" font-size="16">提纲所述</text><rect x="260" y="415" width="220" height="39" rx="9" fill="#173c3a" /><text x="278" y="441" fill="#c2e0d2" font-size="16">另段补充</text><rect x="488" y="415" width="220" height="39" rx="9" fill="#173c3a" /><text x="506" y="441" fill="#c2e0d2" font-size="16">解释推演</text></g>
+<text x="32" y="482" fill="#8fc4aa" font-size="16">尚未作答</text>
+<text x="32" y="525" fill="#eddfba" font-size="16">试读时相    ·    带到时序或日图后才改变时间</text>
+<g aria-label="本经三支"><rect x="32" y="540" width="220" height="39" rx="9" fill="#173c3a" /><text x="50" y="566" fill="#c2e0d2" font-size="16">子时 · 复</text><rect x="260" y="540" width="220" height="39" rx="9" fill="#2d6655" /><text x="278" y="566" fill="#ffe5a2" font-size="16">丑时 · 临</text><rect x="488" y="540" width="220" height="39" rx="9" fill="#173c3a" /><text x="506" y="566" fill="#c2e0d2" font-size="16">寅时 · 泰</text></g>
+<g aria-label="去向"><rect x="32" y="605" width="220" height="39" rx="9" fill="#173c3a" /><text x="50" y="631" fill="#c2e0d2" font-size="16">看时相对读</text><rect x="260" y="605" width="220" height="39" rx="9" fill="#173c3a" /><text x="278" y="631" fill="#c2e0d2" font-size="16">带到天人时序</text><rect x="488" y="605" width="220" height="39" rx="9" fill="#173c3a" /><text x="506" y="631" fill="#c2e0d2" font-size="16">带到医易同观</text></g>
+<text x="32" y="675" fill="#9ec4b4" font-size="14">课堂辨读，仅用于区分传统用语和解释。</text>
+</svg>

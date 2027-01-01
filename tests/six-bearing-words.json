@@ -1,0 +1,335 @@
+{
+  "entry_path": "prompts/six-bearing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "start": [
+          ["html_text", "span#tyName", "=", "太阴"],
+          ["html_text", "span#tyBranch", "=", "丑"],
+          ["html_text", "span#tyGua", "=", "临"],
+          ["html_text", "span#tyFigure", "=", "坤"],
+          ["html_text", "span#tyWord0", "=", "腹满"],
+          ["html_text", "span#tyWord1", "=", "呕吐"],
+          ["html_text", "span#tyWord2", "=", "吃不下"],
+          ["html_text", "span#tyWord3", "=", "自利加重"],
+          ["html_text", "span#tyWord4", "=", "腹痛时作"],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 3 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 2 项"],
+          ["html_text", "span#tyQuestion", "=", "按眼前的取象，哪一路还有原项可对照？"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0],
+          ["html_exists", "button#tyLab"],
+          ["html_exists", "button#tyItem0"],
+          ["html_count", "button#tySwap0", "=", 0],
+          ["html_count", "button#tySwap1", "=", 0],
+          ["html_exists", "button#tySwap2"]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer0",
+          "value": "tyAnswer0"
+        }
+      },
+      "checks": {
+        "start": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "两路各有材料能接上。"]
+        ]
+      }
+    },
+    {
+      "id": "want",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tySwap2",
+          "value": "tySwap2"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_text", "span#tyWord2", "=", "不想吃"],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 2 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 2 项"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "cause",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "want#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tySwap3",
+          "value": "tySwap3"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_text", "span#tyWord3", "=", "明写另有诱因的下利"],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 1 项"]
+        ]
+      }
+    },
+    {
+      "id": "continuous",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cause#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tySwap4",
+          "value": "tySwap4"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_text", "span#tyWord4", "=", "一直腹痛"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 1 项"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "continuous#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyItem1",
+          "value": "tyItem1"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_count", "span#tyWord1", "=", 0],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 0 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 1 项"]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer2",
+          "value": "tyAnswer2"
+        }
+      },
+      "checks": {
+        "replace": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "只有运化一路还接得上。"]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyItem0",
+          "value": "tyItem0"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_count", "span#tyWord0", "=", 0],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 0 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 0 项"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "empty#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer3",
+          "value": "tyAnswer3"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "眼前没有能接上解释的原项。"]
+        ]
+      }
+    },
+    {
+      "id": "back-one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "none#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyItem1",
+          "value": "tyItem1"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text", "span#tyWord1", "=", "呕吐"],
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 1 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 0 项"],
+          ["html_text", "span#tyWord2", "=", "不想吃"]
+        ]
+      }
+    },
+    {
+      "id": "carry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "back-one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer1",
+          "value": "tyAnswer1"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "只有藏纳一路还接得上。"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "carry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyImage",
+          "value": "tyImage"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text", "span#tyFigure", "=", "坤"],
+          ["html_count", "span#tyCarry", "=", 0],
+          ["html_count", "span#tyGrow", "=", 0],
+          ["html_text", "span#tyWord1", "=", "呕吐"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "no-rule",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer3",
+          "value": "tyAnswer3"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "眼前没有能接上解释的原项。"]
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-rule#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyReset",
+          "value": "tyReset"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#tyCarry", "=", "承载 · 藏纳 3 项"],
+          ["html_text", "span#tyGrow", "=", "资生 · 运化 2 项"],
+          ["html_text", "span#tyWord0", "=", "腹满"],
+          ["html_text", "span#tyWord1", "=", "呕吐"],
+          ["html_text", "span#tyWord2", "=", "吃不下"],
+          ["html_text", "span#tyWord3", "=", "自利加重"],
+          ["html_text", "span#tyWord4", "=", "腹痛时作"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "kun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reset#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyLab",
+          "value": "tyLab"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#tyHost", "=", "卦象推演"],
+          ["html_text", "span#tyClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

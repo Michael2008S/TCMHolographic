@@ -1,0 +1,290 @@
+{
+  "entry_path": "prompts/six-transition.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "winter": [
+          ["html_text", "span#jtName", "=", "厥阴"],
+          ["html_text", "span#jtBranch", "=", "丑"],
+          ["html_exists", "button#jtMode1"]
+        ]
+      }
+    },
+    {
+      "id": "winter",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtMode1",
+          "value": "jtMode1"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text", "span#jtLeftGua", "=", "丑 · 临"],
+          ["html_text", "span#jtRightGua", "=", "寅 · 泰"],
+          ["html_text", "span#jtMonths", "=", "十二月 → 正月"],
+          ["html_text", "span#jtSeason", "=", "冬末接春初，换岁"],
+          ["html_text", "span#jtIdea", "=", "讲者借冬春之交谈阴尽阳生，又以手足比作交接之处。"],
+          ["html_text", "span#jtCounts", "=", "丑 3 · 辰 1 · 未 1 · 戌 1"],
+          ["html_count", "span#jtExtra", "=", 0],
+          ["html_text", "span#jtQuestion", "=", "在参与比较的列里，谁的行数最多？"],
+          ["html_exists", "button#jtLab0"],
+          ["html_exists", "button#jtLab1"],
+          ["html_exists", "button#jtRange"],
+          ["html_exists", "button#jtImage"]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "winter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer0",
+          "value": "jtAnswer0"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "只比四个季末，丑有三行，其余各一行。"]
+        ]
+      }
+    },
+    {
+      "id": "more",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtRange",
+          "value": "jtRange"
+        }
+      },
+      "checks": {
+        "tie": [
+          ["html_text", "span#jtExtra", "=", "寅 3"],
+          ["html_text", "span#jtCounts", "=", "丑 3 · 辰 1 · 未 1 · 戌 1"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "tie",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "more#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer1",
+          "value": "jtAnswer1"
+        }
+      },
+      "checks": {
+        "tie": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "添入寅，丑和寅各有三行，入列的经名不同。"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "tie#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtImage",
+          "value": "jtImage"
+        }
+      },
+      "checks": {
+        "tie": [
+          ["html_count", "span#jtIdea", "=", 0],
+          ["html_text", "span#jtMonths", "=", "十二月 → 正月"],
+          ["html_text", "span#jtSeason", "=", "冬末接春初，换岁"],
+          ["html_text", "span#jtLeftGua", "=", "丑 · 临"],
+          ["html_text", "span#jtRightGua", "=", "寅 · 泰"]
+        ]
+      }
+    },
+    {
+      "id": "spring",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtEnd1",
+          "value": "jtEnd1"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text", "span#jtLeftGua", "=", "辰 · 夬"],
+          ["html_text", "span#jtRightGua", "=", "巳 · 乾"],
+          ["html_text", "span#jtMonths", "=", "三月 → 四月"],
+          ["html_text", "span#jtSeason", "=", "春末接夏初，同岁"],
+          ["html_count", "span#jtIdea", "=", 0],
+          ["html_text", "span#jtExtra", "=", "寅 3"],
+          ["html_text", "span#jtBranch", "=", "丑"]
+        ]
+      }
+    },
+    {
+      "id": "summer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "spring#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtEnd2",
+          "value": "jtEnd2"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text", "span#jtLeftGua", "=", "未 · 遯"],
+          ["html_text", "span#jtRightGua", "=", "申 · 否"],
+          ["html_text", "span#jtMonths", "=", "六月 → 七月"],
+          ["html_text", "span#jtSeason", "=", "夏末接秋初，同岁"],
+          ["html_count", "span#jtIdea", "=", 0],
+          ["html_text", "span#jtBranch", "=", "丑"]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "summer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtEnd3",
+          "value": "jtEnd3"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text", "span#jtLeftGua", "=", "戌 · 剥"],
+          ["html_text", "span#jtRightGua", "=", "亥 · 坤"],
+          ["html_text", "span#jtMonths", "=", "九月 → 十月"],
+          ["html_text", "span#jtSeason", "=", "秋末接冬初，同岁"],
+          ["html_count", "span#jtIdea", "=", 0],
+          ["html_text", "span#jtBranch", "=", "丑"]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtImage",
+          "value": "jtImage"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text", "span#jtIdea", "=", "讲者借季末与下季相接，比方手足的顺接。"],
+          ["html_text", "span#jtExtra", "=", "寅 3"],
+          ["html_text", "span#jtGua", "=", "临"]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtEnd0",
+          "value": "jtEnd0"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text", "span#jtMonths", "=", "十二月 → 正月"],
+          ["html_text", "span#jtExtra", "=", "寅 3"],
+          ["html_text", "span#jtLeftGua", "=", "丑 · 临"],
+          ["html_text", "span#jtRightGua", "=", "寅 · 泰"]
+        ]
+      }
+    },
+    {
+      "id": "lab-left",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtLab0",
+          "value": "jtLab0"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text", "span#jtHost", "=", "卦象推演"],
+          ["html_text", "span#jtClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "lab-right",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtLab1",
+          "value": "jtLab1"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text", "span#jtHost", "=", "卦象推演"],
+          ["html_text", "span#jtClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

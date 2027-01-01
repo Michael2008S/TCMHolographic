@@ -98,7 +98,8 @@ test('腕后双幅按接收端主版本区分 4.24.1 分界和已验证的 5.x�
    ['5.132.0-preview.1','step','step'],['5.97.0','first','first'],['5.99.0','first','first'],
    ['5.100.0','first','first'],['5.101.0','first','first'],['5.131.0','first','first'],
    ['5.258.0-preview.1','step','step'],['5.133.0','first','first'],['5.222.0','first','first'],
-   ['5.223.0','first','first'],['5.257.0','first','first'],['5.258.1','first','first'],['5.259.0','first','first'],
+   ['5.223.0','first','first'],['5.257.0','first','first'],['5.258.1','first','first'],
+   ['5.259.0-preview.1','step','step'],['5.259.1','first','first'],['5.260.0','first','first'],
    ['5.7.0','first','first'],['5.11.0','first','first'],['5.12.1','first','first'],
    ['5.0.0','first','first'],['6.0.0','first','first']
  ]){

@@ -7,7 +7,7 @@ const patches=['4.0.1','4.2.1','4.4.1','4.6.1','4.8.1','4.10.1','4.12.1','4.14.1
 const previous=Array.from({length:38},(_,i)=>'4.'+i).flatMap(name=>[
  name,...patches.filter(p=>p.startsWith(name+'.'))
 ])
-export const atlasFamilies=[...new Set([...previous,'5.6','5.12','5.24','5.42','5.66','5.96','5.132',current])]
+export const atlasFamilies=[...new Set([...previous,'5.6','5.12','5.24','5.42','5.66','5.96','5.132','5.258',current])]
 export const familyVersion=name=>name.split('.').length===2?name+'.0':name
 const known=new Set(atlasFamilies.map(familyVersion))
 export function receiverRelease(version){

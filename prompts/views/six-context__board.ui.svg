@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="922" viewBox="0 0 760 922" aria-labelledby="title desc">
+<title id="title">四时脉与方论异读 · 少阳象数</title>
+<desc id="desc">小柴胡汤的两张课堂图。保留升降对照，单独展开数字联想。下方的六经试读不改主钟。</desc>
+<defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#143638"/><stop offset="1" stop-color="#092122"/></linearGradient>
+<g id="rise" fill="none" stroke="#87dac5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 34V0M-7 7L0 0 7 7"/></g></defs>
+<g font-family="PingFang SC, sans-serif" fill="#e3eee9">
+<rect x="0" y="0" width="760" height="922" fill="#071b1c" rx="0" stroke="none"/>
+<rect x="1" y="1" width="758" height="920" fill="#0d2727" rx="16" stroke="#365c53"/>
+<text x="24" y="46" font-size="28" fill="#f6cc88" font-weight="600">四时脉与方论异读</text>
+<text x="403" y="44" font-size="16" fill="#88e1cd">太阴　丑时 · 临卦</text>
+<rect x="636" y="18" width="100" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="686" y="43" font-size="15" fill="#e2efea" text-anchor="middle">返回提纲</text>
+<path d="M24 72h712" stroke="#355a56"/>
+<rect x="24" y="88" width="172" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="110" y="113" font-size="16" fill="#e2efea" text-anchor="middle">四时脉</text>
+<rect x="204" y="88" width="172" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="290" y="113" font-size="16" fill="#e2efea" text-anchor="middle">三路阳明</text>
+<rect x="384" y="88" width="172" height="38" fill="#21544f" rx="8" stroke="#88e1cd"/>
+<text x="470" y="113" font-size="16" fill="#bdf7e8" text-anchor="middle" font-weight="600">方论异读</text>
+<rect x="564" y="88" width="172" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="650" y="113" font-size="16" fill="#e2efea" text-anchor="middle">跨图盲练</text>
+<text x="24" y="157" font-size="17" fill="#f6cc88" font-weight="600">按篇次选材料</text>
+<text x="512" y="156" font-size="15" fill="#b4d0c9">方名相同，先看各自在问什么</text>
+<rect x="24" y="172" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="80" y="197" font-size="16" fill="#e2efea" text-anchor="middle">太阳</text>
+<rect x="144" y="172" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="200" y="197" font-size="16" fill="#e2efea" text-anchor="middle">阳明</text>
+<rect x="264" y="172" width="112" height="38" fill="#21544f" rx="8" stroke="#88e1cd"/>
+<text x="320" y="197" font-size="16" fill="#bdf7e8" text-anchor="middle" font-weight="600">少阳</text>
+<rect x="384" y="172" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="440" y="197" font-size="16" fill="#e2efea" text-anchor="middle">太阴</text>
+<rect x="504" y="172" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="560" y="197" font-size="16" fill="#e2efea" text-anchor="middle">少阴</text>
+<rect x="624" y="172" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="680" y="197" font-size="16" fill="#e2efea" text-anchor="middle">厥阴</text>
+<text x="24" y="249" font-size="16" fill="#b4d0c9">换问</text>
+<rect x="88" y="223" width="156" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="166" y="248" font-size="16" fill="#e2efea" text-anchor="middle">升降</text>
+<rect x="252" y="223" width="156" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="330" y="248" font-size="16" fill="#e2efea" text-anchor="middle">顾胃</text>
+<rect x="416" y="223" width="156" height="38" fill="#21544f" rx="8" stroke="#88e1cd"/>
+<text x="494" y="248" font-size="16" fill="#bdf7e8" text-anchor="middle" font-weight="600">象数</text>
+<rect x="580" y="223" width="156" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="658" y="248" font-size="16" fill="#e2efea" text-anchor="middle">时相</text>
+<rect x="24" y="278" width="349" height="182" fill="url(#panel)" rx="8" stroke="#355d59"/>
+<rect x="387" y="278" width="349" height="182" fill="url(#panel)" rx="8" stroke="#355d59"/>
+<text x="40" y="309" font-size="15" fill="#88e1cd">保留的参照</text>
+<text x="403" y="309" font-size="15" fill="#f6cc88">本次所问 · 小柴胡汤</text>
+<rect x="615" y="287" width="108" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="669" y="312" font-size="15" fill="#e2efea" text-anchor="middle">收起解释</text>
+<use href="#rise" x="123" y="344"/><use href="#rise" transform="translate(273 378) rotate(180)"/>
+<text x="95" y="368" font-size="16" fill="#e3eee9" text-anchor="middle">柴胡</text>
+<text x="301" y="368" font-size="16" fill="#e3eee9" text-anchor="middle">黄芩</text>
+<path d="M148 361h101" stroke="#55897e" stroke-dasharray="4 4"/><circle cx="198" cy="361" r="6" fill="#f6cc88"/>
+<path d="M482 361h28l-5 -4m5 4l-5 4" fill="none" stroke="#caa569" stroke-width="2"/>
+<text x="453" y="367" font-size="17" fill="#e3eee9" text-anchor="middle">七</text>
+<text x="535" y="367" font-size="18" fill="#f6cc88" text-anchor="middle" font-weight="600">火</text>
+<path d="M617 361h28l-5 -4m5 4l-5 4" fill="none" stroke="#caa569" stroke-width="2"/>
+<text x="588" y="367" font-size="17" fill="#e3eee9" text-anchor="middle">三、八</text>
+<text x="670" y="367" font-size="18" fill="#f6cc88" text-anchor="middle" font-weight="600">木</text>
+<text x="198" y="417" font-size="18" fill="#88e1cd" text-anchor="middle" font-weight="600">柴胡升、黄芩降</text>
+<text x="562" y="417" font-size="18" fill="#f6cc88" text-anchor="middle" font-weight="600">七联火，三与八联木</text>
+<text x="198" y="443" font-size="15" fill="#b4d0c9" text-anchor="middle">方图 · 分辨两条方向</text>
+<text x="562" y="443" font-size="15" fill="#b4d0c9" text-anchor="middle">象数 · 传统联想</text>
+<text x="24" y="490" font-size="17" fill="#e3eee9" font-weight="600">单看这些数字，能推出服药时间吗？</text>
+<text x="651" y="490" font-size="16" fill="#f6cc88">尚未作答</text>
+<rect x="24" y="505" width="352" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="200" y="530" font-size="16" fill="#e2efea" text-anchor="middle">不能据此推出</text>
+<rect x="384" y="505" width="352" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="560" y="530" font-size="16" fill="#e2efea" text-anchor="middle">可以直接推出</text>
+<text x="24" y="573" font-size="15" fill="#b4d0c9">换问时只比较论据。</text>
+<rect x="604" y="556" width="132" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="670" y="581" font-size="15" fill="#e2efea" text-anchor="middle">六段方论</text>
+<path d="M24 609h712" stroke="#355a56"/>
+<text x="24" y="640" font-size="17" fill="#f6cc88" font-weight="600">六经试读</text>
+<text x="548" y="640" font-size="15" fill="#b4d0c9">换行不改变上方材料</text>
+<rect x="24" y="655" width="112" height="38" fill="#21544f" rx="8" stroke="#88e1cd"/>
+<text x="80" y="680" font-size="16" fill="#bdf7e8" text-anchor="middle" font-weight="600">太阴</text>
+<rect x="144" y="655" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="200" y="680" font-size="16" fill="#e2efea" text-anchor="middle">少阴</text>
+<rect x="264" y="655" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="320" y="680" font-size="16" fill="#e2efea" text-anchor="middle">厥阴</text>
+<rect x="384" y="655" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="440" y="680" font-size="16" fill="#e2efea" text-anchor="middle">少阳</text>
+<rect x="504" y="655" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="560" y="680" font-size="16" fill="#e2efea" text-anchor="middle">太阳</text>
+<rect x="624" y="655" width="112" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="680" y="680" font-size="16" fill="#e2efea" text-anchor="middle">阳明</text>
+<rect x="24" y="704" width="136" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="92" y="729" font-size="15" fill="#e2efea" text-anchor="middle">六经提纲</text>
+<rect x="168" y="704" width="136" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="236" y="729" font-size="15" fill="#e2efea" text-anchor="middle">同症异机对读</text>
+<rect x="312" y="704" width="136" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="380" y="729" font-size="15" fill="#e2efea" text-anchor="middle">三阴三阳开合枢</text>
+<rect x="456" y="704" width="136" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="524" y="729" font-size="15" fill="#e2efea" text-anchor="middle">六经时相辨析</text>
+<rect x="600" y="704" width="136" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="668" y="729" font-size="15" fill="#e2efea" text-anchor="middle">病机关键条件</text>
+<rect x="24" y="754" width="232" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="140" y="779" font-size="16" fill="#e2efea" text-anchor="middle">亥时 · 坤</text>
+<rect x="264" y="754" width="232" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="380" y="779" font-size="16" fill="#e2efea" text-anchor="middle">子时 · 复</text>
+<rect x="504" y="754" width="232" height="38" fill="#21544f" rx="8" stroke="#88e1cd"/>
+<text x="620" y="779" font-size="16" fill="#bdf7e8" text-anchor="middle" font-weight="600">丑时 · 临</text>
+<rect x="24" y="803" width="232" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="140" y="828" font-size="16" fill="#e2efea" text-anchor="middle">看时相对读</text>
+<rect x="264" y="803" width="232" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="380" y="828" font-size="16" fill="#e2efea" text-anchor="middle">带到天人时序</text>
+<rect x="504" y="803" width="232" height="38" fill="#113133" rx="8" stroke="#446861"/>
+<text x="620" y="828" font-size="16" fill="#e2efea" text-anchor="middle">带到医易同观</text>
+<text x="24" y="873" font-size="15" fill="#b4d0c9">只作传统文献辨读。不能据此诊断、选方或决定服药时间。</text>
+<text x="24" y="898" font-size="15" fill="#b4d0c9">试读不改钟表。带到时序或日图时，同支保留分钟，换支取当日时辰中心。</text>
+</g></svg>

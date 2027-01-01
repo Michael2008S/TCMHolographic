@@ -1,0 +1,279 @@
+{
+  "entry_path": "prompts/six-keys.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "unknown": [
+          ["html_exists","button#mkMode2"]
+        ]
+      }
+    },
+    {
+      "id": "unasked",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMode2",
+          "value": "mkMode2"
+        }
+      },
+      "checks": {
+        "unknown": [
+          ["html_exists","button#mkSeen0"],
+          ["html_text","span#mkObserved","=","待查色脉"],
+          ["html_count","span#mkPath","=",0],
+          ["html_count","span#mkExplain","=",0]
+        ]
+      }
+    },
+    {
+      "id": "seen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unasked#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkSeen1",
+          "value": "mkSeen1"
+        }
+      },
+      "checks": {
+        "unknown": [
+          ["html_text","span#mkObserved","=","见面青、脉弦"],
+          ["html_count","span#mkPath","=",0],
+          ["html_count","span#mkExplain","=",0]
+        ]
+      }
+    },
+    {
+      "id": "absent",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "seen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkSeen2",
+          "value": "mkSeen2"
+        }
+      },
+      "checks": {
+        "absent": [
+          ["html_text","span#mkObserved","=","明记两项未见"],
+          ["html_text","span#mkPath","=","水生木"],
+          ["html_text","span#mkExplain","=","待查盛虚"]
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "absent#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkStrength2",
+          "value": "mkStrength2"
+        }
+      },
+      "checks": {
+        "absent": [
+          ["html_text","span#mkExplain","=","水虚，木少所养"]
+        ]
+      }
+    },
+    {
+      "id": "metal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "water#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkVia1",
+          "value": "mkVia1"
+        }
+      },
+      "checks": {
+        "countercheck": [
+          ["html_text","span#mkPath","=","金克木"],
+          ["html_text","span#mkExplain","=","待查盛虚"],
+          ["html_attr","button#mkStrength0","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "excess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "metal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkStrength1",
+          "value": "mkStrength1"
+        }
+      },
+      "checks": {
+        "countercheck": [
+          ["html_text","span#mkExplain","=","金盛，制木太过"]
+        ]
+      }
+    },
+    {
+      "id": "insufficient",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "excess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkStrength2",
+          "value": "mkStrength2"
+        }
+      },
+      "checks": {
+        "countercheck": [
+          ["html_text","span#mkExplain","=","金虚，制木不足"]
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "insufficient#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkStrength0",
+          "value": "mkStrength0"
+        }
+      },
+      "checks": {
+        "countercheck": [
+          ["html_text","span#mkExplain","=","待查盛虚"]
+        ]
+      }
+    },
+    {
+      "id": "fire",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "clear#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkVia2",
+          "value": "mkVia2"
+        }
+      },
+      "checks": {
+        "no-fill": [
+          ["html_text","span#mkPath","=","木生火"],
+          ["html_text","span#mkExplain","=","待查盛虚"]
+        ]
+      }
+    },
+    {
+      "id": "earth",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fire#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkVia3",
+          "value": "mkVia3"
+        }
+      },
+      "checks": {
+        "no-fill": [
+          ["html_text","span#mkPath","=","木克土"],
+          ["html_text","span#mkExplain","=","待查盛虚"]
+        ]
+      }
+    },
+    {
+      "id": "unsupported",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "earth#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkStrength1",
+          "value": "mkStrength1"
+        }
+      },
+      "checks": {
+        "no-fill": [
+          ["html_text","span#mkExplain","=","选段未展开"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unsupported#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkSeen0",
+          "value": "mkSeen0"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#mkObserved","=","待查色脉"],
+          ["html_count","span#mkPath","=",0],
+          ["html_count","span#mkExplain","=",0],
+          ["html_count","button#mkStrength1","=",0]
+        ]
+      }
+    },
+    {
+      "id": "return",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkSeen2",
+          "value": "mkSeen2"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#mkPath","=","水生木"],
+          ["html_text","span#mkExplain","=","待查盛虚"]
+        ]
+      }
+    }
+  ]
+}

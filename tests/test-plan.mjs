@@ -18,7 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
- [/^timeAtlas(?:$|Book|Library|Study|Seminar)/,'time/linkedBooks'],
+ [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixShaoyang|SixRecheck|SixEntries|Stage)/,'time/linkedBooks'],
+ [/^timeAtlas(?:SixOutlines|SixWindows|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixShaoyang|SixRecheck|SixEntries|Stage|Seminars)/,'site/meshDemand site/timeSite'],
  [/^timeAtlas$/,'core/browser core/explore'],
  [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -76,6 +77,27 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
+     if(path==='.pdd/.gitignore'||path==='pdd.json'||path==='tests/timeAtlasSixShaoyang.test.mjs'||/^(?:prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.prompt\.md|prompts\/views\/six-(?:evidence|gates|phases|keys|context|spatial|timing)__board\.ui\.svg|prompts\/views\/six-(?:sleep|transition|bearing|shaoyang)__reading\.ui\.svg|\.pdd\/(?:cards\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.prompt\.svg|records\/prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.json))$/.test(path)||
+        /^(?:user_stories|tests)\/six-shaoyang-(?:tables|figures|pulse|practice|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-bearing-(?:words|seasons|hours|practice|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-transition-(?:conditions|seasons|records|practice|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-sleep-(?:words|passages|figures|practice|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-timing-(?:layers|compare|withdraw|practice|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-spatial-(?:route|places|records|guide|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-context-(?:season|routes|formula|chapters|blind|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-keys-(?:scope|clue|samples|five|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-phases-(?:scope|relative|scales|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-gates-(?:roles|relation|link)\.(?:md|json)$/.test(path)||
+        /^(?:user_stories|tests)\/six-evidence-(?:food|thirst|link)\.(?:md|json)$/.test(path)){
+       keys.push(...smoke,'time/clockComparison','time/linkedBooks','site/meshDemand','site/timeSite')
+       continue
+     }
+     if(/^prompts\/(?:six-(?:windows|outlines)\.prompt\.md|views\/six-(?:windows|outlines)__board\.ui\.svg)$/.test(path)||
+        /^(?:user_stories|tests)\/six-(?:windows-(?:compare|link)|outlines-(?:read|link))\.(?:md|json)$/.test(path)||
+        /^\.pdd\/(?:cards\/six-(?:windows|outlines)\.prompt\.svg|records\/prompts\/six-(?:windows|outlines)\.json)$/.test(path)){
+       keys.push('time/clockComparison','time/linkedBooks')
+       continue
+     }
      if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|web-compression|web-seminars|web-paths|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
@@ -186,7 +208,7 @@ export function plan(mode,paths=[]){
        keys.push('site/pwa','site/site','site/mobile-site')
        continue
      }
-     if(path==='tests/timeAtlasCheck.mjs'){
+     if(path==='tests/timeAtlasCheck.mjs'||path==='tests/six-story-replay.mjs'||path==='tests/six-keys-quiz.mjs'){
        keys.push('time/clockComparison')
        continue
      }

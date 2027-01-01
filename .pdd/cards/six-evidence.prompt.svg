@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="596" viewBox="0 0 920 596" role="img"><title>Inputs, outputs and dependencies of prompts/six-evidence</title><style>.f10{fill:#0F172A}.f11{fill:#FFFFFF}.f12{fill:#A5B4C8}.f13{fill:#334155}.f14{fill:#F8FAFC}.f15{fill:#64748B}.f18{fill:#4338CA}.f19{fill:#0F172A}.f1c{fill:#475569}.f1d{fill:#475569}.f1e{fill:#F1F5F9}.f1f{fill:#334155}.f1g{fill:#FFFFFF}.s1a{stroke:#E2E8F0}.s1b{stroke:#CBD5E1}.s1d{stroke:#475569}@media (prefers-color-scheme:dark){.f10{fill:#262C36}.f11{fill:#F0F6FC}.f12{fill:#9DA7B3}.f13{fill:#C9D1D9}.f14{fill:#0D1117}.f15{fill:#8B949E}.f18{fill:#A5B4FC}.f19{fill:#F0F6FC}.f1c{fill:#9DA7B3}.f1d{fill:#9DA7B3}.f1e{fill:#1C2128}.f1f{fill:#C9D1D9}.f1g{fill:#161B22}.s1a{stroke:#30363D}.s1b{stroke:#3D444D}.s1d{stroke:#9DA7B3}}</style>
+<rect x="0.5" y="0.5" width="919" height="595" rx="12" class="f14 s1a"/>
+<rect x="296" y="23" width="328" height="556" rx="10" class="f10" opacity="0.07"/>
+<rect x="295" y="20" width="330" height="556" rx="10" class="f1g s1b"/>
+<path d="M295 56V30A10 10 0 0 1 305 20H615A10 10 0 0 1 625 30V56Z" class="f10"/>
+<line x1="295" y1="106" x2="625" y2="106" class="s1a"/>
+<line x1="295" y1="156" x2="625" y2="156" class="s1a"/>
+<line x1="295" y1="190" x2="625" y2="190" class="s1a"/>
+<line x1="295" y1="240" x2="625" y2="240" class="s1a"/>
+<line x1="295" y1="274" x2="625" y2="274" class="s1a"/>
+<line x1="295" y1="308" x2="625" y2="308" class="s1a"/>
+<line x1="295" y1="358" x2="625" y2="358" class="s1a"/>
+<line x1="295" y1="392" x2="625" y2="392" class="s1a"/>
+<line x1="295" y1="426" x2="625" y2="426" class="s1a"/>
+<line x1="295" y1="476" x2="625" y2="476" class="s1a"/>
+<line x1="295" y1="526" x2="625" y2="526" class="s1a"/>
+<rect x="180.2" y="301" width="58.8" height="26" rx="6" class="f1e s1b"/>
+<rect x="681" y="60.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="110.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="160" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="202" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="261" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="320" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="362" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="396" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="438" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="488" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="538" width="206" height="26" rx="6" class="f1g s1b"/>
+<g fill="none" stroke-width="1.5">
+<path d="M239 314C263 314 263 81 287 81M239 314C263 314 263 131 287 131M239 314C263 314 263 173 287 173M239 314C263 314 263 215 287 215M239 314C263 314 263 257 287 257M239 314C263 314 263 291 287 291M239 314C263 314 263 333 287 333M239 314C263 314 263 375 287 375M239 314C263 314 263 409 287 409M239 314C263 314 263 451 287 451M239 314C263 314 263 501 287 501M239 314C263 314 263 551 287 551M625 81H673M625 131H673M625 173H673M625 215H673M625 257C649 257 649 274 673 274M625 291C649 291 649 274 673 274M625 333H673M625 375H673M625 409H673M625 451H673M625 501H673M625 551H673" class="s1d"/>
+</g>
+<path d="M294 131l-8 -5v10zM294 173l-8 -5v10zM294 215l-8 -5v10zM294 257l-8 -5v10zM294 291l-8 -5v10zM294 333l-8 -5v10zM294 375l-8 -5v10zM294 409l-8 -5v10zM294 451l-8 -5v10zM294 501l-8 -5v10zM294 551l-8 -5v10zM294 81l-8 -5v10zM680 131l-8 -5v10zM680 173l-8 -5v10zM680 215l-8 -5v10zM680 274l-8 -5v10zM680 333l-8 -5v10zM680 375l-8 -5v10zM680 409l-8 -5v10zM680 451l-8 -5v10zM680 501l-8 -5v10zM680 551l-8 -5v10zM680 81l-8 -5v10z" class="f1d"/>
+<circle cx="239" cy="314" r="3" class="f1d"/>
+<circle cx="625" cy="81" r="3" class="f1d"/>
+<circle cx="625" cy="131" r="3" class="f1d"/>
+<circle cx="625" cy="173" r="3" class="f1d"/>
+<circle cx="625" cy="215" r="3" class="f1d"/>
+<circle cx="625" cy="257" r="3" class="f1d"/>
+<circle cx="625" cy="291" r="3" class="f1d"/>
+<circle cx="625" cy="333" r="3" class="f1d"/>
+<circle cx="625" cy="375" r="3" class="f1d"/>
+<circle cx="625" cy="409" r="3" class="f1d"/>
+<circle cx="625" cy="451" r="3" class="f1d"/>
+<circle cx="625" cy="501" r="3" class="f1d"/>
+<circle cx="625" cy="551" r="3" class="f1d"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<g font-size="11.5" text-anchor="end" class="f12"><text x="609" y="43">12 controls</text></g>
+<g font-size="11" font-weight="700" class="f15"><text x="309" y="77.5">1</text><text x="309" y="127.5">2</text><text x="309" y="177.5">3</text><text x="309" y="211.5">4</text><text x="309" y="261.5">5</text><text x="309" y="295.5">6</text><text x="309" y="329.5">7</text><text x="309" y="379.5">8</text><text x="309" y="413.5">9</text><text x="309" y="447.5">10</text><text x="309" y="497.5">11</text><text x="309" y="547.5">12</text></g>
+<g font-size="12.5" font-weight="700" class="f19"><text x="331" y="77.5">三段饮食、六经辨渴<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evTopic0,</tspan></text><text x="331" y="127.5">太阴、少阴、厥阴、少阳、太阳、阳明<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="177.5">换参照<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evPeer</tspan></text><text x="331" y="211.5">提纲、另段、比较限定<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evSource0,</tspan></text><text x="331" y="261.5">各列标题<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evCol0, button#evCol4</tspan></text><text x="331" y="295.5">全部遮住 / 全部揭示<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evAll</tspan></text><text x="331" y="329.5">支持、相反、依据不足<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evAnswer0,</tspan></text><text x="331" y="379.5">下一问<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evNext</tspan></text><text x="331" y="413.5">试读三支<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olHour0, button#olHour2</tspan></text><text x="331" y="447.5">查本经提纲、看时相对读<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#evOutline,</tspan></text><text x="331" y="497.5">带到天人时序、带到医易同观<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olTime,</tspan></text><text x="331" y="547.5">看六子六经、返回<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olFamily,</tspan></text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f18"><text x="180.2" y="43">INPUTS</text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f1f"><text x="681" y="43">OUTPUTS</text></g>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">
+<g font-size="13.5" font-weight="700" class="f11"><text x="311" y="43">prompts/six-evidence</text></g>
+<g font-size="11" class="f1c"><text x="331" y="93.5">button#evTopic1</text><text x="331" y="143.5">button#evRow0, button#evRow5</text><text x="331" y="227.5">button#evSource2</text><text x="331" y="345.5">button#evAnswer2</text><text x="331" y="463.5">button#olGrid</text><text x="331" y="513.5">button#olYi</text><text x="331" y="563.5">button#evBack</text></g>
+<g font-size="11.5" class="f13"><text x="191.2" y="318">click</text><text x="692" y="77.5">state.topic,</text><text x="692" y="92.5">state.name, state.cover</text><text x="692" y="127.5">state.name, state.peer,</text><text x="692" y="142.5">state.branch</text><text x="692" y="177">state.peer</text><text x="692" y="219">state.source</text><text x="692" y="278">state.cover</text><text x="692" y="337">state.choice</text><text x="692" y="379">state.field, state.choice</text><text x="692" y="413">state.branch</text><text x="692" y="455">state.view</text><text x="692" y="505">state.view, state.clock</text><text x="692" y="555">state.view</text></g>
+</g>
+</svg>

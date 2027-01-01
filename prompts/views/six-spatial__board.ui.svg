@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1124" width="1000" height="1124" aria-label="太阳后项的三维辨读课窗">
+<title>六经三维辨读</title>
+<desc>足太阳背面和头项材料左右并读。下方先回答材料是否足够，再选择要试读的时辰。</desc>
+<defs>
+ <linearGradient id="pane" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#133634"/><stop offset="1" stop-color="#081f20"/></linearGradient>
+ <linearGradient id="skin"><stop stop-color="#488f86"/><stop offset=".17" stop-color="#174543"/><stop offset=".45" stop-color="#215453"/><stop offset=".53" stop-color="#336969"/><stop offset=".85" stop-color="#153c3c"/><stop offset="1" stop-color="#63aca3"/></linearGradient>
+ <radialGradient id="depth"><stop stop-color="#164844"/><stop offset="1" stop-color="#072122"/></radialGradient>
+ <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle r="1" cx="8" cy="8" fill="#80ac9e" opacity=".15"/></pattern>
+</defs>
+<g font-family="PingFang SC, system-ui, sans-serif">
+<rect x="0" y="0" width="1000" height="1124" fill="#051818" stroke="none" rx="0"/>
+<rect x="18" y="18" width="964" height="1088" fill="url(#pane)" stroke="#416866" rx="19"/>
+<text x="46" y="74" font-size="30" font-weight="700" text-anchor="start" fill="#f5ce8a">六经三维辨读</text><text x="262" y="73" font-size="16" font-weight="600" text-anchor="start" fill="#8fe6d5">太阴　丑时 · 临卦</text>
+<rect x="829" y="43" width="121" height="42" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="889.5" y="70" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">返回提纲</text>
+<path d="M48 107H952 M48 839H952" stroke="#395856"/>
+<rect x="48" y="128" width="295" height="48" fill="#225650" stroke="#85d7c8" rx="8"/><text x="195.5" y="158" font-size="18" font-weight="600" text-anchor="middle" fill="#8fe6d5">太阳 · 头项</text>
+<rect x="352" y="128" width="295" height="48" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="499.5" y="158" font-size="18" font-weight="600" text-anchor="middle" fill="#ddf1ee">少阳 · 口咽目</text>
+<rect x="656" y="128" width="295" height="48" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="803.5" y="158" font-size="18" font-weight="600" text-anchor="middle" fill="#ddf1ee">三栏记录</text>
+<rect x="48" y="198" width="434" height="438" fill="url(#depth)" stroke="#3d635e" rx="14"/>
+<rect x="49" y="248" width="432" height="320" fill="url(#dots)" stroke="none" rx="0"/>
+<rect x="64" y="212" width="97" height="36" fill="#225650" stroke="#85d7c8" rx="8"/><text x="112.5" y="236" font-size="14" font-weight="600" text-anchor="middle" fill="#8fe6d5">足太阳</text>
+<rect x="170" y="212" width="97" height="36" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="218.5" y="236" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">手太阳</text>
+<text x="461" y="236" font-size="14" font-weight="500" text-anchor="end" fill="#a7c6bf">背面 · 局部</text>
+<g transform="translate(265 249)" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M0 10 C-56 9 -76 44 -68 108 Q-82 93 -78 118 Q-75 144 -62 141 L-51 165 Q-44 193 -57 213 Q-78 229 -138 244 Q-183 252 -196 303 L-200 318 H200 L196 303 Q183 252 138 244 Q78 229 57 213 Q44 193 51 165 L62 141 Q75 144 78 118 Q82 93 68 108 C76 44 56 9 0 10Z" fill="url(#skin)" stroke="#6ebfb2" stroke-width="1.4"/>
+   <g fill="none" stroke="#87e4d2" stroke-opacity=".45">
+    <path d="M-65 82Q-52 154 0 176 Q52 154 65 82 M-62 141Q-46 137 -35 152 M62 141Q46 137 35 152 M-60 82Q-57 18 0 15Q57 18 60 82"/>
+    <path d="M-67 110 Q-60 123 -65 136 M67 110Q60 123 65 136 M-44 169Q-22 227 -5 248L-3 316 M44 169Q22 227 5 248L3 316"/>
+    <path d="M-55 208Q-45 265 -16 317 M55 208Q45 265 16 317 M-160 254Q-104 266 -82 315 M160 254Q104 266 82 315"/>
+    <path d="M-174 271Q-125 241 -22 260 M174 271Q125 241 22 260"/>
+   </g>
+   <path d="M0 175V316" fill="none" stroke="#94e7d5" stroke-dasharray="3 6" opacity=".65"/>
+   <g id="left" fill="none" stroke="#eac582" stroke-width="2.4">
+    <path d="M-27 15 Q-46 66 -34 120 Q-25 162 -20 190 L-20 315 M-20 216Q-46 245 -49 318"/>
+    <g fill="#fff1ca" stroke-width="1.1">
+    <circle cx="-29" cy="22" r="3.1"/><circle cx="-36" cy="56" r="3.1"/><circle cx="-38" cy="90" r="3.1"/><circle cx="-34" cy="120" r="3.1"/><circle cx="-26" cy="154" r="3.1"/><circle cx="-20" cy="189" r="3.1"/><circle cx="-20" cy="221" r="3.1"/><circle cx="-20" cy="252" r="3.1"/><circle cx="-20" cy="278" r="3.1"/><circle cx="-20" cy="308" r="3.1"/><circle cx="-41" cy="255" r="3.1"/><circle cx="-47" cy="286" r="3.1"/><circle cx="-48" cy="310" r="3.1"/>
+    </g>
+   </g>
+   <use href="#left" transform="scale(-1 1)"/>
+   <ellipse cx="0" cy="194" rx="44" ry="25" fill="#82e5c6" fill-opacity=".09" stroke="#98f2df" stroke-dasharray="4 3"/>
+   <path d="M44 194L89 157H145" stroke="#94e7d5" fill="none"/>
+   <text x="102" y="145" font-size="16" font-weight="600" text-anchor="start" fill="#8fe6d5">颈后</text>
+  </g>
+<rect x="65" y="582" width="128" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="129" y="607" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">看侧面</text>
+<rect x="202" y="582" width="128" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="266" y="607" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">看全身</text>
+<rect x="339" y="582" width="128" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="403" y="607" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">收起人体</text>
+<text x="507" y="229" font-size="18" font-weight="650" text-anchor="start" fill="#8fe6d5">图上看位置</text>
+<text x="507" y="269" font-size="20" font-weight="650" text-anchor="start" fill="#f5ce8a">足太阳膀胱经</text>
+<text x="507" y="301" font-size="16" font-weight="500" text-anchor="start" fill="#a7c6bf">颈后只标区域，不定位穴位。</text>
+<path d="M507 326H945" stroke="#41615c"/>
+<text x="507" y="366" font-size="18" font-weight="650" text-anchor="start" fill="#8fe6d5">文字里写了什么</text><rect x="832" y="338" width="118" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="891" y="363" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">只留部位</text>
+<rect x="507" y="396" width="443" height="79" fill="#112d2d" stroke="#436661" rx="12"/>
+<text x="534" y="423" font-size="14" font-weight="500" text-anchor="start" fill="#a7c6bf">部位</text><text x="658" y="423" font-size="14" font-weight="500" text-anchor="start" fill="#a7c6bf">感受</text><text x="534" y="457" font-size="20" font-weight="650" text-anchor="start" fill="#f5ce8a">头项</text><text x="658" y="457" font-size="20" font-weight="650" text-anchor="start" fill="#f5ce8a">拘紧、疼痛</text>
+<text x="507" y="509" font-size="16" font-weight="500" text-anchor="start" fill="#a7c6bf">触察另记脉位偏浮。怕冷是本人的感受。</text>
+<rect x="507" y="540" width="217" height="42" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="615.5" y="567" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">展开解释</text>
+<rect x="733" y="540" width="217" height="42" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="841.5" y="567" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">回查本句</text>
+<text x="507" y="619" font-size="16" font-weight="500" text-anchor="start" fill="#a7c6bf">换路线不会改写这段话。</text>
+<rect x="48" y="658" width="904" height="109" fill="#0b2425" stroke="#325251" rx="12"/>
+<text x="66" y="688" font-size="18" font-weight="650" text-anchor="start" fill="#f5ce8a">能从文字读出这处的感受吗？</text><text x="931" y="688" font-size="14" font-weight="500" text-anchor="end" fill="#a7c6bf">未作答</text>
+<rect x="65" y="704" width="431" height="42" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="280.5" y="731" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">有直接记录</text>
+<rect x="505" y="704" width="431" height="42" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="720.5" y="731" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">材料不足</text>
+<rect x="48" y="780" width="132" height="40" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="114" y="806" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">展开讲解</text>
+<text x="202" y="805" font-size="14" font-weight="500" text-anchor="start" fill="#a7c6bf">只讲当前能读到的材料。</text>
+<text x="48" y="871" font-size="18" font-weight="650" text-anchor="start" fill="#f5ce8a">六经试读</text><text x="950" y="871" font-size="14" font-weight="500" text-anchor="end" fill="#a7c6bf">换行不改上方材料</text>
+<rect x="48" y="889" width="143" height="38" fill="#225650" stroke="#85d7c8" rx="8"/><text x="119.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#8fe6d5">太阴</text>
+<rect x="200" y="889" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="271.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">少阴</text>
+<rect x="352" y="889" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="423.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">厥阴</text>
+<rect x="504" y="889" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="575.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">少阳</text>
+<rect x="656" y="889" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="727.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">太阳</text>
+<rect x="808" y="889" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="879.5" y="914" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">阳明</text>
+<rect x="48" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="119.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">六经提纲</text>
+<rect x="200" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="271.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">同症异机对读</text>
+<rect x="352" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="423.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">三阴三阳开合枢</text>
+<rect x="504" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="575.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">六经时相辨析</text>
+<rect x="656" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="727.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">病机关键条件</text>
+<rect x="808" y="938" width="143" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="879.5" y="963" font-size="14" font-weight="600" text-anchor="middle" fill="#ddf1ee">四时脉与方论异读</text>
+<rect x="48" y="987" width="295" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="195.5" y="1012" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">亥时 · 坤</text>
+<rect x="352" y="987" width="295" height="38" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="499.5" y="1012" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">子时 · 复</text>
+<rect x="656" y="987" width="295" height="38" fill="#225650" stroke="#85d7c8" rx="8"/><text x="803.5" y="1012" font-size="16" font-weight="600" text-anchor="middle" fill="#8fe6d5">丑时 · 临</text>
+<rect x="48" y="1036" width="219" height="40" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="157.5" y="1062" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">按试读列盲练</text>
+<rect x="276" y="1036" width="219" height="40" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="385.5" y="1062" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">看时相对读</text>
+<rect x="504" y="1036" width="219" height="40" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="613.5" y="1062" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">带到天人时序</text>
+<rect x="732" y="1036" width="219" height="40" fill="#0e2e2e" stroke="#456866" rx="8"/><text x="841.5" y="1062" font-size="16" font-weight="600" text-anchor="middle" fill="#ddf1ee">带到医易同观</text>
+</g>
+</svg>

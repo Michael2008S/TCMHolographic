@@ -1,0 +1,217 @@
+{
+  "entry_path": "prompts/six-gates.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "read-roles": [
+          ["html_text","span#gtName","=","太阴"],
+          ["html_text","span#gtBranch","=","丑"],
+          ["html_text","span#gtRole0","=","开"],
+          ["html_text","span#gtRole1","=","枢"],
+          ["html_text","span#gtRole2","=","合"],
+          ["html_text","span#gtRole3","=","枢"],
+          ["html_text","span#gtRole4","=","开"],
+          ["html_text","span#gtRole5","=","合"],
+          ["html_count","span#gtYang","=",0],
+          ["html_exists","button#gtMask"]
+        ]
+      }
+    },
+    {
+      "id": "mask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMask",
+          "value": "gtMask"
+        }
+      },
+      "checks": {
+        "single-word": [
+          ["html_text","p#gtQuestion","=","只凭一个开字，能确定开启什么吗？"],
+          ["html_count","span#gtName","=",0],
+          ["html_count","span#gtBranch","=",0],
+          ["result","/state/masked","=",true]
+        ]
+      }
+    },
+    {
+      "id": "guess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtGuess1",
+          "value": "gtGuess1"
+        }
+      },
+      "checks": {
+        "single-word": [
+          ["html_text","span#gtMark","=","答对了"],
+          ["result","/state/guess","=",1]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "guess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMask",
+          "value": "gtMask"
+        }
+      },
+      "checks": {
+        "single-word": [
+          ["html_text","span#gtName","=","太阴"],
+          ["result","/state/masked","=",false],
+          ["result","/state/guess","=",null]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtAnswer2",
+          "value": "gtAnswer2"
+        }
+      },
+      "checks": {
+        "two-openings": [
+          ["html_text","span#gtMark","=","再想一想"],
+          ["html_count","span#gtYin","=",0],
+          ["result","/state/open","=",false]
+        ]
+      }
+    },
+    {
+      "id": "answer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtAnswer0",
+          "value": "gtAnswer0"
+        }
+      },
+      "checks": {
+        "two-openings": [
+          ["html_text","span#gtMark","=","答对了"],
+          ["html_text","span#gtYang","=","释放"],
+          ["html_text","span#gtYin","=","收藏"],
+          ["result","/state/open","=",true]
+        ]
+      }
+    },
+    {
+      "id": "yin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "answer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName1",
+          "value": "gtName1"
+        }
+      },
+      "checks": {
+        "two-pivots": [
+          ["html_text","span#gtName","=","少阴"],
+          ["html_text","span#gtPair","=","太阴、厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName3",
+          "value": "gtName3"
+        }
+      },
+      "checks": {
+        "two-pivots": [
+          ["html_text","span#gtName","=","少阳"],
+          ["html_text","span#gtPair","=","太阳、阳明"]
+        ]
+      }
+    },
+    {
+      "id": "example",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtExample",
+          "value": "gtExample"
+        }
+      },
+      "checks": {
+        "withdraw-reading": [
+          ["result","/state/example","=",true]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "example#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtClose",
+          "value": "gtClose"
+        }
+      },
+      "checks": {
+        "withdraw-reading": [
+          ["html_text","span#gtName","=","少阳"],
+          ["html_text","span#gtRole3","=","枢"],
+          ["html_count","span#gtYang","=",0],
+          ["html_count","span#gtYin","=",0],
+          ["html_text","span#gtMark","=","尚未作答"],
+          ["result","/state/open","=",false],
+          ["result","/state/example","=",false],
+          ["result","/state/answer","=",null]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-shaoyang.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "5e28da520156df1f24b3541c22a4e8e82741c072217251d096cf19dd4f012be9"
+    },
+    "contracts": {},
+    "prompt_sha256": "4f88b69180be61a387227d5539f491d6b694b954a19c433c3b4d8b91e79ede97",
+    "scenarios": {
+      "tests/six-shaoyang-figures.json": "eab21810781b702c71fea8d6353525d62fe2d5d98649c0a404ab6578caf59854",
+      "tests/six-shaoyang-link.json": "08caf350eaaa586537647a8509a670c4e8d72f5fdefd950deefceaa0bf181320",
+      "tests/six-shaoyang-practice.json": "99d8ed880e4332de3913b046222a325098f814e25500e6054b23d11fa291d042",
+      "tests/six-shaoyang-pulse.json": "8f4d7c1cd54d435cc43216d78cfafefbcf56cf7989cd6818054faa96d72f6fef",
+      "tests/six-shaoyang-tables.json": "dea4fef0e5baeec407ff83191557f1eff8b489be366c5c9c8b3e756f68bf9020"
+    },
+    "stories": {
+      "user_stories/six-shaoyang-figures.md": "2753a8f4a2410c40916afd00039dbb901656ca4ebc70922fc51c2d2e9b62d8c5",
+      "user_stories/six-shaoyang-link.md": "c275109e6051daf8c1145e9dc2b1777155b6dcd0612464372fbc96dfabc9cf51",
+      "user_stories/six-shaoyang-practice.md": "9c75687550dace655830918fba3884a44c75c2615e1cba531c30825ce0e87f0f",
+      "user_stories/six-shaoyang-pulse.md": "654c84e471f41c09a30097a4bd190407173c6cbbc9ffbc999156384184f32b47",
+      "user_stories/six-shaoyang-tables.md": "25401b88361a8b70857d519d66168b69e21d2f5c58947a31ecb2954387af0c68"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

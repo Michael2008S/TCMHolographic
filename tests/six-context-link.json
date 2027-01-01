@@ -1,0 +1,300 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxName","=","太阴"],
+          ["html_text","span#cxBranch","=","丑"],
+          ["html_exists","button#cxName2"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxName2",
+          "value": "cxName2"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxName","=","厥阴"],
+          ["html_text","span#cxBranch","=","丑"],
+          ["html_text","span#cxGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxOutline",
+          "value": "cxOutline"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxHost","=","六经提纲"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxEvidence",
+          "value": "cxEvidence"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxHost","=","同症异机对读"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxGates",
+          "value": "cxGates"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxHost","=","三阴三阳开合枢"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxPhases",
+          "value": "cxPhases"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxHost","=","六经时相辨析"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxKeys",
+          "value": "cxKeys"
+        }
+      },
+      "checks": {
+        "five": [
+          ["html_text","span#cxHost","=","病机关键条件"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "grid": [
+          ["html_text","span#cxBranch","=","卯"],
+          ["html_text","span#cxGua","=","大壮"]
+        ]
+      }
+    },
+    {
+      "id": "board",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "grid": [
+          ["html_text","span#cxHost","=","六经时相对读"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxBack",
+          "value": "cxBack"
+        }
+      },
+      "checks": {
+        "grid": [
+          ["html_text","span#cxHost","=","六经提纲"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_text","span#cxHost","=","时序藏象"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxName5",
+          "value": "cxName5"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#cxName","=","阳明"],
+          ["html_text","span#cxBranch","=","申"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#cxHost","=","十二消息"],
+          ["html_text","span#cxClock","=","16:00"]
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#cxName","=","太阴"],
+          ["html_text","span#cxBranch","=","子"]
+        ]
+      }
+    },
+    {
+      "id": "zero",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "midnight#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "carry": [
+          ["html_text","span#cxHost","=","时序藏象"],
+          ["html_text","span#cxClock","=","00:00"]
+        ]
+      }
+    }
+  ]
+}

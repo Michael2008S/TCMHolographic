@@ -1,0 +1,264 @@
+{
+  "entry_path": "prompts/six-transition.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "pair": [
+          ["html_text", "span#jtName", "=", "厥阴"],
+          ["html_text", "span#jtBranch", "=", "丑"],
+          ["html_text", "span#jtGua", "=", "临"],
+          ["html_text", "span#jtLead0", "=", "进食"],
+          ["html_text", "span#jtLead1", "=", "用过下法"],
+          ["html_text", "span#jtTail0", "=", "吐蛔"],
+          ["html_text", "span#jtTail1", "=", "下利不止"],
+          ["html_text", "span#jtQuestion", "=", "两组条件都和提纲配得上吗？"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0],
+          ["html_count", "span#jtAside", "=", 0],
+          ["html_exists", "button#jtFlip"],
+          ["html_exists", "button#jtSource0"],
+          ["html_exists", "button#jtSource1"],
+          ["html_exists", "button#jtOther"]
+        ]
+      }
+    },
+    {
+      "id": "right",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer0",
+          "value": "jtAnswer0"
+        }
+      },
+      "checks": {
+        "pair": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "两个后项各有自己的前提。"]
+        ]
+      }
+    },
+    {
+      "id": "exchange",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtFlip",
+          "value": "jtFlip"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#jtTail0", "=", "下利不止"],
+          ["html_text", "span#jtTail1", "=", "吐蛔"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "bad",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "exchange#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer1",
+          "value": "jtAnswer1"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "只要有一行明确接错，就能指出错接。"]
+        ]
+      }
+    },
+    {
+      "id": "hide-a",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bad#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtSource0",
+          "value": "jtSource0"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_count", "span#jtLead0", "=", 0],
+          ["html_text", "span#jtLead1", "=", "用过下法"],
+          ["html_text", "span#jtTail1", "=", "吐蛔"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "one-wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide-a#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer1",
+          "value": "jtAnswer1"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "只要有一行明确接错，就能指出错接。"]
+        ]
+      }
+    },
+    {
+      "id": "hide-b",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one-wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtSource1",
+          "value": "jtSource1"
+        }
+      },
+      "checks": {
+        "short": [
+          ["html_count", "span#jtLead0", "=", 0],
+          ["html_count", "span#jtLead1", "=", 0],
+          ["html_count", "span#jtWhy", "=", 0],
+          ["html_text", "span#jtTail0", "=", "下利不止"]
+        ]
+      }
+    },
+    {
+      "id": "aside",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide-b#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtOther",
+          "value": "jtOther"
+        }
+      },
+      "checks": {
+        "short": [
+          ["html_text", "span#jtAside", "=", "另段把受寒、再次发汗和胃中冷放在吐蛔之前。"],
+          ["html_count", "span#jtLead0", "=", 0],
+          ["html_count", "span#jtLead1", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "guess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "aside#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer0",
+          "value": "jtAnswer0"
+        }
+      },
+      "checks": {
+        "short": [
+          ["html_text", "span#jtMark", "=", "再想一想"],
+          ["html_text", "span#jtWhy", "=", "前提缺失，另段不能代填。"]
+        ]
+      }
+    },
+    {
+      "id": "enough",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "guess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer2",
+          "value": "jtAnswer2"
+        }
+      },
+      "checks": {
+        "short": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "前提缺失，另段不能代填。"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "enough#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtReset",
+          "value": "jtReset"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#jtLead0", "=", "进食"],
+          ["html_text", "span#jtLead1", "=", "用过下法"],
+          ["html_text", "span#jtTail0", "=", "吐蛔"],
+          ["html_text", "span#jtTail1", "=", "下利不止"],
+          ["html_count", "span#jtAside", "=", 0],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtBack",
+          "value": "jtBack"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#jtHost", "=", "六经提纲"],
+          ["html_text", "span#jtClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

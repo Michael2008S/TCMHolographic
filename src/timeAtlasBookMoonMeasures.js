@@ -20,7 +20,8 @@ function measure({branch:b,ruler:j,phase:k,gloss:g},c){
  const strips=phases.map((t,i)=>[55+105*i,230,'phase',i,t,k===i,94,blue])
  return {title:name+' · '+scales[j]+labels[j]+' · '+phases[k],
   controls:row('固定经名，核对三个读数','branch',[c.short[0],c.short[10]],b,2)+
-   group('经典与作者解释分开',pick('gloss',1-g,g?'收起作者转释':'恢复作者转释',!!g)),
+   group('经典与作者解释分开',pick('gloss',1-g,g?'收起作者转释':'恢复作者转释',!!g))+
+   '<button class="phOpen" data-six-phases="" data-phase-scale="'+h.label[0]+'" aria-haspopup="dialog">六经时相辨析 · '+h.label+'分尺度</button>',
   plot:figure('经名固定。下行任选月候，不按上方刻度联动',267,art+
     text(160,190,'独立问题 · 月候文字',blue,15),[...pins,...strips])+
     ledger([[scales[j],labels[j],reasons[j]],['古典文义',phases[k],sense[k]],['作者转释',note,'',!!g]]),

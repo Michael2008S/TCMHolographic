@@ -1,0 +1,327 @@
+{
+  "entry_path": "prompts/six-shaoyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "pairs": [
+          ["html_exists", "button#syMode2"]
+        ]
+      }
+    },
+    {
+      "id": "two",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syMode2",
+          "value": "syMode2"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syPrior0", "=", "伤寒一段写到头痛、发热。"],
+          ["html_text", "span#sySign0", "=", "弦细"],
+          ["html_text", "span#syPrior1", "=", "原有太阳病未解，随后转入少阳。"],
+          ["html_text", "span#sySign1", "=", "沉紧"],
+          ["html_count", "span#syCommon", "=", 0],
+          ["html_text", "span#syQuestion", "=", "甲段的两格还剩哪些？"],
+          ["html_exists", "button#syAsk1"],
+          ["html_exists", "button#syTheory"]
+        ]
+      }
+    },
+    {
+      "id": "focus",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "two#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAsk1",
+          "value": "syAsk1"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syQuestion", "=", "乙段的两格还剩哪些？"],
+          ["html_text", "span#syMark", "=", "未作答"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "focus#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTheory",
+          "value": "syTheory"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syCommon", "=", "讲者从舒展受阻解释两段。脉语仍各归原段。"],
+          ["html_text", "span#sySign0", "=", "弦细"],
+          ["html_text", "span#sySign1", "=", "沉紧"]
+        ]
+      }
+    },
+    {
+      "id": "full",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "两格都有文字，可以在本段合读。"]
+        ]
+      }
+    },
+    {
+      "id": "prior",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "full#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLead1",
+          "value": "syLead1"
+        }
+      },
+      "checks": {
+        "earlier": [
+          ["html_count", "span#syPrior1", "=", 0],
+          ["html_count", "span#syAlso", "=", 0],
+          ["html_text", "span#sySign1", "=", "沉紧"],
+          ["html_text", "span#syPrior0", "=", "伤寒一段写到头痛、发热。"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syCommon", "=", 0],
+          ["html_text", "span#syNeed", "=", "补齐两段才可合读。"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "only-sign",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "prior#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer1",
+          "value": "syAnswer1"
+        }
+      },
+      "checks": {
+        "earlier": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "只有脉语，不能借另一段补前情。"]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "only-sign#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAsk0",
+          "value": "syAsk0"
+        }
+      },
+      "checks": {
+        "earlier": [
+          ["html_text", "span#syQuestion", "=", "甲段的两格还剩哪些？"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syPrior1", "=", 0],
+          ["html_text", "span#sySign0", "=", "弦细"]
+        ]
+      }
+    },
+    {
+      "id": "no-sign",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPulse0",
+          "value": "syPulse0"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text", "span#syPrior0", "=", "伤寒一段写到头痛、发热。"],
+          ["html_count", "span#sySign0", "=", 0],
+          ["html_text", "span#sySign1", "=", "沉紧"],
+          ["html_count", "span#syCommon", "=", 0],
+          ["html_text", "span#syMark", "=", "未作答"]
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-sign#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLead1",
+          "value": "syLead1"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text", "span#syPrior1", "=", "原有太阳病未解，随后转入少阳。"],
+          ["html_count", "span#sySign0", "=", 0],
+          ["html_text", "span#syNeed", "=", "补齐两段才可合读。"]
+        ]
+      }
+    },
+    {
+      "id": "only-prior",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "other#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer2",
+          "value": "syAnswer2"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "只有前情，不能借另一段补脉语。"]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "only-prior#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLead0",
+          "value": "syLead0"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_count", "span#syPrior0", "=", 0],
+          ["html_count", "span#sySign0", "=", 0],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0],
+          ["html_text", "span#sySign1", "=", "沉紧"]
+        ]
+      }
+    },
+    {
+      "id": "both-off",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "empty#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer3",
+          "value": "syAnswer3"
+        }
+      },
+      "checks": {
+        "later": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "所查两格都已撤去。"]
+        ]
+      }
+    },
+    {
+      "id": "recover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both-off#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPulse0",
+          "value": "syPulse0"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_count", "span#syPrior0", "=", 0],
+          ["html_text", "span#sySign0", "=", "弦细"],
+          ["html_text", "span#sySign1", "=", "沉紧"],
+          ["html_count", "span#syCommon", "=", 0],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "recover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLead0",
+          "value": "syLead0"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#sySign0", "=", "弦细"],
+          ["html_text", "span#sySign1", "=", "沉紧"],
+          ["html_text", "span#syCommon", "=", "讲者从舒展受阻解释两段。脉语仍各归原段。"],
+          ["html_count", "span#syNeed", "=", 0],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    }
+  ]
+}

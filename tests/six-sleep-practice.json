@@ -1,0 +1,336 @@
+{
+  "entry_path": "prompts/six-sleep.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "before": [
+          ["html_text","span#wmBranch","=","丑"],
+          ["html_exists","button#wmMode3"],
+          ["html_exists","button#wmOutline"]
+        ]
+      }
+    },
+    {
+      "id": "start",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmMode3",
+          "value": "wmMode3"
+        }
+      },
+      "checks": {
+        "before": [
+          ["html_text","span#wmCount","=","1 / 6"],
+          ["html_text","span#wmStep","=","撤前"],
+          ["html_text","span#wmTask","=","例记已交代睡着了。"],
+          ["html_text","span#wmLeft","=","起初觉得困。"],
+          ["html_text","span#wmRight","=","后来睡着了。"],
+          ["html_count","span#wmName","=",0],
+          ["html_count","span#wmBranch","=",0],
+          ["html_count","span#wmResult","=",0],
+          ["html_count","span#wmChoices","=",0],
+          ["html_count","span#wmScore","=",0],
+          ["html_count","span#wmReason","=",0],
+          ["html_exists","button#wmPick0"],
+          ["html_exists","button#wmPick1"],
+          ["html_exists","button#wmPick2"],
+          ["html_count","button#wmRemove","=",0],
+          ["html_count","button#wmReveal","=",0],
+          ["html_count","button#wmLocate","=",0],
+          ["html_count","button#wmOutline","=",0],
+          ["html_count","button#olTime","=",0]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "start#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPick2",
+          "value": "wmPick2"
+        }
+      },
+      "checks": {
+        "before": [
+          ["html_count","span#wmResult","=",0],
+          ["html_exists","button#wmRemove"],
+          ["html_count","button#wmReveal","=",0]
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPick1",
+          "value": "wmPick1"
+        }
+      },
+      "checks": {
+        "before": [
+          ["html_count","span#wmChoices","=",0],
+          ["html_exists","button#wmRemove"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "change#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmRemove",
+          "value": "wmRemove"
+        }
+      },
+      "checks": {
+        "after": [
+          ["html_text","span#wmStep","=","撤后"],
+          ["html_text","span#wmLeft","=","起初觉得困。"],
+          ["html_count","span#wmRight","=",0],
+          ["html_count","span#wmChoices","=",0],
+          ["html_count","span#wmResult","=",0],
+          ["html_exists","button#wmPick0"],
+          ["html_count","button#wmRemove","=",0],
+          ["html_count","button#wmReveal","=",0]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPick2",
+          "value": "wmPick2"
+        }
+      },
+      "checks": {
+        "after": [
+          ["html_count","span#wmReason","=",0],
+          ["html_exists","button#wmReveal"]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmReveal",
+          "value": "wmReveal"
+        }
+      },
+      "checks": {
+        "after": [
+          ["html_text","span#wmResult","=","支持 → 不足"],
+          ["html_text","span#wmChoices","=","相反 → 不足"],
+          ["html_text","span#wmReason","=","撤去结果，只能读到困意。"],
+          ["html_count","span#wmScore","=",0],
+          ["html_exists","button#wmNext"],
+          ["html_exists","button#wmLocate"],
+          ["html_count","button#wmReveal","=",0],
+          ["html_count","button#wmPick2","=",0],
+          ["html_count","button#wmAgain","=",0]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmNext",
+          "value": "wmNext"
+        }
+      },
+      "checks": {
+        "contrary": [
+          ["html_text","span#wmCount","=","2 / 6"],
+          ["html_text","span#wmStep","=","撤前"],
+          ["html_text","span#wmLeft","=","到这时一直没睡着。"],
+          ["html_text","span#wmRight","=","有些困。"],
+          ["html_count","span#wmReason","=",0],
+          ["html_count","span#wmResult","=",0],
+          ["html_count","span#wmChoices","=",0],
+          ["html_exists","button#wmPick1"],
+          ["html_count","button#wmRemove","=",0]
+        ]
+      }
+    },
+    {
+      "id": "keep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPick1",
+          "value": "wmPick1"
+        }
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "keep#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmRemove",
+          "value": "wmRemove"
+        }
+      },
+      "checks": {
+        "contrary": [
+          ["html_text","span#wmStep","=","撤后"],
+          ["html_text","span#wmLeft","=","到这时一直没睡着。"],
+          ["html_count","span#wmRight","=",0],
+          ["html_exists","button#wmPick1"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPick1",
+          "value": "wmPick1"
+        }
+      }
+    },
+    {
+      "id": "record",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmReveal",
+          "value": "wmReveal"
+        }
+      },
+      "checks": {
+        "contrary": [
+          ["html_text","span#wmResult","=","相反 → 相反"],
+          ["html_text","span#wmChoices","=","相反 → 相反"],
+          ["html_text","span#wmReason","=","明确否定仍在。"],
+          ["html_exists","button#wmLocate"]
+        ]
+      }
+    },
+    {
+      "id": "look",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "record#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmLocate",
+          "value": "wmLocate"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#wmHost","=","少阴寤寐辨读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "leave",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "record#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmMode0",
+          "value": "wmMode0"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_text","span#wmRecord","=","我有些困。"],
+          ["html_count","span#wmResult","=",0],
+          ["html_count","span#wmCount","=",0],
+          ["html_exists","button#wmMode3"]
+        ]
+      }
+    },
+    {
+      "id": "fresh",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "leave#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmMode3",
+          "value": "wmMode3"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#wmCount","=","1 / 6"],
+          ["html_text","span#wmStep","=","撤前"],
+          ["html_count","span#wmChoices","=",0],
+          ["html_count","span#wmScore","=",0],
+          ["html_exists","button#wmPick2"],
+          ["html_count","button#wmRemove","=",0]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "entry_path": "prompts/six-phases.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "count-once": [
+          ["html_text","span#phTotal","=","18 格 · 12 支"],
+          ["html_text","span#phGroups","=","三阳 9 支 · 三阴 5 支 · 共用寅卯"],
+          ["html_text","span#phPairs","=","子丑 · 丑寅 · 丑"]
+        ],
+        "two-peaks": [
+          ["html_text","span#phPeak","=","丑、寅"],
+          ["html_text","span#phCommon","=","丑"],
+          ["html_exists","button#phRange1"]
+        ],
+        "same-column": [
+          ["html_text","span#phBranch","=","丑"],
+          ["html_text","span#phMembers","=","太阴、少阴、厥阴"],
+          ["html_count","button#phClue3","=",0],
+          ["html_count","span#phReveal","=",0]
+        ]
+      }
+    },
+    {
+      "id": "ends",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phRange1",
+          "value": "phRange1"
+        }
+      },
+      "checks": {
+        "two-peaks": [
+          ["html_text","span#phPeak","=","丑"],
+          ["html_text","span#phCommon","=","丑"],
+          ["html_text","span#phTotal","=","18 格 · 12 支"]
+        ]
+      }
+    },
+    {
+      "id": "all",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ends#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phRange0",
+          "value": "phRange0"
+        }
+      },
+      "checks": {
+        "two-peaks": [
+          ["html_text","span#phPeak","=","丑、寅"]
+        ]
+      }
+    },
+    {
+      "id": "thirst",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "all#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phClue0",
+          "value": "phClue0"
+        }
+      },
+      "checks": {
+        "same-column": [
+          ["html_text","span#phReveal","=","太阴"]
+        ]
+      }
+    },
+    {
+      "id": "pulse",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "thirst#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phClue1",
+          "value": "phClue1"
+        }
+      },
+      "checks": {
+        "same-column": [
+          ["html_text","span#phReveal","=","少阴"]
+        ]
+      }
+    },
+    {
+      "id": "food",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pulse#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phClue2",
+          "value": "phClue2"
+        }
+      },
+      "checks": {
+        "same-column": [
+          ["html_text","span#phReveal","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "tiger",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "food#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phCol3",
+          "value": "phCol3"
+        }
+      },
+      "checks": {
+        "change-column": [
+          ["html_text","span#phBranch","=","寅"],
+          ["html_text","span#phMembers","=","少阴、厥阴、少阳"],
+          ["html_text","span#phName","=","厥阴"],
+          ["html_count","span#phReveal","=",0],
+          ["html_count","button#phClue0","=",0],
+          ["html_exists","button#phClue1"],
+          ["html_exists","button#phClue2"],
+          ["html_text","button#phClue3","=","哪一行分说口、咽、目？"]
+        ]
+      }
+    },
+    {
+      "id": "eyes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "tiger#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phClue3",
+          "value": "phClue3"
+        }
+      },
+      "checks": {
+        "change-column": [
+          ["html_text","span#phReveal","=","少阳"],
+          ["html_text","span#phName","=","少阳"]
+        ]
+      }
+    },
+    {
+      "id": "check",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "eyes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phOutline",
+          "value": "phOutline"
+        }
+      },
+      "checks": {
+        "change-column": [
+          ["html_text","span#phHost","=","六经提纲"],
+          ["html_text","span#phClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {quizChecks} from './six-keys-quiz.mjs'
 export async function checkTimeAtlas({p,phone,tap,shot}){
  const ui=p.locator('#timeAtlas')
  const checkClosed=async()=>{
@@ -580,6 +582,32 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#returnGuide')
  await p.evaluate(()=>sessionStorage.removeItem('guanluo.byok.session.v1'))
  await click('#reset')
+ await checkSixWindows({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixOutlines({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixEvidence({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixGates({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixPhases({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixKeys({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixContext({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixSpatial({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixTiming({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixSleep({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixTransition({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixBearing({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixShaoyang({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -610,4 +638,2748 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
    await click('#leave')
    await checkClosed()
  }
+}
+
+async function checkSixEvidence({p,ui,click,text,phone,shot}){
+ const dialog=ui.locator('#sixPanel')
+ const entry='#sixEntries [data-six-evidence]',yi='#yiControls [data-six-evidence]'
+ const check=async expected=>{
+   for(const [id,want] of Object.entries(expected))assert.equal(await text('#'+id),want,id)
+   assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+ }
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const value=id=>ui.locator('#'+id).inputValue()
+ const focus=sel=>ui.locator(sel).evaluate(el=>el.matches(':focus'))
+ const mode=()=>ui.locator('#tabs [aria-pressed=true]').getAttribute('data-mode')
+ await click('[data-h="11"]')
+ const day=await value('date')
+ // food-entry / example-scope / separate-hunger
+ await click('#sixEntries [data-six-outline]')
+ await press('olTab2','olExtra','olAnswer1','olEvidence')
+ const status=await dialog.locator('#sixAnnounce').elementHandle()
+ await check({evName:'太阴',evPeerName:'厥阴',evBranch:'丑',evCell0_0:'未述',evCell0_1:'未述',evCell0_2:'吃不下'})
+ await press('evPeer')
+ await check({evPeerName:'少阳',evName:'太阴',evBranch:'丑'})
+ await press('evRow3','evAnswer1')
+ await check({evSource:'另段举例',evMark:'再读一遍',evCell3_0:'未述',evCell3_1:'不想吃'})
+ await press('evAnswer2')
+ await check({evMark:'答对了'})
+ await press('evRow2','evAnswer0')
+ await check({evMark:'答对了',evCell2_0:'有饥感',evCell2_1:'不想吃',evCell2_3:'有前提',evPeerName:'少阳'})
+ assert.match(await status.innerText(),/答对了.*有饥感/)
+ assert.equal(await dialog.locator('[aria-labelledby="evClaim"]').getAttribute('aria-describedby'),'evMark evReason')
+ await shot('six-food-'+Number(phone))
+ // hide-hunger / reveal-one
+ await press('evCol0')
+ await check({evCell2_0:'已遮',evMark:'尚未作答',evSupport:'缺依据',evPeerSupport:'可对读'})
+ assert(await status.evaluate(el=>el.isConnected))
+ assert.doesNotMatch(await status.innerText(),/答对了|有饥感/)
+ assert.doesNotMatch(await ui.locator('#outlineView').innerHTML(),/已经感到饿|有饥感/)
+ await press('evAnswer2')
+ await check({evMark:'答对了'})
+ await press('evAll','evAll','evCol1','evNext','evAnswer1')
+ await check({evMark:'答对了',evCell3_1:'不想吃',evCell2_1:'不想吃',evCell2_0:'已遮'})
+ // cancel-trial · button and Escape must also restore the original quiz.
+ await press('evRow3','evBack')
+ await check({olName:'太阴',olBranch:'丑',olMark:'答对了'})
+ assert.equal(await status.textContent(),'')
+ assert(await focus('#olEvidence'))
+ assert.match(await text('#olAdded'),/不渴/)
+ assert.equal(await value('hour'),'02:00')
+ // pair-trial · the outline is for the selected row, not the reference.
+ await press('olEvidence','evRow2')
+ await check({evName:'厥阴',evBranch:'丑',evGua:'临'})
+ await press('evOutline')
+ await check({olName:'厥阴',olBranch:'丑'})
+ await p.keyboard.press('Escape')
+ await check({evName:'厥阴'})
+ assert(await focus('#evOutline'))
+ await p.keyboard.press('Escape')
+ await check({olName:'太阴',olMark:'答对了'})
+ await press('olBack')
+ // thirst-entry / source-switch
+ await click(entry)
+ await press('evTopic1')
+ await check({evCell0_0:'未述',evCell1_0:'口渴',evSource:'提纲'})
+ await press('evSource1','evAnswer1')
+ await check({evCell0_0:'不渴',evMark:'答对了'})
+ await press('evSource2')
+ await check({evMark:'尚未作答',evCell0_0:'若渴',evCell0_1:'不想饮'})
+ await press('evAnswer2')
+ await check({evMark:'答对了'})
+ // companion / after-drink / three-yang
+ await press('evRow1')
+ await check({evCell1_4:'小便色白',evSupport:'可对读'})
+ await press('evCol4')
+ await check({evCell1_0:'口渴',evSupport:'缺依据'})
+ assert.doesNotMatch(await ui.locator('#outlineView').innerHTML(),/小便色白|下焦|寒热胸胁/)
+ await press('evRow2')
+ await check({evCell2_1:'未述',evCell2_3:'又渴',evSupport:'可对读'})
+ await press('evCol3')
+ await check({evSupport:'缺依据'})
+ await press('evAll','evRow5','evNext','evNext','evAnswer2')
+ await check({evCell4_4:'排尿不畅',evCell3_4:'寒热胸胁',evCell5_4:'热汗脉',evCell5_2:'欲多饮',evMark:'答对了'})
+ await shot('six-thirst-'+Number(phone))
+ await press('evBack')
+ assert(await focus(entry))
+ // grid-return · neither the fixed column nor the route mask belongs to the reading.
+ await press('sixOpen','sixPin','sixMask','sixEvidence','evTopic1','evRow5')
+ await check({evBranch:'申',evGua:'否'})
+ await press('olGrid')
+ await check({sixNames:'阳明',sixRoute:'已遮住',sixGua:'否'})
+ assert.match(await text('#sixPair'),/丑时 → 申时/)
+ assert.equal(await value('hour'),'02:00')
+ await press('sixEvidence','evRow1','evBack')
+ assert(await focus('#sixEvidence'))
+ await press('sixRead','olTab1','olLens1')
+ await check({olName:'阳明',olValue:'已遮住'})
+ await press('olBack','sixEvidence','olTime')
+ assert.equal(await mode(),'0')
+ assert.equal(await value('hour'),'16:00')
+ // same-hour / day-and-clock · time, family order and day graph are distinct.
+ await ui.locator('#hour').fill('15:37')
+ await click(entry)
+ await press('olTime')
+ assert.equal(await value('hour'),'15:37')
+ await click('[data-h="11"]')
+ await click(entry)
+ await press('evRow2','olFamily')
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/厥阴/)
+ assert.equal(await value('hour'),'02:00')
+ await click(yi)
+ await check({evName:'厥阴',evBranch:'丑'})
+ await press('evTopic1','evRow1','olHour0')
+ await check({evBranch:'子',evGua:'复'})
+ await press('olYi')
+ assert.equal(await mode(),'6')
+ assert.match(await text('#yiTitle'),/十二消息 · 子时 · 复/)
+ assert.equal(await value('hour'),'00:00')
+ assert.equal(await value('date'),day)
+ await click(yi)
+ await check({evName:'太阴',evBranch:'子'})
+ await p.keyboard.press('Escape')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+}
+
+// The two six-outlines Stories run against the actual atlas dialog and hosts.
+async function checkSixOutlines({p,ui,click,text,phone,shot}){
+ const panel=ui.locator('#sixPanel')
+ const value=id=>ui.locator('#'+id).inputValue()
+ const entry='#sixEntries [data-six-outline]'
+ const yiEntry='#yiControls [data-six-outline]'
+ const fits=async()=>assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+ const focus=selector=>ui.locator(selector).evaluate(el=>el.matches(':focus'))
+ const check=async pairs=>{
+   for(const [id,expected] of Object.entries(pairs))assert.equal(await text('#'+id),expected,id)
+ }
+ // chou-entry
+ await click('[data-h="11"]')
+ await click('#sixOpen')
+ await click('#sixPin')
+ await click('#sixRead')
+ await check({olName:'太阴',olGua:'临',olBranch:'丑'})
+ await click('#olName1')
+ await check({olName:'少阴',olBranch:'丑'})
+ assert.equal(await panel.locator('[id^=olClue]').count(),3)
+ await click('#olClue0')
+ assert.match(await text('#olDetail'),/力度/)
+ await click('#olClue1')
+ assert.match(await text('#olDetail'),/宽窄/)
+ await click('#olClue2')
+ assert.match(await text('#olDetail'),/有没有睡着/)
+ await fits()
+ // two-meanings
+ await click('#olTab1')
+ await click('#olLens1')
+ await check({olValue:'手少阴心经 · 足少阴肾经'})
+ await click('#olLens4')
+ await check({olValue:'离 · 中女'})
+ await click('#olLens3')
+ await check({olValue:'少阴君火'})
+ await fits()
+ // evidence-layers
+ await click('#olTab2')
+ const added=panel.locator('#olAdded')
+ assert.equal(await added.count(),0)
+ await click('#olExtra')
+ assert.match(await added.innerText(),/心烦/)
+ await click('#olExtra')
+ assert.equal(await added.count(),0)
+ // correct-reading
+ await click('#olAnswer0')
+ await check({olMark:'再辨一层'})
+ assert.match(await text('#olReason'),/睡眠结果/)
+ await click('#olAnswer2')
+ await check({olMark:'答对了'})
+ await click('#olExtra')
+ await fits()
+ await shot('six-outlines-'+Number(phone))
+ // switch-name
+ await click('#olName2')
+ await check({olName:'厥阴',olBranch:'丑',olMark:'尚未作答'})
+ assert.equal(await added.count(),0)
+ await click('#olTab1')
+ await check({olValue:'厥阴风木'})
+ await click('#olHour1')
+ assert.match(await text('#olTogether'),/少阴、厥阴、少阳/)
+ // back-origin · changing the preview, then backing out, restores the pinned original
+ await click('#olName4')
+ await click('#olBack')
+ assert.match(await text('#sixWhen'),/丑时/)
+ assert(await focus('#sixRead'))
+ assert.equal(await value('hour'),'02:00')
+ await click('#sixMask')
+ await click('#sixRead')
+ await click('#olTab1')
+ await click('#olLens1')
+ await check({olValue:'已遮住'})
+ assert.doesNotMatch(await panel.innerHTML(),/手太阴肺经|足厥阴肝经|足太阴脾经/)
+ await click('#olName1')
+ await click('#olGrid')
+ await click('#sixRead')
+ await check({olName:'少阴',olBranch:'丑'})
+ await click('#olHour2')
+ await p.keyboard.press('Escape')
+ assert(await panel.isVisible())
+ assert(await focus('#sixRead'))
+ assert.match(await text('#sixWhen'),/丑时/)
+ // Only the column brought back from the lesson remembers the selected row.
+ await click('#sixRead')
+ await click('#olName2')
+ await click('#olGrid')
+ await click('#six3')
+ await click('#sixRead')
+ await check({olName:'少阴',olBranch:'寅'})
+ await click('#olBack')
+ await click('#six9')
+ await click('#six2')
+ await click('#sixRead')
+ await check({olName:'厥阴',olBranch:'丑'})
+ await click('#olBack')
+ // trial-grid
+ await click('#sixRead')
+ await click('#olName5')
+ await check({olGua:'否',olBranch:'申'})
+ await click('#olGrid')
+ await check({sixNames:'阳明',sixGua:'否',sixRoute:'已遮住'})
+ assert.match(await text('#sixPair'),/丑时 → 申时/)
+ assert.equal(await value('hour'),'02:00')
+ // hour-return
+ await click('#sixRead')
+ await check({olName:'阳明'})
+ await click('#olTime')
+ assert.equal(await value('hour'),'16:00')
+ assert.equal(await ui.locator('#tabs [aria-pressed=true]').getAttribute('data-mode'),'0')
+ await ui.locator('#tags').getByText(/足太阳膀胱经/).first().waitFor()
+ // family-bridge · same minute, family order differs from column order
+ await ui.locator('#hour').fill('15:37')
+ await click(entry)
+ await click('#olTab1')
+ await click('#olFamily')
+ assert.equal(await value('hour'),'15:37')
+ assert.match(await text('#yiTitle'),/六子卦 · 排行类比/)
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/阳明/)
+ await click('[data-yi=family][data-n="5"]')
+ await click(yiEntry)
+ await check({olName:'少阳',olBranch:'寅'})
+ await p.keyboard.press('Escape')
+ assert(!await panel.isVisible())
+ assert(await focus(yiEntry))
+ assert.equal(await value('hour'),'15:37')
+ await click('[data-yi=section][data-n="2"]')
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yiEntry).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yiEntry)
+ await click('#olTime')
+ assert.equal(await value('hour'),'15:37')
+ // zi-day · change from 丑 to 子, not the following calendar day
+ await click('[data-h="11"]')
+ await click(entry)
+ await click('#olName1')
+ await click('#olHour0')
+ await check({olBranch:'子',olGua:'复'})
+ assert.equal(await value('hour'),'02:00')
+ await click('#olYi')
+ assert.match(await text('#yiTitle'),/十二消息 · 子时 · 复/)
+ assert.equal(await value('date'),'2026-09-25')
+ assert.equal(await value('hour'),'00:00')
+ await click('[data-vs="hour"]')
+ const before=await text('#diff')
+ await click(yiEntry)
+ await click('#olName5')
+ await click('#olBack')
+ assert.equal(await text('#diff'),before)
+ await click(yiEntry)
+ await click('#olName5')
+ await click('#olYi')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ assert(!await ui.locator('#versus').isVisible())
+}
+
+async function checkSixWindows({p,ui,click,text,phone,shot}){
+ const value=id=>ui.locator('#'+id).inputValue()
+ const panel=ui.locator('#sixPanel')
+ const yiEntry='#yiControls .sixOpen'
+ await click('[data-h="11"]')
+ await click('#sixOpen')
+ assert.equal(await text('#sixNames'),'太阴、少阴、厥阴')
+ assert.equal(await text('#sixRoute'),'足厥阴肝经')
+ assert.equal(await text('#sixGua'),'临')
+ assert.equal(await panel.locator('button[data-column]').count(),12)
+ assert.equal(await panel.locator('i.yin,i.yang').count(),18)
+ assert.equal(await panel.locator('i.same').count(),2)
+ await click('#sixPin')
+ await click('#six3')
+ assert.equal(await text('#sixDiff'),'共同 少阴、厥阴 · 加入 少阳 · 退出 太阴')
+ assert.equal(await text('#sixNames'),'少阴、厥阴、少阳')
+ assert.equal(await text('#sixRoute'),'手太阴肺经')
+ assert.equal(await text('#sixGua'),'泰')
+ assert.equal(await value('hour'),'02:00')
+ assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+ await shot('six-windows-'+Number(phone))
+ await click('#sixMask')
+ assert.equal(await text('#sixRoute'),'已遮住')
+ await click('#six8')
+ assert.equal(await text('#sixNames'),'太阳')
+ assert.equal(await text('#sixGua'),'遯')
+ assert.equal(await panel.locator('i.same').count(),0)
+ assert.equal(await panel.locator('[aria-label*="配经"]').count(),0)
+ assert.doesNotMatch(await panel.innerText(),/手太阳小肠经|足厥阴肝经|手太阴肺经|同名|◆/)
+ await click('#sixMask')
+ assert.equal(await text('#sixRoute'),'手太阳小肠经')
+ await click('#sixPin')
+ assert(!await ui.locator('#sixCompare').isVisible())
+ await click('#sixClose')
+ assert.equal(await value('hour'),'02:00')
+ assert(await ui.locator('#sixOpen').evaluate(b=>b.matches(':focus')))
+ await click('#sixOpen')
+ assert.match(await text('#sixWhen'),/丑时/)
+ assert.equal(await panel.locator('[data-pinned]').count(),0)
+ await click('#six1')
+ assert.equal(await text('#sixNames'),'太阴、少阴')
+ assert.equal(await text('#sixRoute'),'足少阳胆经')
+ assert.equal(await text('#sixGua'),'复')
+ await click('#sixYi')
+ assert.match(await text('#yiTitle'),/十二消息 · 子时 · 复/)
+ assert.equal(await value('date'),'2026-09-25')
+ assert.equal(await value('hour'),'00:00')
+ await ui.locator('#tags').getByText(/足少阳胆经/).first().waitFor()
+ await click('[data-yi="scale"][data-n="1"]')
+ assert(!await ui.locator(yiEntry).isVisible())
+ await click('[data-yi="scale"][data-n="0"]')
+ await click(yiEntry)
+ assert.match(await text('#sixWhen'),/子时/)
+ await click('#six9')
+ assert.equal(await text('#sixNames'),'阳明')
+ assert.equal(await text('#sixRoute'),'足太阳膀胱经')
+ assert.equal(await text('#sixGua'),'否')
+ await click('#sixTime')
+ assert.equal(await value('hour'),'16:00')
+ assert.equal(await ui.locator('#tabs [aria-pressed=true]').getAttribute('data-mode'),'0')
+ await ui.locator('#tags').getByText(/足太阳膀胱经/).first().waitFor()
+ await ui.locator('#hour').fill('15:37')
+ await click('#sixOpen')
+ await click('#sixYi')
+ assert.equal(await value('hour'),'15:37')
+ assert.match(await text('#yiTitle'),/申时 · 否/)
+ await click('[data-vs="hour"]')
+ const before=await text('#diff')
+ await click(yiEntry)
+ await click('#six11')
+ await p.keyboard.press('ArrowRight')
+ assert.match(await text('#sixWhen'),/亥时/)
+ await p.keyboard.press('Escape')
+ assert(!await panel.isVisible())
+ assert.equal(await text('#diff'),before)
+ assert.equal(await value('hour'),'17:37')
+ await click(yiEntry)
+ await click('#six3')
+ await click('#sixTime')
+ assert.equal(await value('hour'),'04:00')
+ assert(!await ui.locator('#versus').isVisible())
+ // The V5.59 entry takes its first branch from the lesson, not the clock.
+ await ui.locator('#hour').fill('15:37')
+ await click('[data-mode="7"]')
+ if(phone)await ui.locator('#studyChoose').selectOption('59')
+ else{
+   await click('[data-study=shelf][data-value="6"]')
+   await click('[data-study=lesson][data-value="59"]')
+ }
+ await click('[data-study=tab][data-value="3"]')
+ await click('[data-study=termNo][data-value="3"]')
+ await click('#studyOptions .sixOpen')
+ assert.match(await text('#sixWhen'),/亥时/)
+ assert.equal(await value('hour'),'15:37')
+ await click('#six1')
+ await click('#sixYi')
+ assert.equal(await value('hour'),'00:00')
+ assert.equal(await value('date'),'2026-09-25')
+ assert.match(await text('#yiTitle'),/十二消息 · 子时 · 复/)
+}
+
+// Exercise the same fifteen criteria against actual host controls and the
+// shadow root. Verify clock changes separately from the dialog's trial hour.
+async function checkSixGates({p,ui,click,text,phone,shot}){
+ const panel=ui.locator('#sixPanel')
+ const entry='#sixEntries [data-six-gates]',yi='#yiControls [data-six-gates]'
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const value=id=>ui.locator('#'+id).inputValue()
+ const focus=sel=>ui.locator(sel).evaluate(el=>el.matches(':focus'))
+ const host=async(mode,hour='02:18')=>{
+   assert.equal(await ui.locator('#tabs [aria-pressed=true]').getAttribute('data-mode'),mode)
+   assert.equal(await value('hour'),hour)
+   assert.equal(await value('date'),day)
+ }
+ const check=async pairs=>{
+   for(const [id,want] of Object.entries(pairs))assert.equal(await text('#'+id),want,id)
+   assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+   const spill=await panel.locator('#outlineView button').evaluateAll(buttons=>
+     buttons.filter(b=>b.offsetWidth&&(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)).map(b=>b.id))
+   assert.deepEqual(spill,[],'开合枢控件文字不能溢出')
+ }
+ const noArrows=async()=>assert.equal(await panel.locator('#gtArrow,.gtArrowLine').count(),0)
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ // read-roles / single-word / two-openings / two-pivots / withdraw-reading
+ await check({gtName:'太阴',gtBranch:'丑',gtGua:'临',gtRole0:'开',gtRole1:'枢',gtRole2:'合',gtRole3:'枢',gtRole4:'开',gtRole5:'合'})
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('gtMask','gtGuess0')
+ await check({gtQuestion:'只凭一个开字，能确定开启什么吗？',gtMark:'再想一想'})
+ await press('gtGuess1')
+ await check({gtMark:'答对了'})
+ assert.doesNotMatch(await ui.locator('#outlineView').innerHTML()+await live.innerText(),/太阳|阳明|少阳|太阴|厥阴|少阴|释放|收藏|丑时|临卦/)
+ await press('gtMask','gtAnswer2')
+ await check({gtName:'太阴',gtMark:'再想一想'})
+ assert.equal(await panel.locator('#gtYang,#gtYin').count(),0)
+ await press('gtAnswer0','gtName1')
+ await check({gtYang:'释放',gtYin:'收藏',gtMark:'答对了',gtPair:'太阴、厥阴'})
+ await press('gtName3','gtExample')
+ await check({gtName:'少阳',gtPair:'太阳、阳明'})
+ assert.match(await text('#gtExampleText'),/少阳/)
+ await press('gtClose')
+ await noArrows()
+ assert.equal(await panel.locator('#gtYang,#gtYin,#gtExampleText').count(),0)
+ assert.doesNotMatch(await text('#outlineView')+await live.innerText(),/答对了|释放|收藏/)
+ assert(await focus('#gtMode0'))
+ await check({gtMark:'尚未作答'})
+ assert(await panel.locator('#gtMark').isVisible())
+ await press('gtRetry')
+ assert(await focus('#gtAnswer0'))
+ await press('gtName1','olHour1')
+ assert.equal(await panel.locator('[id^=gtAnswer]:visible').count(),3)
+ await press('gtAnswer1','gtEvidence','evBack')
+ await check({gtMark:'再想一想',gtBranch:'丑'})
+ assert(await panel.locator('#gtAnswer0').isVisible())
+ assert(await focus('#gtEvidence'))
+ await press('gtBack')
+ assert(await focus(entry))
+
+ // first-turn / different-rule / change-subject / second-turn / no-invented-turn
+ await click(entry)
+ await press('gtName5','gtMode1')
+ await check({gtPair:'先辨两个开'})
+ await noArrows()
+ await press('gtAnswer0')
+ await check({gtArrow:'阳明合 → 太阴开',gtBranch:'申',gtGua:'否'})
+ assert.match(await live.innerText(),/答对了.*阳明合 → 太阴开.*表里/)
+ assert.equal(await panel.locator('.gtArrowLine').count(),1)
+ await checkGateMotion(p,panel)
+ await press('gtCheck0','gtCheck1')
+ await check({gtMark:'答对了'})
+ assert.match(await live.innerText(),/答对了.*少阴/)
+ await press('gtMode2')
+ await noArrows()
+ await check({gtPair:'先选手足'})
+ await press('gtLimb0')
+ await check({gtPair:'手阳明大肠经 ↔ 手太阴肺经'})
+ await press('gtName4')
+ await check({gtPair:'手太阳小肠经 ↔ 手少阴心经'})
+ await press('gtLimb1')
+ await check({gtPair:'足太阳膀胱经 ↔ 足少阴肾经'})
+ await press('gtMode3')
+ await check({gtPair:'太阳长男 · 太阴长女'})
+ assert.equal(await panel.locator('.gtTwin').count(),0)
+ await press('gtMode4')
+ await check({gtPair:'手太阳小肠经、足太阳膀胱经'})
+ await press('gtMode1')
+ await check({gtArrow:'厥阴合 → 太阳开',gtMark:'尚未作答'})
+ await shot('six-gates-'+Number(phone))
+ await press('gtFlow0')
+ await check({gtName:'太阳',gtArrow:'阳明合 → 太阴开'})
+ await host('0')
+ await press('gtName3')
+ await check({gtPair:'枢调本组'})
+ await noArrows()
+ await press('gtFlow1','gtCheck1')
+ for(const escape of [true,false]){
+   const scroll=await panel.evaluate(el=>{el.scrollTop=244;return el.scrollTop})
+   assert(scroll>0)
+   // A locator click auto-scrolls the sticky button before pointerdown.
+   // Tap its visible centre so the saved reading position is the one we set.
+   const {x,y,width,height}=await panel.locator('#gtMask').boundingBox()
+   if(phone)await p.touchscreen.tap(x+width/2,y+height/2)
+   else await p.mouse.click(x+width/2,y+height/2)
+   await panel.locator('.gtWord').waitFor()
+   assert.doesNotMatch(await live.innerText(),/答对了|太阴|少阴|厥阴/)
+   if(escape)await p.keyboard.press('Escape')
+   else await press('gtMask')
+   await check({gtName:'少阳',gtMark:'答对了',gtArrow:'厥阴合 → 太阳开'})
+   assert(await focus('#gtMask'))
+   assert.equal(await panel.evaluate(el=>el.scrollTop),scroll)
+ }
+ await press('gtClose','gtBack')
+
+ // shared-hour / grid-trial / local-links · all three classroom types may
+ // refer to the same name and branch. Back must still restore the right quiz.
+ await click('#sixEntries [data-six-outline]')
+ await press('olTab2','olExtra','olAnswer1','olGates','gtName2')
+ await check({gtName:'厥阴',gtBranch:'丑',gtGua:'临'})
+ await press('gtOutline')
+ await check({olName:'厥阴',olBranch:'丑'})
+ await press('olBack','gtEvidence')
+ await check({evName:'厥阴',evBranch:'丑'})
+ await press('evCol0','evAnswer2','evGates')
+ await check({gtName:'厥阴',gtBranch:'丑'})
+ assert(await focus('#gtEvidence'))
+ await press('olHour2')
+ await check({gtBranch:'卯',gtGua:'大壮'})
+ await press('gtBack')
+ await check({olName:'太阴',olBranch:'丑',olMark:'答对了'})
+ assert.match(await text('#olAdded'),/不渴/)
+ assert(await focus('#olGates'))
+ await host('0')
+ await press('olEvidence','evCol0','evAnswer2','evGates','gtOutline')
+ await check({olName:'太阴'})
+ await p.keyboard.press('Escape')
+ await check({gtName:'太阴'})
+ await p.keyboard.press('Escape')
+ await check({evCell0_0:'已遮',evMark:'答对了'})
+ assert(await focus('#evGates'))
+ await press('evBack','olBack')
+
+ // One Escape per level, without a pointer gesture between key presses.
+ // A native dialog cancel event alone need not be cancelable on every press.
+ await click(entry)
+ await press('gtAnswer0','gtExample','gtOutline','olEvidence','evGates','gtMask','gtGuess1')
+ for(const id of ['gtMask','evGates','olEvidence','gtOutline']){
+   await p.keyboard.press('Escape')
+   assert(await panel.isVisible(),id)
+   assert(await focus('#'+id),id)
+ }
+ assert(await panel.locator('#gtExampleText').isVisible())
+ await p.keyboard.press('Escape')
+ assert(!await panel.isVisible())
+ assert(await focus(entry))
+
+ await press('sixOpen','sixPin','sixMask','sixGates','gtMode2')
+ await check({gtPair:'配经已遮住'})
+ assert.equal(await panel.locator('#gtLimb0').count(),0)
+ await press('gtMode4')
+ assert.doesNotMatch(await text('#outlineView'),/手太阴肺经|足太阴脾经/)
+ await press('gtName2','olHour2','olGrid')
+ await check({sixNames:'厥阴、少阳',sixGua:'大壮',sixRoute:'已遮住'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await host('0')
+ await press('sixGates')
+ await check({gtName:'厥阴',gtBranch:'卯'})
+ await press('gtName5','gtBack')
+ await check({sixGua:'大壮'})
+ assert(await focus('#sixGates'))
+ await press('sixGates','olFamily')
+ await host('6')
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/厥阴/)
+ await click(yi)
+ await check({gtName:'厥阴',gtBranch:'丑'})
+ await press('gtName4','gtMode2','gtLimb1','olFamily')
+ await host('6')
+ assert.match(await text('#yiTitle'),/表里资料/)
+ assert.match(await text('#yiLegend'),/足太阳膀胱经.*足少阴肾经/)
+ await click(yi)
+ await press('gtMode3','olFamily')
+ assert.match(await text('#yiTitle'),/排行类比/)
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/太阳/)
+ await click(yi)
+ await press('gtName2','olHour2','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'一升一降')
+ await click('#motion [data-six-gates]')
+ await press('gtName5','gtAnswer0','gtMode1','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'由外向内')
+ await click('#motion [data-six-gates]')
+ await press('gtName2','gtAnswer0','gtMode1','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'由内向外')
+
+ // carry-time / midnight · only explicit transfers can change the host.
+ await click('#motion [data-six-gates]')
+ await press('gtName2','olTime')
+ await host('0')
+ await click(entry)
+ await press('gtName5','olYi')
+ await host('6','16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({gtName:'阳明',gtBranch:'申'})
+ await p.keyboard.press('Escape')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ await click(yi)
+ await press('olHour1')
+ await check({gtBranch:'子',gtGua:'复'})
+ await press('olTime')
+ await host('0','00:00')
+ await replaySixStories(ui,click,'gates')
+}
+
+// Inspect points on the rendered SVG, not just its caption. Seek the real CSS
+// animations deterministically so the test does not depend on frame rate.
+async function checkGateMotion(p,panel){
+ const reduced=await p.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)
+ try{
+   for(const reduce of [false,true]){
+     await p.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'})
+     for(const i of [0,1]){
+       const result=await panel.evaluate((el,i)=>{
+         const one=q=>el.querySelector(q),run=()=>one('#gtFlow'+i).click()
+         const animations=()=>one('.gtChart').getAnimations({subtree:true})
+         run()
+         const before=animations()
+         run()
+         const after=animations()
+         const box=q=>one(q).getBoundingClientRect()
+         const from=box('.gtFrom'),to=box('.gtTo'),dir=i?-1:1
+         const point=(path,k)=>path.getPointAtLength(k*path.getTotalLength()).matrixTransform(path.getScreenCTM())
+         const [line,tip]=el.querySelectorAll('.gtArrowLine path')
+         const start=point(line,0),end=point(tip,.5)
+         const hits=(r,x)=>Math.abs(r.x+r.width/2-x)<2
+         const at=t=>{
+           for(const a of after){a.pause();a.currentTime=t}
+           const bright=q=>getComputedStyle(one(q)).filter!=='none'
+           return [bright('.gtFrom'),bright('.gtTo'),box('.gtPulse').y]
+         }
+         const a=at(375),b=at(1210)
+         return {direction:(end.y-start.y)*dir>40&&(end.y-point(tip,0).y)*dir>0,
+           aligned:hits(from,start.x)&&hits(to,end.x)&&(start.y-from.y)*dir>0&&(to.y+to.height-end.y)*dir>0,
+           label:one('#gtArrow').innerText,drawn:line.getBoundingClientRect().height>40,
+           starts:before.length,replays:after.length,fresh:after.every(a=>!before.includes(a)),
+           stages:[...a.slice(0,2),...b.slice(0,2)],travel:(b[2]-a[2])*dir}
+       },i)
+       assert.equal(result.label,i?'厥阴合 → 太阳开':'阳明合 → 太阴开')
+       assert(result.direction&&result.aligned&&result.drawn&&result.fresh,JSON.stringify(result))
+       assert.equal(result.starts,reduce?0:3)
+       assert.equal(result.replays,result.starts)
+       assert.deepEqual(result.stages,reduce?[false,false,false,false]:[true,false,false,true])
+       if(!reduce)assert(result.travel>35)
+     }
+     await panel.locator('#olHour1').click()
+     assert.equal(await panel.locator('.gtChart').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+     await panel.locator('#olHour0').click()
+     await panel.locator('#gtFlow0').click()
+   }
+ }finally{await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'})}
+}
+
+// Replay from the precise parent of each action. Read real controls including
+// the host clock and destination titles after leaving the reader.
+async function replaySixStories(ui,click,lesson){
+ const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial',timing=lesson==='timing',sleep=lesson==='sleep',transition=lesson==='transition',bearing=lesson==='bearing',shaoyang=lesson==='shaoyang'
+ const panel=ui.locator('#sixPanel')
+ const begin=async()=>{
+   for(let n=0;n<3&&await panel.isVisible();n++){
+     await click('#sixPanel :is(#syBack,#tyBack,#jtBack,#wmBack,#tfBack,#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
+   }
+   // Some actions exit to the study room, where calendar controls
+   // are hidden. Return through the same tab the learner would use.
+   if(await ui.locator('[data-mode="7"][aria-pressed=true],[data-mode="6"][aria-pressed=true]').count())await click('[data-mode="0"]')
+   await click('#reset')
+   await ui.locator('#hour').fill('02:18')
+   await ui.locator('#hour').blur()
+   await click('#sixEntries [data-six-outline]')
+   await click(shaoyang?'#olShaoyang':bearing?'#olBearing':transition?'#olTransition':sleep?'#olSleep':timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
+ }
+ let count=0
+ const cases=shaoyang?['tables','figures','pulse','practice','link']:bearing?['words','seasons','hours','practice','link']:transition?['conditions','seasons','records','practice','link']:sleep?['words','passages','figures','practice','link']:timing?['layers','compare','withdraw','practice','link']:spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
+ for(const key of cases){
+   const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
+   const paths=new Map()
+   let current
+   for(const step of steps){
+     const {state,event}=step.input,parent=state.$step?.split('#')[0]
+     const prefix=parent?paths.get(parent):[]
+     if(!event||current!==parent){
+       await begin()
+       for(const id of prefix)await click('#'+id)
+     }
+     // The native dialog close event is queued. Sample the exit in the same
+     // click, after the lesson handler and before a delayed close can hide a leak.
+     const timingExit=(sleep||transition||bearing||shaoyang)&&['olTime','olYi'].includes(event?.target)
+     const exit=timingExit&&await panel.evaluateHandle(el=>{
+       const observed={}
+       el.addEventListener('click',()=>{
+         observed.open=el.open
+         observed.nodes=el.querySelector('#outlineView').childNodes.length
+         observed.live=el.querySelector('#sixAnnounce').textContent
+       },{once:true})
+       return observed
+     })
+     if(event)await click('#'+event.target)
+     if(exit){
+       const observed=await exit.jsonValue()
+       await exit.dispose()
+       assert.deepEqual(observed,{open:false,nodes:0,live:''},lesson+' / '+step.id+' / 对时当下清空课窗')
+     }
+     current=step.id
+     paths.set(current,event?[...prefix,event.target]:[])
+     const checks=Object.values(step.checks||{}).flat()
+     if(keys&&(!event||/^mk(Mode|Case|Answer)/.test(event.target))){
+       const path=paths.get(current)
+       const last=stem=>Number(path.findLast(b=>b.startsWith(stem))?.at(-1)||0)
+       const mode=last('mkMode')
+       const [question,options,correct,why]=quizChecks[mode===2?2+last('mkCase'):mode]
+       const quiz=panel.locator('.mkQuiz')
+       assert.equal(await quiz.locator('strong').innerText(),question)
+       assert.deepEqual(await quiz.locator('button').allInnerTexts(),options)
+       if(event?.target.startsWith('mkAnswer')){
+         const answer=last('mkAnswer')
+         assert.equal(await quiz.locator('[aria-pressed=true]').innerText(),options[answer])
+         assert.equal(await quiz.locator('#mkMark').innerText(),answer===correct?'答对了':'再想一想')
+         assert.match(await quiz.locator('#mkReasonText').innerText(),why)
+       }
+     }
+     if(event?.target==='phMeasure')await ui.locator('#phHost').waitFor()
+     if(keys&&['mkReason','mkLogic','mkPriority','mkFive'].includes(event?.target))await ui.locator('#mkHost').waitFor()
+     if(context&&['cxWords','cxMix','cxAxis','cxEssays'].includes(event?.target)){
+       await ui.locator('#cxHost').waitFor()
+       const [version,query]={
+         season:event.target==='cxWords'?[38,{tab:2,dimension:5}]:[117,{tab:2}],
+         routes:[97,{tab:0,motion:4}],formula:[71,{tab:2,part:2}],chapters:[71,{tab:2,part:5}]
+       }[key]
+       assert.equal(await ui.locator('#studyChoose').inputValue(),String(version))
+       for(const [k,v] of Object.entries(query))assert(await ui.locator('#studyOptions [data-study="'+k+'"][data-value="'+v+'"][aria-pressed=true]').isVisible(),key+' / '+k)
+       assert.equal(await ui.locator('#studyFeedback').innerText(),'')
+     }
+     if(timing&&event?.target==='tfQuoteLink'){
+       await ui.locator('#tfHost').waitFor()
+       assert.equal(await ui.locator('#studyChoose').inputValue(),'59')
+       for(const [k,v] of [['tab',3],['termNo',3],['outside',0]]){
+         assert(await ui.locator('#studyOptions [data-study="'+k+'"][data-value="'+v+'"][aria-pressed=true]').isVisible(),k)
+       }
+       assert.match(await ui.locator('#studyGraphic').innerText(),/当治时/)
+     }
+     if(timing&&event?.target==='tfTrace')assert.equal(await ui.locator('#phOpposite').innerText(),'亥子丑')
+     if(timing&&event?.target==='tfEssay'){
+       assert.equal(await ui.locator('#cxPart').innerText(),step.id==='summer'?'太阳':'少阳')
+       assert.equal(await ui.locator('.cxLens [aria-pressed=true]').innerText(),step.id==='summer'?'借时':'时相')
+     }
+     if(timing&&event?.target==='tfBlind')assert.equal(await ui.locator('#cxCol4').getAttribute('aria-pressed'),'true')
+     if(sleep){
+       const {mode,record,revealed,labels}=await panel.evaluate(el=>({
+         mode:el.querySelector('[id^=wmMode][aria-pressed=true]')?.id,
+         record:!!el.querySelector('#wmAsk1[aria-pressed=true]'),
+         revealed:!!el.querySelector('#wmResult'),
+         labels:[...el.querySelectorAll('[id^=wmAnswer],[id^=wmPick]')].map(b=>
+           b.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!b.disabled?b.innerText:null)
+       }))
+       if(mode){
+         const expected={
+           wmMode0:record?['未记结果','已经睡着','明确没睡','例记已遮']:['力度和宽窄','只有力度','只有宽窄','两项都遮'],
+           wmMode1:['烦与睡意同见','前情后接假设','尚缺依据'],
+           wmMode2:['借图讲寤','借图讲寐','只见卦形'],
+           wmMode3:revealed?[]:['支持','相反','不足']
+         }
+         assert.deepEqual(labels,expected[mode],key+' / '+step.id+' / 实际选项')
+         if(mode==='wmMode2'&&key==='figures'){
+           const expanded=['day','awake','night','asleep','gate-only'].includes(step.id)
+           if(expanded){
+             const hint=panel.locator('#wmGate small')
+             assert(await hint.isVisible())
+             assert.equal(await hint.innerText(),'少阴枢调节三阴的开合',step.id)
+           }else assert.doesNotMatch(await panel.locator('.wmLayers').textContent(),/少阴枢|调节三阴的开合/)
+         }
+       }
+     }
+     if(bearing||shaoyang){
+       if(event?.target==='tyScale'){
+         await ui.locator('#tyHost').waitFor()
+         assert.equal(await ui.locator('#studyChoose').inputValue(),'32')
+         assert.match(await ui.locator('#studyHeading').innerText(),/五时.*长夏/)
+       }
+       if(event?.target==='tyLab')assert.match(await ui.locator('#yiTitle').innerText(),/卦 · 坤/)
+       if(event?.target==='tyBlind')assert.equal(await panel.locator('#cxCol2').getAttribute('aria-pressed'),'true')
+       const code=bearing?'ty':'sy'
+       const {mode,result,labels}=await panel.evaluate((el,code)=>({
+         mode:el.querySelector('[id^='+code+'Mode][aria-pressed=true]')?.id,
+         result:!!el.querySelector('#'+code+'Result'),
+         labels:[...el.querySelectorAll('[id^='+code+'Answer],[id^='+code+'Pick]')].map(b=>[
+           b.id,b.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!b.disabled?b.innerText:null])
+       }),code)
+       if(mode){
+         const options=shaoyang?{
+           syMode0:['一项','两项','本表不列'],
+           syMode1:['泰','否','依据不足'],
+           syMode2:['两格齐全','只剩脉语','只剩前情','两格都缺'],
+           syMode3:result?[]:['支持','相反','不足']
+         }:{
+           tyMode0:['两路都有','仅承载','仅资生','依据不足'],
+           tyMode1:['在内','在外','资料不足'],
+           tyMode2:['时段所列','相对推演','活动举例','依据不足'],
+           tyMode3:result?[]:['支持','相反','不足']
+         }
+         const prefix=code+(mode===code+'Mode3'?'Pick':'Answer')
+         assert.deepEqual(labels,options[mode].map((title,i)=>[prefix+i,title]),key+' / '+step.id+' / 作答次序')
+       }
+     }
+     if(transition){
+       const {mode,group,second,note,revealed,items}=await panel.evaluate(el=>({
+         mode:el.querySelector('[id^=jtMode][aria-pressed=true]')?.id,
+         group:!!el.querySelector('#jtCase2[aria-pressed=true]'),
+         second:!!el.querySelector('#jtCase1[aria-pressed=true]'),
+         note:el.querySelector('.jtLedger')?.parentElement.innerText,
+         revealed:!!el.querySelector('#jtResult'),
+         items:[...el.querySelectorAll('[id^=jtAnswer],[id^=jtPick]')].map(b=>[
+           b.id,b.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!b.disabled?b.innerText:null])
+       }))
+       if(mode){
+         const options={
+           jtMode0:['两组都合','见到错接','前提不足'],
+           jtMode1:['丑单独最多','丑寅并列'],
+           jtMode2:group?['温次增加','温次减少','温次相同','依据不足']:['同刻并见','先冷后温','先温后冷','时点不足'],
+           jtMode3:revealed?[]:['支持','相反','不足']
+         }
+         if(second)assert.match(note,/温不等于发热/)
+         if(group)assert.match(note,/温只指手足相对温暖，次数不表示轻重/)
+         const prefix=mode==='jtMode3'?'jtPick':'jtAnswer'
+         assert.deepEqual(items,options[mode].map((label,i)=>[prefix+i,label]),key+' / '+step.id+' / 可见作答顺序')
+       }
+     }
+     if(sleep&&key==='link'){
+       const target={outline:'ol',evidence:'ev',gates:'gt',phases:'ph',keys:'mk',context:'cx',spatial:'sp',timing:'tf',back:'ol'}[step.id]
+       if(target){
+         const read=k=>ui.locator('#'+target+k).innerText()
+         assert.deepEqual(await Promise.all(['Name','Branch','Gua'].map(read)),[step.id==='back'?'太阴':'少阴','丑','临'])
+       }
+       if(step.id==='blind')assert.equal(await ui.locator('#cxCol2').getAttribute('aria-pressed'),'true')
+       if(step.id==='back')assert(await ui.locator('#olSleep').evaluate(b=>b.matches(':focus')))
+       if(step.id==='olgrid')assert.match(await ui.locator('#sixWhen').innerText(),/^寅时/)
+     }
+     if((timing||spatial||context||keys||phases)&&key==='link'){
+       // A title and the unchanged clock alone cannot prove that the
+       // intended row and branch crossed the lesson boundary.
+       const fields={outline:'ol',compare:'ev',evidence:'ev',gates:'gt',phases:'ph',keys:'mk',context:'cx',spatial:'sp',back:'ol'}
+       const prefix=fields[step.id]
+       if(prefix){
+         const read=id=>ui.locator('#'+prefix+id).innerText()
+         assert.equal(await read('Name'),step.id==='back'?'太阴':'厥阴')
+         assert.equal(await read('Branch'),'丑')
+         assert.equal(await read('Gua'),'临')
+         if(step.id==='back')assert(await ui.locator(timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':'#olPhases').evaluate(el=>el.matches(':focus')))
+       }
+       if(step.id==='board'||(spatial||timing)&&step.id==='grid')assert.match(await ui.locator('#sixWhen').innerText(),/^卯时/)
+     }
+     const actual=await ui.evaluate((host,checks)=>{
+       const root=host.shadowRoot,one=q=>root.querySelector(q)
+       const shown=q=>!!one(q)?.checkVisibility()
+       const pressed=stem=>{
+         const hit=one('[id^=gt'+stem+'][aria-pressed=true]')
+         return hit?+hit.id.at(-1):null
+       }
+       function read(field){
+         switch(field){
+           case 'name':return shown('#olName')?one('#olName').innerText:shown('#evName')?one('#evName').innerText:
+             one('#yiFamily [aria-pressed=true] b').innerText.trim()
+           case 'branch':return shown('#olBranch')?one('#olBranch').innerText:shown('#sixWhen')?one('#sixWhen').innerText[0]:
+             shown('#yiTitle')?one('#yiTitle').innerText.match(/(.)时/)[1]:one('#hours [aria-pressed=true]').innerText[0]
+           case 'clock':return one('#hour').value
+           case 'masked':return shown('.gtWord')
+           case 'example':return shown('#gtExampleText')
+           case 'open':return shown('#gtClose')
+           case 'mode':return pressed('Mode')
+           case 'turn':return pressed('Flow')
+           case 'guess':return pressed('Guess')
+           case 'answer':return pressed('Answer')
+           case 'check':return pressed('Check')
+           default:throw Error('unknown result '+field)
+         }
+       }
+       return checks.map(([op,q,attr])=>{
+         if(op==='result')return read(q.slice(7))
+         const n=root.querySelectorAll(q).length
+         if(op==='html_count')return n
+         if(n!==1||!shown(q))throw Error('expected one visible '+q)
+         if(op==='html_attr')return one(q).getAttribute(attr)
+         if(op==='html_text')return one(q).innerText.trim()
+         if(op==='html_exists')return true
+         throw Error(op)
+       })
+     },checks)
+     for(const [i,check] of checks.entries()){
+       const [op,q]=check
+       assert.equal(actual[i],op==='html_exists'?true:check.at(-1),key+' / '+step.id+' / '+q)
+       count++
+     }
+   }
+ }
+ assert.equal(count,shaoyang?451:bearing?326:transition?296:sleep?291:timing?227:spatial?161:context?237:keys?145:phases?142:107)
+}
+
+async function checkSixPhases({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-phases]',yi='#yiControls [data-six-phases]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const focus=sel=>ui.locator(sel).evaluate(b=>b.matches(':focus'))
+ const absent=async q=>assert.equal(await panel.locator(q).count(),0,q)
+ const check=async expected=>{
+   for(const [id,value] of Object.entries(expected))assert.equal(await text('#'+id),value,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const spills=await reader.locator('button').evaluateAll(bs=>bs.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).map(b=>b.id))
+   assert.deepEqual(spills,[],'时相辨析按钮不可裁字')
+ }
+ const value=id=>ui.locator('#'+id).inputValue()
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ await check({phName:'太阴',phBranch:'丑',phMembers:'太阴、少阴、厥阴'})
+ await check({phClue0:'哪一行另段谈不渴？',phClue1:'哪一行提纲明说脉微、细？',phClue2:'哪一行把饥和意愿分开？'})
+ assert(await focus('#phMode0'))
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('phClue0','phEvidence')
+ await check({evName:'太阴',evBranch:'丑',evCell0_0:'不渴'})
+ assert.equal(await ui.locator('#evSource1').getAttribute('aria-pressed'),'true')
+ await p.keyboard.press('Escape')
+ assert(await focus('#phEvidence'))
+ await check({phReveal:'太阴'})
+ await press('phOutline')
+ assert.match(await text('#olAdded'),/不渴/)
+ await press('olBack','phCol3')
+ await check({phMembers:'少阴、厥阴、少阳'})
+ await absent('#phReveal,#phClue0')
+ await press('phClue3','phOutline')
+ await check({olName:'少阳',olBranch:'寅'})
+ await press('olBack','phGates')
+ await check({gtName:'少阳',gtBranch:'寅',gtPair:'太阳、阳明'})
+ await press('gtMask')
+ await absent('#gtPhases')
+ await p.keyboard.press('Escape')
+ await press('gtBack')
+ assert(await focus('#phGates'))
+ await press('phName5','phMode1')
+ await check({phBranch:'申',phSlot:'申酉戌',phOpposite:'寅卯辰',phAnchor:'申时参照'})
+ assert.equal(await text('.phQuiz b'),'只凭申时就够吗？')
+ await check({phAnswer0:'足够',phAnswer1:'还缺条件'})
+ const answers=()=>panel.locator('.phQuiz button').evaluateAll(buttons=>buttons.map(b=>b.getAttribute('aria-pressed')))
+ await press('phAnswer0')
+ assert.deepEqual(await answers(),['true','false'])
+ await press('phAnswer1')
+ assert.deepEqual(await answers(),['false','true'])
+ await press('phCase','phCase')
+ assert.deepEqual(await answers(),['false','false'])
+ await check({phMark:'尚未作答'})
+ // Read the marks against actual branch headings. The exception is a single
+ // point even while trialling 酉 or 戌, never a six-hour strip.
+ const bands=async()=>panel.evaluate(el=>[0,1,2].map(i=>
+   [...el.querySelectorAll('.phChart div i.phInk'+i)].map(m=>{
+     const b=m.parentElement.querySelector('b')
+     const a=b.getBoundingClientRect(),r=m.getBoundingClientRect()
+     if(r.width<8||r.height<8||Math.abs(r.x+r.width/2-a.x-a.width/2)>2||r.y<a.bottom)throw Error('misaligned mark '+b.innerText)
+     return b.innerText
+   }).join('')))
+ assert.deepEqual(await bands(),['申酉戌','寅卯辰','申'])
+ // The first character of the empty-state text also names a branch.
+ // It must never draw an unsupported mark in that column.
+ for(const [i,slot] of ['子丑寅','丑寅卯','寅卯辰'].entries()){
+   await press('phName'+(i+1))
+   await check({phOpposite:'未列推演'})
+   assert.deepEqual(await bands(),[slot,'',''])
+ }
+ await press('phName5')
+ await panel.evaluate(el=>{el.scrollTop=0})
+ await shot('six-phases-'+(phone?'phone':'desktop'))
+ await press('phAnswer1','phDirect')
+ await check({phMark:'答对了'})
+ assert.deepEqual(await bands(),['','寅卯辰','申'])
+ await press('phRelative','olHour2')
+ await check({phMark:'尚未作答',phBranch:'戌'})
+ assert.deepEqual(await bands(),['','','申'])
+ await press('phCase')
+ await absent('.phChart,#phAnswer0,#phMark')
+ assert.doesNotMatch(await live.innerText(),/腑实|日晡|申时参照|答对了/)
+ await press('phRelative','phDirect','phCase','phAnswer1','phGates','gtAnswer0','gtMode1')
+ await check({gtName:'阳明',gtBranch:'戌',gtArrow:'阳明合 → 太阴开'})
+ await press('gtBack')
+ await check({phBranch:'戌',phMark:'答对了'})
+ await press('phMode2','phDay')
+ await absent('#phBranch,#phGua,#phPlace,#phMeasure,#olGrid,#olTime,#olYi')
+ assert.doesNotMatch(await live.innerText(),/戌时|心包经|日晡|答对了/)
+ await press('phMoon','phYear')
+ await check({phName:'阳明'})
+ await press('phDay','phMoon','phYear','phName0','olHour1','phMap1')
+ await check({phPlace:'尾闾',phDaily:'21:00–次日03:00',phBranch:'子'})
+ assert.doesNotMatch(await reader.innerText(),/足少阳胆经/)
+ assert.equal(await value('hour'),'02:18')
+ await press('phMeasure')
+ await ui.locator('#phHost').waitFor()
+ await check({phHost:'月候单列',phClock:'02:18'})
+ assert.match(await text('#studyHeading'),/胆经 · 时辰子时/)
+ await click('#studyOptions [data-six-phases]')
+ await check({phPlace:'足少阳胆经',phBranch:'子'})
+ await p.keyboard.press('Escape')
+ assert(await focus('#studyOptions [data-six-phases]'))
+ await click('[data-mode="0"]')
+ await press('sixOpen','sixPin','sixMask','sixPhases','phMode2','olHour1')
+ await absent('#phPlace,#phMeasure')
+ assert.doesNotMatch(await reader.innerHTML(),/足少阳胆经/)
+ assert.doesNotMatch(await live.innerText(),/足少阳胆经/)
+ await press('phMap1')
+ await check({phPlace:'尾闾'})
+ await press('phMap0','phName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',phClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixPhases')
+ await check({phName:'厥阴',phBranch:'卯'})
+ await press('phName5','phBack')
+ assert(await focus('#sixPhases'))
+ await check({sixRoute:'已遮住',sixGua:'大壮'})
+ await press('sixClose')
+ // Preserve an answer, trial, covered column, scroll and focus on Escape.
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic1','evSource1','evCol4','evAnswer1')
+ const before=await text('#evMark')
+ await ui.locator('#evPhases').scrollIntoViewIfNeeded()
+ const scroll=await panel.evaluate(el=>el.scrollTop)
+ await press('evPhases','phCol9','phMode1')
+ await p.keyboard.press('Escape')
+ assert(await focus('#evPhases'))
+ assert(Math.abs(await panel.evaluate(el=>el.scrollTop)-scroll)<2)
+ await check({evCell0_4:'已遮',evMark:before,evBranch:'丑'})
+ await press('evBack')
+ // Following a revealed clue is a deliberate change of passage, even when
+ // the previous lesson already has the same row and branch.
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic0','evPhases','phClue0','phEvidence')
+ await check({evName:'太阴',evCell0_0:'不渴'})
+ await press('evBack','phBack')
+ assert.equal(await ui.locator('#evTopic0').getAttribute('aria-pressed'),'true')
+ await press('evBack')
+ await click('#sixEntries [data-six-gates]')
+ await press('gtName2','gtAnswer0','gtMode1','gtPhases','phName0','phBack')
+ await check({gtName:'厥阴',gtArrow:'厥阴合 → 太阳开'})
+ await press('olFamily')
+ await click(yi)
+ await check({phName:'厥阴',phBranch:'丑'})
+ await press('phName5','olYi')
+ assert.equal(await value('hour'),'16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({phName:'阳明',phBranch:'申'})
+ await press('phBack')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yi)
+ await press('phName0','olHour1','olTime')
+ assert.equal(await value('date'),day)
+ assert.equal(await value('hour'),'00:00')
+ await replaySixStories(ui,click,'phases')
+}
+
+async function checkSixKeys({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-keys]',yi='#yiControls [data-six-keys]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focus=sel=>ui.locator(sel).evaluate(b=>b.matches(':focus'))
+ const value=id=>ui.locator('#'+id).inputValue()
+ const absent=async q=>assert.equal(await panel.locator(q).count(),0,q)
+ const check=async expected=>{
+   for(const [id,value] of Object.entries(expected))assert.equal(await text('#'+id),value,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'课窗无需水平滚动')
+   const spills=await reader.locator('button').evaluateAll(bs=>bs.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).map(b=>b.id))
+   assert.deepEqual(spills,[],'切换条件不可裁字')
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ await check({mkTerm:'症机',mkName:'太阴',mkBranch:'丑',mkGua:'临'})
+ assert(await focus('#mkMode0'))
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('mkScope2','mkMiddle','mkAnswer1')
+ await check({mkBasis:'缺复记',mkMark:'答对了'})
+ assert.equal(await reader.locator('.mkVisit').last().innerText(),'末记\n热退')
+ await absent('#mkAgain,#mkCase0,#mkHeat')
+ await press('mkMode1','mkEcho','mkHeat','mkPulse0')
+ await check({mkMark:'尚未作答',mkSide0:'缺脉位',mkSide1:'缺发热、脉位'})
+ await absent('#mkEcho,#mkCopies')
+ assert.doesNotMatch(await live.innerText(),/答对了|处|相合/)
+ await press('mkMode0')
+ await check({mkBasis:'缺初记发热、复记'})
+ await press('mkMode1','mkHeat','mkPulse2','mkAnswer2')
+ await check({mkSide0:'两项相合',mkSide1:'脉位不合',mkCopies:'1 处 · 1 条',mkMark:'答对了'})
+ const cards=await reader.locator('.mkSide').allInnerTexts()
+ assert.match(cards[0],/太阳提纲.*恶寒.*脉浮.*两项相合/s)
+ assert.match(cards[1],/少阴另段.*发热.*脉沉.*脉位不合/s)
+ await shot('six-keys-clues-'+Number(phone))
+ for(const [i,name,term] of [[0,'太阳','脉浮'],[1,'少阴','脉微']]){
+   const id='mkTrace'+i
+   await ui.locator('#'+id).scrollIntoViewIfNeeded()
+   const scroll=await panel.evaluate(el=>el.scrollTop)
+   await press(id)
+   await check({olName:name,olClue0:term,mkHost:'六经提纲',mkClock:'02:18'})
+   assert.equal(await ui.locator('#olClue0').getAttribute('aria-pressed'),'true')
+   await escape()
+   assert(await focus('#'+id))
+   assert(Math.abs(await panel.evaluate(el=>el.scrollTop)-scroll)<2)
+   await check({mkName:'太阴',mkBranch:'丑',mkSide0:'两项相合',mkMark:'答对了'})
+ }
+ await press('mkMode2','mkSeen2','mkVia1','mkStrength1','mkAnswer1')
+ await check({mkPath:'金克木',mkExplain:'金盛，制木太过',mkMark:'答对了'})
+ await shot('six-keys-five-'+Number(phone))
+ await press('mkTrace2')
+ await check({olName:'少阳',olClue2:'目眩'})
+ assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+ await press('olBack','mkSeen1')
+ await check({mkObserved:'见面青、脉弦',mkMark:'尚未作答'})
+ assert.match(await text('.mkProbe'),/有直接线索，盛虚仍需另查/)
+ await absent('#mkPath,#mkExplain,#mkStrength1,#mkVia0')
+ assert.doesNotMatch(await live.innerText(),/金克木|金盛|答对了/)
+ await press('mkSeen2','mkVia3','mkStrength1','mkCase4')
+ await check({mkTopic:'暴强直',mkCenter:'风'})
+ await absent('#mkPath,#mkSeen0,#mkStrength1,#mkFive,#mkTrace2')
+ assert.doesNotMatch(await live.innerText(),/脾土|木克土|未展开|色脉/)
+ await press('mkCase0')
+ await check({mkObserved:'待查色脉'})
+ await press('mkBack')
+ assert(await focus(entry))
+ // Preview links preserve the parent lesson. A requested question can
+ // explicitly select a different passage in an otherwise identical row.
+ await click('#sixEntries [data-six-outline]')
+ await press('olName4','olTab2','olExtra','olAnswer0','olKeys')
+ await check({mkName:'太阳',mkSide1:'两项相合'})
+ await press('mkTrace0')
+ await check({olName:'太阳',olClue0:'脉浮'})
+ await absent('#olAdded')
+ await press('olBack','mkOutline')
+ await ui.locator('#olAdded').waitFor()
+ assert(await focus('#olKeys'))
+ await press('olBack')
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic1','evSource1','evCol4','evAnswer1')
+ const before=await text('#evMark')
+ await press('evKeys','mkCold','mkName5')
+ await check({mkSide0:'缺恶寒'})
+ await escape()
+ await check({evCell0_4:'已遮',evMark:before,evName:'太阴',evBranch:'丑'})
+ assert(await focus('#evKeys'))
+ await press('evBack')
+ await click('#sixEntries [data-six-gates]')
+ await press('gtName2','gtMask')
+ await absent('#gtKeys')
+ await escape()
+ await press('gtAnswer0','gtMode1','gtKeys','mkMode2','mkCase3','mkGates')
+ await check({gtName:'厥阴',gtArrow:'厥阴合 → 太阳开'})
+ assert(await focus('#gtKeys'))
+ await press('gtBack')
+ await click('#sixEntries [data-six-phases]')
+ await press('phName5','phMode1','phCase','phKeys')
+ await check({mkName:'阳明',mkBranch:'申'})
+ await press('mkName1','mkBack')
+ await absent('#phAnchor')
+ assert(await focus('#phKeys'))
+ await press('phBack')
+ // A pinned column and a concealed channel must survive both Back and
+ // carrying a trial to the grid. The hidden channel stays inaccessible.
+ await press('sixOpen','sixPin','sixMask','sixKeys','mkName1','mkBack')
+ assert(await focus('#sixKeys'))
+ await check({sixRoute:'已遮住',sixGua:'临'})
+ const rows=await panel.locator('.sixReadLinks button').evaluateAll(buttons=>{
+   const tops=buttons.map(b=>b.getBoundingClientRect().top)
+   return [...new Set(tops)].map(top=>tops.filter(y=>y===top).length)
+ })
+ const narrow=await p.evaluate(()=>innerWidth<=620)
+ assert.deepEqual(rows,narrow?[2,2,2,2,2,2]:[3,3,3,3])
+ assert.deepEqual(await panel.locator('.sixReadLinks button').evaluateAll(bs=>bs.map(b=>b.id)),
+   ['sixRead','sixEvidence','sixGates','sixPhases','sixKeys','sixContext','sixSpatial','sixTiming','sixSleep','sixTransition','sixBearing','sixShaoyang'])
+ const widths=await panel.locator('.sixReadLinks button').evaluateAll(bs=>bs.map(b=>b.clientWidth/b.parentElement.clientWidth))
+ assert(widths.every(w=>narrow?w>.46&&w<.51:w>.30&&w<.34))
+ assert(Math.max(...widths)-Math.min(...widths)<.01)
+ await press('sixKeys','mkName2','olHour2','mkOutline','olTab1','olLens1')
+ await check({olValue:'已遮住'})
+ assert.equal(await panel.locator('.olPhaseEntry button').evaluateAll(buttons=>new Set(buttons.map(b=>b.offsetTop)).size),1)
+ await press('olBack','mkPhases','phMode2')
+ await absent('#phPlace,#phMeasure')
+ await press('phDay')
+ await absent('#phBranch,#phGua,#mkClock,#sixArrival,#olTime,#olYi')
+ assert.doesNotMatch(await live.innerText(),/卯时|大壮|02:18/)
+ await press('phDay')
+ await check({phBranch:'卯',mkClock:'02:18'})
+ await press('phBack','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',mkClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixKeys')
+ await check({mkName:'厥阴',mkBranch:'卯',mkGua:'大壮'})
+ await press('mkBack','sixClose')
+ assert.equal(await value('hour'),'02:18')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName2','olTab1','olFamily')
+ await click(yi)
+ await check({mkName:'厥阴',mkBranch:'丑'})
+ await press('mkName5','olYi')
+ assert.equal(await value('hour'),'16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({mkName:'阳明',mkBranch:'申'})
+ await press('mkBack')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yi)
+ await press('mkName0','olHour1','olTime')
+ assert.equal(await value('hour'),'00:00')
+ assert.equal(await value('date'),day)
+ // Check the actual study selection as well as the title at the destination.
+ const study=async (id,version,controls)=>{
+   await press(id)
+   await ui.locator('#mkHost').waitFor()
+   assert.equal(await value('studyChoose'),String(version))
+   for(const [key,n] of Object.entries(controls)){
+     const b=ui.locator('[data-study="'+key+'"][data-value="'+n+'"][aria-pressed=true]')
+     assert(await b.isVisible(),id+' / '+key)
+   }
+   assert.equal(await text('#mkClock'),'00:00')
+   assert.equal(await value('hour'),'00:00')
+   assert.equal(await text('#studyFeedback'),'')
+   await click('[data-mode="0"]')
+ }
+ await click(entry)
+ await press('mkScope1','mkAnswer1')
+ await study('mkReason',23,{tab:2,layer:3,mech:1})
+ await click(entry)
+ await press('mkScope2')
+ await study('mkPriority',118,{tab:1,ask:3,scope:1})
+ await click(entry)
+ await press('mkMode1')
+ await study('mkLogic',40,{tab:2,passage:1,scope:1})
+ await click(entry)
+ await press('mkMode2','mkSeen2','mkVia2','mkStrength2')
+ await study('mkFive',83,{tab:2,extra:1})
+ await replaySixStories(ui,click,'keys')
+ await click('[data-mode="0"]')
+}
+
+async function checkSixContext({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-context]',yi='#yiControls [data-six-context]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=id=>ui.locator('#'+id).evaluate(el=>el.matches(':focus'))
+ const value=id=>ui.locator('#'+id).inputValue()
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'对读课窗没有横向滚动')
+   const overflow=await reader.locator('button,section,.cxCard,.cxMap,.cxBar').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'题目、选项与图不裁字')
+ }
+ const absent=async q=>assert.equal(await reader.locator(q).count(),0,q)
+ const hidden=async()=>{
+   await absent('#cxResult,#cxRecord,#cxScore,#cxTrace,#cxName,#cxGua,#olTime,#olGrid,#olYi,#cxKeys,#cxOutline,#cxNext,#cxHelp')
+   const guesses=reader.locator('button[id^="cxGuess"]')
+   assert.deepEqual(await guesses.allInnerTexts(),['太阴','少阴','厥阴','少阳','太阳','阳明'])
+   const stripped=await reader.evaluate(el=>{
+     const copy=el.cloneNode(true)
+     for(const node of copy.querySelectorAll('button[id^="cxGuess"]')){
+       if(node.getAttribute('aria-pressed')!=='false'||node.title||node.getAttribute('aria-label'))return '提示了答案'
+       node.remove()
+     }
+     // The fixed lesson tab 三路阳明 stays visible in every column.
+     const routes=copy.querySelector('#cxMode1')
+     if(routes.textContent!=='三路阳明')return '提示了答案'
+     routes.textContent=''
+     return copy.outerHTML
+   })
+   assert.doesNotMatch(stripped+await text('#sixAnnounce'),/提示了答案|太阴|少阴|厥阴|少阳|太阳|阳明|临卦|首答|末答|风掉眩的选例/)
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await value('date')
+ await click(entry)
+ await check({cxName:'太阴',cxBranch:'丑',cxWord:'弦',cxRef:'弦',cxFit:'同名，程度待查'})
+ assert(await focused('cxMode0'))
+ await press('cxDegree1','cxSeason3','cxMoon','cxAnswer0')
+ await check({cxRef:'石',cxWord:'弦',cxFit:'与本季参照不同',cxMark:'再想一想'})
+ await press('cxSeason4')
+ await absent('#cxRef,#cxFit')
+ assert.doesNotMatch(await text('#sixAnnounce'),/再想一想|本季参照不同/)
+ await press('cxMode1','cxRoute1','cxSense1')
+ await check({cxHouse:'胃与肠合读',cxReading:'充实'})
+ await shot('six-context-route-'+Number(phone))
+ await press('cxSource','cxRoute2')
+ await absent('#cxHouse,#cxReading,#cxFact,#cxNote,#cxSense1')
+ assert.doesNotMatch(await text('#sixAnnounce'),/胃家|胃与肠|充实|便难/)
+ await press('cxMode2','cxChapter2','cxLens2')
+ await check({cxBase:'柴胡升、黄芩降',cxIdea:'七联火，三与八联木'})
+ await shot('six-context-essay-'+Number(phone))
+ await press('cxArgument','cxAnswer0','cxName5','olHour2')
+ await check({cxMark:'答对了',cxName:'阳明',cxBranch:'戌',cxBase:'柴胡升、黄芩降'})
+ await absent('#cxIdea')
+ assert.doesNotMatch(await text('#sixAnnounce'),/七联火/)
+ await press('cxPhases','phMode2','phDay')
+ await absent('#phContext,#cxClock')
+ await press('phDay','phContext')
+ await check({cxCount:'1 / 2'})
+ await hidden()
+ await escape()
+ assert(await focused('phContext'))
+ await escape()
+ await check({cxMark:'答对了',cxBranch:'戌'})
+ await absent('#cxIdea')
+ await press('cxMode3','cxCol2')
+ await hidden()
+ await press('cxGuess0','cxHint','cxGuess1')
+ await absent('#cxRecord,#cxResult,#cxTrace')
+ await press('cxShow')
+ await check({cxRecord:'首答太阴 · 末答少阴 · 看过提示',cxResult:'少阴'})
+ await shot('six-context-blind-'+Number(phone))
+ await press('cxTrace')
+ await check({olName:'少阴',olBranch:'丑'})
+ assert.equal(await ui.locator('#olClue0').getAttribute('aria-pressed'),'true')
+ await escape()
+ assert(await focused('cxTrace'))
+ await check({cxRecord:'首答太阴 · 末答少阴 · 看过提示'})
+ await press('cxNext')
+ await hidden()
+ await press('cxGuess0','cxShow','cxTrace')
+ await check({evName:'太阴',evCell0_0:'不渴'})
+ assert.equal(await ui.locator('#evSource1').getAttribute('aria-pressed'),'true')
+ await press('evBack','cxCol3')
+ await hidden()
+ // The same total at 寅 has lost the 太阴 card and gained 少阳.
+ for(const [i,[ans,key,probe,expected]] of [
+   [1,'ol','olClue0','脉微'],[2,'ev','evCell2_0','有饥感'],[3,'ol','olClue0','口苦'],
+   [1,'mk','mkSide1','两项相合'],[2,'gt','gtName','厥阴'],[3,'mk','mkTopic','风掉眩']
+ ].entries()){
+   if(i)await press('cxNext')
+   await hidden()
+   if(i===1)await press('cxGuess0','cxHint')
+   await press('cxGuess'+ans,'cxShow')
+   await check({cxCount:(i+1)+' / 6',cxResult:['少阴','厥阴','少阳'][i%3]})
+   await press('cxTrace')
+   await check({[key+'Branch']:'寅',[probe]:expected})
+   await press(key+'Back')
+   assert(await focused('cxTrace'))
+ }
+ await check({cxScore:'首答 5/6 · 末答 6/6'})
+ assert.equal(await reader.locator('.cxReview li').count(),6)
+ await press('cxAgain')
+ await hidden()
+ await press('cxCol9','cxGuess5','cxShow','cxNext','cxGuess5','cxShow','cxTrace')
+ await check({phBranch:'申',phAnchor:'申时参照'})
+ await press('phBack','cxMode2')
+ await check({cxPart:'少阳',cxBranch:'戌'})
+ await absent('#cxIdea,#cxRecord')
+ await escape()
+ assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+ assert.equal(await value('hour'),'02:18')
+
+ // Walk back to the precise source question, not an empty lesson.
+ await press('sixOpen','sixPin','sixMask','sixContext','cxName1','cxBack')
+ assert(await focused('sixContext'))
+ await check({sixRoute:'已遮住',sixGua:'临'})
+ await press('sixContext','cxName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixPair:'丑时 → 卯时'})
+ await press('sixContext')
+ await check({cxName:'厥阴',cxBranch:'卯'})
+ await press('cxBack','sixClose')
+ await click('#sixEntries [data-six-evidence]')
+ await press('evCol1','evContext','cxBack')
+ await check({evCell0_1:'已遮'})
+ assert(await focused('evContext'))
+ await press('evBack')
+ await click('#sixEntries [data-six-gates]')
+ await press('gtMask')
+ await absent('#gtContext')
+ await press('gtMask','gtAnswer0','gtMode1','gtFlow1','gtContext','cxBack')
+ await check({gtArrow:'厥阴合 → 太阳开'})
+ assert(await focused('gtContext'))
+ await press('gtBack')
+ await click('#sixEntries [data-six-keys]')
+ await press('mkMode2','mkSeen2','mkVia1','mkStrength2','mkContext','cxBack')
+ await check({mkExplain:'金虚，制木不足'})
+ assert(await focused('mkContext'))
+ await press('mkBack')
+ await click('#sixEntries [data-six-phases]')
+ await press('phCol3','phContext')
+ await check({cxCount:'1 / 6'})
+ await hidden()
+ await press('cxBack')
+ assert(await focused('phContext'))
+ await check({phBranch:'寅'})
+ await press('phBack')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName2','olTab1','olFamily')
+ await click(yi)
+ await check({cxName:'厥阴',cxBranch:'丑'})
+ await press('cxName5','olYi')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({cxName:'阳明',cxBranch:'申'})
+ await press('cxBack')
+ assert(await ui.locator(yi).evaluate(el=>el.matches(':focus')))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yi)
+ await press('cxName0','olHour1','olTime')
+ assert.equal(await value('date'),date)
+ assert.equal(await value('hour'),'00:00')
+ await click(entry)
+ await press('cxMode2','cxChapter1','cxLens1','cxEssays')
+ await ui.locator('#cxHost').waitFor()
+ await check({cxHost:'六段方论',cxClock:'00:00'})
+ assert.match(await text('#studyHeading'),/阳明篇 · 调胃承气汤/)
+ await click('#studyOptions [data-six-context]')
+ await check({cxPart:'阳明',cxTopic:'三承气'})
+ await press('cxBack')
+ await click('[data-mode="0"]')
+ await replaySixStories(ui,click,'context')
+}
+
+async function checkSixSpatial({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-spatial]',yi='#yiControls [data-six-spatial]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=id=>ui.locator('#'+id).evaluate(el=>el.matches(':focus'))
+ const value=id=>ui.locator('#'+id).inputValue()
+ const absent=async q=>assert.equal(await reader.locator(q).count(),0,q)
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('button,.spBar,.spReading,.spPair,.spRecords,.spGuide').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'三维辨读不能横向滚动或截断栏目')
+ }
+ const nothing=async pattern=>{
+   const content=await reader.evaluate(el=>el.outerHTML)
+   assert.doesNotMatch(content+await text('#sixAnnounce'),pattern)
+ }
+ // Read the actual rendered frame. A title change, empty canvas or a
+ // concealed second path cannot substitute for the gold route.
+ async function projection(gold,minAmber=120){
+   const canvas=reader.locator('#spScene canvas')
+   await canvas.waitFor()
+   assert(await canvas.evaluate(el=>!!el.getContext('webgl2')&&!el.getContext('webgl2').isContextLost()))
+   // A sticky gold title can overlap a scrolled canvas on a phone.
+   await canvas.evaluate(el=>el.scrollIntoView({block:'center'}))
+   const frame=await canvas.boundingBox(),head=await reader.locator('.spHead').boundingBox()
+   assert(frame.y>=head.y+head.height,'完整画布位于标题下方')
+   const png=await canvas.screenshot()
+   const stats=await p.evaluate(async data=>{
+     const image=await createImageBitmap(new Blob([Uint8Array.from(atob(data),x=>x.charCodeAt(0))],{type:'image/png'}))
+     const {width,height}=image,ctx=new OffscreenCanvas(width,height).getContext('2d')
+     ctx.drawImage(image,0,0)
+     image.close()
+     const pixels=ctx.getImageData(0,0,width,height).data
+     let amber=0,body=0,top=0
+     for(let i=0;i<pixels.length;i+=4){
+       const [r,g,b]=pixels.subarray(i,i+3)
+       if(r>190&&g>130&&r>b+70){
+         amber++
+         if(i/4<width*height*.28)top++
+       }
+       if(g>90&&b>85&&r+25<g)body++
+     }
+     return {amber,body,top}
+   },png.toString('base64'))
+   assert(stats.body>600,JSON.stringify(stats))
+   if(gold)assert(stats.amber>minAmber,JSON.stringify(stats))
+   else assert.equal(stats.amber,0)
+   const centre=await reader.locator('#spScene ellipse').evaluate(node=>{
+     const {width:w,height:h}=node.ownerSVGElement.getBoundingClientRect()
+     const [x,y,rx,ry]=['cx','cy','rx','ry'].map(k=>+node.getAttribute(k))
+     return {visible:rx>5&&ry>5&&x>=rx&&x+rx<=w&&y>=ry&&y+ry<=h,x:x/w,y:y/h}
+   })
+   assert(centre.visible)
+   assert(await reader.locator('#spRegion').evaluate(el=>{
+     const box=el.getBoundingClientRect(),host=el.parentElement.getBoundingClientRect()
+     return box.height<=parseFloat(getComputedStyle(el).lineHeight)+1&&box.left>=host.left&&box.right<=host.right
+   }),'部位名称在图内同一行')
+   return {...centre,...stats}
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await value('date')
+ await click(entry)
+ await check({spSite:'头项',spWord:'拘紧、疼痛',spBranch:'丑',spName:'太阴'})
+ assert(await focused('spMode0'))
+ assert.doesNotMatch(await text('#sixAnnounce'),/头项，头项|[。？]，/)
+ const foot=await projection(true)
+ await shot('six-spatial-neck-'+(phone?'phone':'desktop'))
+ await press('spRoute1')
+ const hand=await projection(true)
+ assert(foot.top>hand.top+35,'背面头顶只在足经图有金线')
+ assert.deepEqual([foot.x,foot.y],[hand.x,hand.y])
+ await press('spTurn')
+ const side=await projection(true)
+ await press('spScale')
+ const wide=await projection(true,5)
+ assert(side.x<hand.x-.01&&side.body<hand.body*.9,'手经侧面的颈后位置和人体轮廓随转向一起变')
+ assert(wide.y<.3&&wide.body<side.body*.6,'全身镜头中颈后靠上，人体所占像素减少')
+ await press('spGuide','spMore','spAnswer0','spName2','olHour2','spTrace')
+ await check({olName:'太阳',olBranch:'巳',spClock:'02:18'})
+ assert.equal(await ui.locator('#olClue1').getAttribute('aria-pressed'),'true')
+ await escape()
+ assert(await focused('spTrace'))
+ await check({spFrame:'侧面 · 全身',spLegend:'手太阳小肠经',spName:'厥阴',spBranch:'卯',spMark:'答对了',spMapLine:'手太阳小肠经'})
+ await press('spMap')
+ await absent('#spScene,#spLegend,#spFrame,#spTurn,#spRoute1,#spMapLine')
+ await check({spWord:'拘紧、疼痛',spMark:'答对了'})
+ await press('spMask','spAnswer1')
+ await nothing(/拘紧|疼痛|脉位偏浮|举足|贯通上下|怕冷|手太阳小肠经/)
+ await check({spLine:'只见部位，描述已遮。',spMark:'答对了'})
+ await press('spMode1')
+ const mouth=await projection(false)
+ await press('spSpot1','spMore')
+ const throat=await projection(false)
+ await check({spWord:'干',spAct:'吞咽',spMapLine:'咽部'})
+ await press('spSpot2')
+ const eye=await projection(false)
+ assert(eye.y<mouth.y&&mouth.y<throat.y)
+ await press('spTurn')
+ await projection(false)
+ await press('spTrace')
+ await check({olName:'少阳',olBranch:'卯',olClue2:'目眩'})
+ assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+ await press('olBack')
+ assert(await focused('spTrace'))
+ await check({spFrame:'侧面 · 局部',spAct:'眨眼',spHinge:'借开合说枢'})
+ await press('spMask','spSpot1')
+ await nothing(/苦|干|眩|吞咽|眨眼|动摇|说话时|借开合说枢/)
+ await absent('#spTrace,#spMore,#spWord')
+ await press('spMode2','spCol0','spAsk1','spAnswer0')
+ await absent('#spScene,#spWord,#spSelf')
+ await check({spLine:'加衣见于他人观察。',spMark:'答对了'})
+ assert.match(await text('#spWhy'),/^这一问有观察作依据。/)
+ await press('spAsk2')
+ await absent('#spWhy')
+ await press('spCol1','spCol2')
+ await nothing(/我觉得怕冷|旁人见他加衣|36.6 ℃/)
+ await check({spLine:'本问所需的一栏已遮。',spMark:'未作答'})
+ await press('spAnswer1')
+ assert.match(await text('#spWhy'),/^缺的是测量。/)
+ await nothing(/我觉得怕冷|旁人见他加衣|36.6 ℃/)
+ await press('spBlind')
+ await absent('#cxName,#cxGua,#cxSpatial,#cxResult,#spClock,#spScene,#spGuide,#olTime')
+ await press('cxCol2','cxGuess0','cxShow','cxSpatial')
+ await check({spName:'少阴',spBranch:'丑',spSite:'头项'})
+ await escape()
+ assert(await focused('cxSpatial'))
+ await check({cxResult:'少阴'})
+ await press('cxBack')
+ assert(await focused('spBlind'))
+ await check({spMark:'答对了',spName:'厥阴',spBranch:'卯'})
+ await press('spBack')
+ assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+ assert.equal(await value('hour'),'02:18')
+
+ await press('sixOpen','sixPin','sixMask','sixSpatial','spGuide')
+ await absent('#spScene,#spMapLine,#spMap,#spRoute0')
+ await nothing(/手太阳小肠经|足太阳膀胱经/)
+ await press('spName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixPair:'丑时 → 卯时',spClock:'02:18'})
+ await press('sixMask','sixSpatial')
+ await check({spName:'厥阴',spGua:'大壮'})
+ await press('spBack')
+ assert(await focused('sixSpatial'))
+ await press('sixClose')
+ for(const [key,source,actions,after] of [
+   ['ol','outline',['olName4','olTab2','olExtra','olAnswer0'],{olName:'太阳',olMark:'答对了'}],
+   ['ev','evidence',['evCol1'],{evCell0_1:'已遮'}],
+   ['gt','gates',['gtAnswer0','gtMode1','gtFlow1'],{gtArrow:'厥阴合 → 太阳开'}],
+   ['ph','phases',['phCol3'],{phBranch:'寅'}],
+   ['mk','keys',['mkMode2','mkSeen2','mkVia1','mkStrength2'],{mkExplain:'金虚，制木不足'}],
+   ['cx','context',['cxMode0','cxSeason4','cxMoon'],{cxWord:'弦'}]
+ ]){
+   await click('#sixEntries [data-six-'+source+']')
+   // A lesson link opens a fresh reading, even when its row and branch
+   // match the caller. Only Back and Escape should unwind this step.
+   const outward='sp'+source[0].toUpperCase()+source.slice(1)
+   await press(key+'Spatial','spMode0','spRoute1','spTurn','spAnswer0',outward)
+   assert(await reader.locator('#'+key+'Spatial').isVisible())
+   await press(key+'Spatial')
+   await check({spLegend:'足太阳膀胱经',spFrame:'背面 · 局部',spMark:'未作答'})
+   await escape()
+   assert(await focused(key+'Spatial'))
+   await escape()
+   assert(await panel.isVisible(),outward+' 必须先回到三维课')
+   assert(await focused(outward))
+   await check({spLegend:'手太阳小肠经',spFrame:'侧面 · 局部',spMark:'答对了'})
+   await press('spBack')
+   assert(await focused(key+'Spatial'))
+   await press(...actions,key+'Spatial','spName5','spMode2','spCol1')
+   await escape()
+   assert(await focused(key+'Spatial'))
+   await check(after)
+   await press(key+'Back')
+ }
+ await click(entry)
+ await press('spName3','spMode2','spCol0','spAnswer1','spOutline','olSpatial')
+ await check({spName:'少阳',spBranch:'寅',spSite:'口',spMark:'未作答'})
+ await escape()
+ assert(await focused('olSpatial'))
+ await press('olBack')
+ await check({spName:'少阳',spBranch:'寅',spMark:'答对了'})
+ await absent('#spSelf,#spScene')
+ assert(await focused('spOutline'))
+ await press('spBack')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName3','olTab1','olFamily')
+ await click(yi)
+ await check({spName:'少阳',spSite:'口'})
+ await press('spName5','olYi')
+ await check({spHost:'十二消息',spClock:'16:00'})
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ await click(yi)
+ await press('spName4','spBack')
+ assert.equal(await text('#diff'),diff)
+ assert(await ui.locator(yi).evaluate(e=>e.matches(':focus')))
+ await click(yi)
+ await press('spName0','olHour1','olTime')
+ await check({spHost:'时序藏象',spClock:'00:00'})
+ assert.equal(await value('date'),date)
+ assert(!await ui.locator('#versus').isVisible())
+
+ await checkSpatialVoice({p,ui,click,text,press,entry,escape,projection})
+ await replaySixStories(ui,click,'spatial')
+ await click('[data-mode="0"]')
+}
+
+// Control callback order here, independently of installed device voices.
+// A deliberately missing WebGL context must still leave usable text.
+async function checkSpatialVoice({p,ui,click,text,press,entry,escape,projection}){
+ await p.evaluate(()=>{
+   const saved=['speechSynthesis','SpeechSynthesisUtterance'].map(k=>[k,Object.getOwnPropertyDescriptor(window,k)])
+   const calls=[],local={lang:'zh-CN',localService:true}
+   const engine={available:false,
+     getVoices(){return [{lang:'zh-CN',localService:false},...this.available?[local]:[]]},
+     speak(u){calls.push(u);u.onstart()},cancel(){this.stops++},stops:0}
+   Object.defineProperty(window,'speechSynthesis',{value:engine,configurable:true})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(line){this.text=line}},configurable:true})
+   window.spatialProbe={engine,calls,restore(){
+     for(const [k,property] of saved)if(property)Object.defineProperty(window,k,property)
+     else delete window[k]
+     delete window.spatialProbe
+   }}
+ })
+ const snapshot=()=>p.evaluate(()=>{
+   const {engine,calls}=window.spatialProbe
+   return [engine.stops,calls.map(u=>[u.text,u.voice.localService])]
+ })
+ try{
+   await click(entry)
+   await press('spMode0','spGuide','spListen')
+   assert.equal(await text('#spVoice'),'本机语音不可用，请看文字讲解')
+   assert.deepEqual(await snapshot(),[0,[]])
+   await p.evaluate(()=>{window.spatialProbe.engine.available=true})
+   await press('spListen')
+   assert.equal(await text('#spListen'),'停止朗读')
+   await press('spTurn','spScale')
+   assert.equal(await text('#spListen'),'停止朗读','只换镜头不会打断当前句')
+   assert.deepEqual(await snapshot(),[0,[['拘紧和疼痛要读文字。图示，足太阳膀胱经。',true]]])
+   await press('spRoute1','spListen','spMap','spListen','spMask','spListen')
+   await p.evaluate(()=>{
+     const {calls}=window.spatialProbe
+     calls[0].onend()
+     calls[2].onerror()
+   })
+   assert.equal(await text('#spListen'),'停止朗读')
+   assert.equal(await text('#spVoice'),'')
+   assert.deepEqual(await snapshot(),[3,[
+     ['拘紧和疼痛要读文字。图示，足太阳膀胱经。',true],['拘紧和疼痛要读文字。图示，手太阳小肠经。',true],
+     ['拘紧和疼痛要读文字。',true],['只见部位，描述已遮。',true]
+   ]])
+   await press('spMode2','spListen','spCol0','spListen','spAsk1','spListen','spOutline')
+   assert.equal((await snapshot())[0],7)
+   await escape()
+   await press('spListen')
+   await escape()
+   assert.equal((await snapshot())[0],8)
+   assert.equal(await ui.locator('#spListen:visible').count(),0)
+   await click(entry)
+   await press('spMode0','spGuide','spListen','spListen')
+   assert.equal((await snapshot())[0],9)
+   await press('spListen','olGrid')
+   assert.equal((await snapshot())[0],10)
+   await press('sixClose')
+   await click(entry)
+   await press('spMode1','spGuide','spListen','spTurn')
+   await p.evaluate(()=>window.spatialProbe.calls.at(-1).onend())
+   assert.equal(await text('#spListen'),'本机朗读')
+   assert.equal(await text('#spVoice'),'')
+   assert.equal((await snapshot())[0],10)
+   await press('spBack')
+ }finally{await p.evaluate(()=>window.spatialProbe.restore())}
+ await click(entry)
+ await press('spMode0')
+ const canvas=ui.locator('#spScene canvas')
+ await canvas.waitFor()
+ const loseContext=async()=>{
+   await canvas.evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+   await ui.locator('#spFallback').waitFor()
+ }
+ await loseContext()
+ assert.equal(await text('#spFallback'),'三维暂不可用，仍可读文字')
+ // Resize the same host once, without a button click or a second layout.
+ // Its fallback caption previously filled the frame and measured too wide.
+ await ui.locator('#spScene').evaluate(host=>{host.style.width=host.clientWidth-10+'px'})
+ await projection(true)
+ await loseContext()
+ assert.equal(await text('#spWord'),'拘紧、疼痛')
+ await press('spAnswer0')
+ assert.equal(await text('#spMark'),'答对了')
+ await press('spBack')
+}
+
+async function checkTimingExit({p,ui,click}){
+ const entry='#sixEntries [data-six-timing]'
+ const panel=ui.locator('#sixPanel')
+ for(const escape of [true,false]){
+   await click(entry)
+   for(const id of ['tfMode1','tfGuess0','tfReveal'])await click('#'+id)
+   assert.equal(await ui.locator('#tfRecord').innerText(),'首答欲解所列 · 末答欲解所列')
+   assert.match(await ui.locator('#sixAnnounce').textContent(),/末答/)
+   // Wait for the native close event, not just the dialog's hidden state.
+   await panel.evaluate(el=>{el.closedForTest=new Promise(resolve=>el.addEventListener('close',()=>resolve(true),{once:true}))})
+   if(escape)await p.keyboard.press('Escape')
+   else await click('#tfBack')
+   await panel.evaluate(el=>el.closedForTest)
+   assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+   assert.equal(await ui.locator('#outlineView > *').count(),0,'退出须移除本轮题目和答题记录')
+   assert.equal(await ui.locator('#sixAnnounce').textContent(),'')
+ }
+}
+
+async function checkSixTiming({p,ui,click,text,phone,shot}){
+ await checkTimingExit({p,ui,click})
+ const entry='#sixEntries [data-six-timing]',yi='#yiControls [data-six-timing]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=id=>ui.locator('#'+id).evaluate(b=>b.matches(':focus'))
+ const absent=async q=>assert.equal(await reader.locator(q).count(),0,q)
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('button,.tfMaterials button>span,.tfDial,.tfLine,.tfVerdict,.tfTask').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'时相与方义不能截断文字')
+ }
+ const nothing=async pattern=>{
+   const content=await reader.evaluate(el=>el.outerHTML)
+   assert.doesNotMatch(content+await text('#sixAnnounce'),pattern)
+ }
+ const hour=()=>ui.locator('#hour').inputValue()
+ const top=()=>panel.evaluate(el=>el.scrollTop)
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await ui.locator('#date').inputValue()
+ await click(entry)
+ await check({tfName:'太阴',tfBranch:'丑',tfGua:'临',tfSlot:'亥子丑',tfOther:'巳午未',tfExample:'四逆辈'})
+ assert(await focused('tfMode0'))
+ const arcs=async(outer,inner)=>{
+   const labels=await reader.locator('.tfDial text:not([class])').evaluateAll(nodes=>nodes.map(n=>{
+     const angle=Math.atan2(+n.getAttribute('x'),5-n.getAttribute('y'))
+     return [(Math.round(angle*6/Math.PI)+12)%12,n.textContent]
+   }).sort(([a],[b])=>a-b).map(([,b])=>b).join(''))
+   assert.equal(labels,'子丑寅卯辰巳午未申酉戌亥')
+   for(const [cls,expected] of [['tfOuter',outer],['tfInner',inner]]){
+     const marks=await reader.locator('.'+cls+' circle').evaluateAll(nodes=>nodes.map(n=>{
+       const angle=Math.atan2(+n.getAttribute('cx'),-n.getAttribute('cy'))
+       return '子丑寅卯辰巳午未申酉戌亥'[(Math.round(angle*6/Math.PI)+12)%12]
+     }).join(''))
+     assert.equal(marks,expected)
+   }
+ }
+ await arcs('亥子丑','巳午未')
+ assert.doesNotMatch(await text('#sixAnnounce'),/[。？]，/)
+ await shot('six-timing-board-'+(phone?'phone':'desktop'))
+ for(const [i,options] of [['可以对读','材料已遮','本课未列'],['可以对读','材料已遮'],['只见后文','只见另篇','两处都在','两处都遮']].entries()){
+   await press('tfAsk'+i)
+   assert.deepEqual(await reader.locator('button[id^=tfAnswer]').allInnerTexts(),options)
+ }
+ await press('tfAsk0')
+ await press('tfSource0')
+ await absent('#tfSlot,#tfBranch,#tfGua,#tfTrace,#tfEssay,#tfQuoteLink,#tfBlind,#tfSpatial,#olTime,#olHour0,#olYi,#olGrid,.tfTrial')
+ await arcs('','巳午未')
+ await nothing(/亥子丑|丑时|临卦/)
+ await press('tfSource1','tfSource2','tfSource3','tfSource4')
+ await arcs('','')
+ await nothing(/亥子丑|巳午未|四逆辈|借收藏|另谈服药时机|当治时/)
+ await press('tfAsk2','tfAnswer3')
+ await check({tfMark:'答对了',tfWhy:'两份用时材料都收起了。'})
+ await press('tfAll','tfName1','tfAsk0','tfAnswer2')
+ await arcs('子丑寅','')
+ await check({tfBranch:'丑',tfOther:'本课未列',tfMark:'答对了',tfExample:'四逆汤一类'})
+ await absent('#tfTrace')
+ await press('tfSource1')
+ await absent('#tfOther,#tfWhy')
+ await press('tfAnswer1','olHour2')
+ await check({tfBranch:'寅',tfGua:'泰',tfMark:'答对了',tfImage:'借复卦说初回'})
+ assert.equal(await hour(),'02:18')
+ await press('tfEssay')
+ await check({cxPart:'少阴',cxTopic:'子与复',cxBranch:'寅',tfClock:'02:18'})
+ await escape()
+ assert(await focused('tfEssay'))
+ await press('tfName2','tfSource1','olHour2','tfAnswer2','tfBlind')
+ await absent('#cxTiming,#cxResult,#tfExample,#tfName')
+ await press('cxCol2','cxGuess0','cxShow','cxTiming')
+ await check({tfName:'少阴',tfBranch:'丑',tfMark:'未作答'})
+ await escape()
+ assert(await focused('cxTiming'))
+ await check({cxResult:'少阴'})
+ await press('cxBack')
+ assert(await focused('tfBlind'))
+ await check({tfName:'厥阴',tfBranch:'卯',tfMark:'答对了'})
+ await press('tfSource4','tfAsk2','tfAnswer0','tfMode1')
+ await absent('#tfGuess6,#tfReveal,#tfResult,#tfRecord,#tfName,#tfWhy,#tfSpatial,#tfSlot,#olHour0,.tfDial')
+ await nothing(/厥阴|卯时|乌梅丸|只见本篇后文|末答正确/)
+ const tasks=['用巳午未的盛夏气象来讲麻黄汤的开。','太阳一行从巳起到未止。','从太阴的亥子丑移过半圈，得到巳午未。',
+   '只因能移半圈，就给少阴补上一组欲剧时段。','另一份讲解在六段转述后又加了当治时。','讲过少阳方义，接下来又问服药时机。']
+ for(const [i,answer] of [2,0,1,5,4,3].entries()){
+   await check({tfCount:(i+1)+' / 6',tfTask:tasks[i]})
+   assert.deepEqual(await reader.locator('button[id^=tfGuess]').allInnerTexts(),['欲解所列','相对推演','借时说方','本篇后文','另篇引申','依据不足'])
+   await absent('#tfLocate,#tfNext,#tfScore,#tfResult,#tfRecord,#tfReason,#tfAgain,#tfReveal')
+   if(!i)await press('tfGuess0')
+   await press('tfGuess'+answer,'tfReveal')
+   const record=await text('#tfRecord')
+   if(!i)assert.equal(record,'首答欲解所列 · 末答借时说方')
+   await press('tfLocate')
+   await check({tfName:['太阳','太阳','太阴','少阴','少阳','少阳'][i]})
+   const sources=await reader.locator('.tfMaterials [aria-expanded=true]').evaluateAll(bs=>bs.map(b=>b.id.at(-1)).join(''))
+   assert.equal(sources,['02','0','01','01','04','03'][i])
+   if(i===4)await press('tfSource3','tfAnswer2')
+   await escape()
+   assert(await focused('tfLocate'))
+   await check({tfRecord:record})
+   if(i<5)await press('tfNext')
+ }
+ await check({tfScore:'首答 5/6 · 末答 6/6'})
+ await shot('six-timing-practice-'+(phone?'phone':'desktop'))
+ await press('tfAgain','tfMode0')
+ await check({tfName:'厥阴',tfBranch:'卯',tfWhy:'只见本篇后文。'})
+ await absent('#tfQuote,#tfClock,#tfScore')
+ await press('tfBack')
+ assert(await ui.locator(entry).evaluate(b=>b.matches(':focus')))
+ await click(entry)
+ await check({tfName:'太阴',tfBranch:'丑',tfMark:'未作答'})
+ await press('tfMode1')
+ await absent('#tfScore,#tfRecord,#tfReveal')
+ await press('tfBack')
+
+ // A fresh forward visit with the same row must not silently pop the stack.
+ for(const [key,suffix,actions,after] of [
+   ['ol','Outline',['olName4','olTab2','olExtra','olAnswer0'],{olName:'太阳',olMark:'答对了'}],
+   ['ev','Evidence',['evCol1'],{evCell0_1:'已遮'}],
+   ['gt','Gates',['gtAnswer0','gtMode1','gtFlow1'],{gtArrow:'厥阴合 → 太阳开'}],
+   ['ph','Phases',['phCol3'],{phBranch:'寅'}],
+   ['mk','Keys',['mkMode2','mkSeen2','mkVia1','mkStrength2'],{mkExplain:'金虚，制木不足'}],
+   ['cx','Context',['cxMode1','cxRoute1'],{cxName:'太阴'}],
+   ['sp','Spatial',['spMode0','spRoute1','spTurn'],{spLegend:'手太阳小肠经'}]
+ ]){
+   const next=key+'Timing',out='tf'+suffix
+   await click('#sixEntries [data-six-'+suffix.toLowerCase()+']')
+   await press(next,'tfSource3','tfAsk2','tfAnswer1')
+   await reader.locator('#'+out).evaluate(b=>b.scrollIntoView({block:'center'}))
+   const scroll=await top()
+   await press(out,next)
+   await check({tfMark:'未作答',tfLater:'另谈服药时机'})
+   await escape()
+   assert(await focused(next))
+   await escape()
+   assert(await focused(out))
+   assert(Math.abs(scroll-await top())<=2,'返回保留滚动位置 '+out)
+   await check({tfMark:'答对了',tfWhy:'只见另篇引申。'})
+   await absent('#tfLater')
+   await press('tfBack')
+   assert(await focused(next))
+   await press(...actions,next,'tfName5','tfOnly')
+   await escape()
+   await check(after)
+   await press(key+'Back')
+ }
+ await press('sixOpen','sixPin','sixMask','sixTiming','tfName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',tfClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixTiming')
+ await check({tfName:'厥阴',tfBranch:'卯'})
+ await press('tfSpatial')
+ await absent('#spScene')
+ await press('spBack','tfBack')
+ assert(await focused('sixTiming'))
+ await press('sixClose')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName3','olTab1','olFamily')
+ await click(yi)
+ await check({tfName:'少阳',tfBranch:'寅'})
+ await press('tfName5','olYi')
+ await check({tfHost:'十二消息',tfClock:'16:00'})
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ await click(yi)
+ await press('tfName0','tfBack')
+ assert.equal(await text('#diff'),diff)
+ await click(yi)
+ await press('tfName0','olHour1','olTime')
+ await check({tfHost:'时序藏象',tfClock:'00:00'})
+ assert.equal(await ui.locator('#date').inputValue(),date)
+ assert(!await ui.locator('#versus').isVisible())
+ await replaySixStories(ui,click,'timing')
+ await click('[data-mode="0"]')
+}
+
+async function checkSixSleep({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-sleep]',yi='#yiControls [data-six-sleep]'
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'wm')
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await ui.locator('#date').inputValue()
+ await click(entry)
+ await check({wmName:'少阴',wmBranch:'丑',wmGua:'临',wmWant:'但欲寐'})
+ await focused('wmMode0')
+ await press('wmIdea','wmAsk1','wmAnswer1')
+ await check({wmMark:'再想一想',wmWhy:'记了困意，没记结果。'})
+ await press('wmWord2','wmHide')
+ await nothing(/想睡而难入睡|但欲寐|我有些困|记了困意|wmIdea|wmWhy/)
+ await focused('wmNote0')
+ await press('wmNote2','wmAnswer2','olHour2')
+ await check({wmBranch:'寅',wmGua:'泰',wmMark:'答对了',wmWhy:'例记明确说没睡着。'})
+ assert.equal(await hour(),'02:18')
+ await press('wmMode1','wmPair1','wmAnswer1','wmPart2')
+ await nothing(/若小便色白|前面交代自利|wmWhy/)
+ await press('wmAnswer2')
+ await check({wmB:'口渴',wmMark:'答对了'})
+ await press('wmMode2','wmSwap','wmGate')
+ await check({wmFigure:'明夷',wmHigh:'坤',wmLow:'离',wmOrgan:'借肾讲收藏',wmGua:'泰'})
+ await nothing(/阳明合|少阴枢|调节三阴的开合/)
+ await press('wmGate')
+ await shot('six-sleep-figure-'+Number(phone))
+ if(phone){
+   // When the caption fits one line the card shrinks. Keep the
+   // entire horizon and sun inside its own button after a resize.
+   const original=p.viewportSize()
+   try{
+     for(const [width,height] of [[480,854],[568,320],[700,710]]){
+       await p.setViewportSize({width,height})
+       await check({wmFigure:'明夷',wmClock:'02:18'})
+       assert(await reader.locator('.wmSun').evaluate(svg=>{
+         const box=svg.getBoundingClientRect(),card=svg.closest('button').getBoundingClientRect()
+         return box.height>0&&box.top>=card.top&&box.bottom<=card.bottom&&box.left>=card.left&&box.right<=card.right
+       }),'日地示意须留在取象按钮内 '+width)
+     }
+   }finally{await p.setViewportSize(original)}
+ }
+ await press('wmImage')
+ await nothing(/借肾讲收藏|日入地中|少阴枢|调节三阴的开合|阳明合|wmWater|class="wmSun"/)
+ await press('wmAnswer2','wmImage','wmAnswer1')
+ await check({wmMark:'答对了',wmPivot:'少阴枢',wmJoin:'阳明合 → 太阴开'})
+ // Follow every new forward and reverse link. An explicit re-entry
+ // starts a new reading. Back restores both the parent page and focus.
+ for(const [suffix,key] of Object.entries({Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf'})){
+   const launch='wm'+suffix,back=key+'Sleep'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   assert.equal(await text('#'+key+'Name'),'少阴')
+   assert.equal(await text('#'+key+'Branch'),'寅')
+   if(key==='ol')assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+   if(key==='cx')assert.equal(await text('#cxPart'),'少阴')
+   if(key==='sp')assert.equal(await ui.locator('#spMode2').getAttribute('aria-pressed'),'true')
+   await press(back)
+   await check({wmMark:'未作答',wmBranch:'寅',wmRecord:'我有些困。'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({wmHost:'少阴寤寐辨读',wmClock:'02:18',wmFigure:'明夷',wmMark:'答对了'})
+ }
+ await press('wmBlind')
+ assert.equal(await ui.locator('#cxCol3').getAttribute('aria-pressed'),'true')
+ assert.equal(await reader.locator('#cxSleep').count(),0)
+ await press('cxCol1','cxGuess2','cxShow','cxSleep')
+ await check({wmBranch:'子',wmGua:'复'})
+ await escape()
+ await focused('cxSleep')
+ await escape()
+ await focused('wmBlind')
+ await press('wmMode3')
+ const answers=[[0,2],[1,1],[0,0],[2,2],[0,2],[0,2]]
+ const targets=[{wmRecord:'过了一会儿，我睡着了。'},{wmRecord:'到这时我一直没睡着。'},{wmB:'心烦'},
+   {wmC:'若小便色白'},{wmFigure:'明夷',wmOrgan:'借肾讲收藏'},{wmForce:'脉微',wmWidth:'脉细'}]
+ for(const [i,[a,b]] of answers.entries()){
+   const withdrawn=await text(i===2||i===5?'#wmLeft':'#wmRight')
+   await press('wmPick'+(i===0?1:a),'wmRemove')
+   await focused('wmPick0')
+   await nothing(/wmName|wmBranch|wmClock|wmResult|wmReason|wmScore|wmReveal|wmLocate|wmMark|wmFigure|olGrid|olHour0|泰卦/)
+   await nothing(new RegExp(withdrawn))
+   await press('wmPick'+b,'wmReveal')
+   await focused('wmLocate')
+   const choices=await text('#wmChoices')
+   if(!i)assert.equal(choices,'相反 → 不足')
+   if(i<5)assert.equal(await reader.locator('#wmScore').count(),0)
+   else await check({wmScore:'撤前 5/6 · 撤后 6/6'})
+   await press('wmLocate')
+   await check({...targets[i],wmHost:'少阴寤寐辨读',wmClock:'02:18',wmBranch:'寅'})
+   await escape()
+   await focused('wmLocate')
+   await check({wmCount:(i+1)+' / 6',wmChoices:choices})
+   if(i<5)await nextQuestion('wmNext',i===4)
+ }
+ await shot('six-sleep-practice-'+Number(phone))
+ await nextQuestion('wmAgain',true)
+ await check({wmCount:'1 / 6',wmStep:'撤前'})
+ await press('wmMode0')
+ await check({wmRecord:'到这时我一直没睡着。',wmMark:'未作答'})
+ await nothing(/但欲寐|wmChoices|wmResult|wmScore/)
+ await escape()
+ await reader.locator('#wmBack').waitFor({state:'detached'})
+ assert.equal(await text('#sixAnnounce'),'')
+ assert.equal(await ui.locator('#wmHost').count(),1,'直接返回也应给出落点')
+ await check({wmHost:'时序藏象',wmClock:'02:18'})
+ assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+ // Carry a drawing to the real lab, operate on it and return from
+ // the current figure. Only the explicit time exits may move the clock.
+ await click(entry)
+ await check({wmWant:'但欲寐',wmRecord:'我有些困。',wmBranch:'丑'})
+ await press('wmMode2','olHour2','wmLab')
+ await check({wmHost:'卦象推演',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/第 35 卦 · 晋.*上离下坤/)
+ await click('[data-yi=operation][data-n="0"]')
+ assert.match(await text('#yiTitle'),/第 36 卦 · 明夷.*上坤下离/)
+ await click(yi)
+ await check({wmFigure:'明夷',wmBranch:'丑'})
+ await press('olHour0','wmWater')
+ await check({wmHost:'心肾相交',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/心肾升降/)
+ assert.equal(await ui.locator('[data-yi=layer][data-n="3"]').getAttribute('aria-pressed'),'true')
+ await click(yi)
+ await press('olYi')
+ await check({wmHost:'十二消息',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/丑时 · 临/)
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ assert.equal(await hour(),'04:18')
+ await click(yi)
+ await press('olHour0','wmBack')
+ await check({wmHost:'十二消息',wmClock:'04:18'})
+ assert.equal(await text('#diff'),diff)
+ await click(yi)
+ await press('olHour2','olYi')
+ await check({wmHost:'十二消息',wmClock:'04:18'})
+ assert.equal(await text('#diff'),diff)
+ await press('swap')
+ assert.equal(await hour(),'02:18')
+ await click(yi)
+ await press('olHour2','olTime')
+ await check({wmHost:'时序藏象',wmClock:'04:00'})
+ assert.equal(await ui.locator('#date').inputValue(),date)
+ assert(!await ui.locator('#versus').isVisible())
+ await press('sixOpen','sixPin','sixMask','sixSleep','olHour0','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'复',wmClock:'04:00'})
+ assert.match(await text('#sixPair'),/寅时 → 子时/)
+ await press('sixSleep','wmSpatial')
+ assert.equal(await reader.locator('#spScene').count(),0)
+ await press('spBack','wmBack')
+ await focused('sixSleep')
+ await press('sixClose')
+ await replaySixStories(ui,click,'sleep')
+ await click('[data-mode="0"]')
+}
+
+async function checkSixTransition({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-transition]',yi='#yiControls [data-six-transition]'
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'jt')
+ const active=async id=>assert.equal(await reader.locator('#'+id).getAttribute('aria-pressed'),'true',id)
+ const actual=()=>ui.locator('#date').inputValue()
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await actual()
+ await click(entry)
+ await focused('jtMode0')
+ await check({jtName:'厥阴',jtClock:'02:18',jtBranch:'丑',jtGua:'临',jtLead0:'进食',jtTail1:'下利不止'})
+ await press('jtFlip','jtAnswer1','jtSource0')
+ await nothing(/进食|jtWhy|只要有一行/)
+ await press('jtAnswer1')
+ await check({jtMark:'答对了',jtTail1:'吐蛔'})
+ await press('jtSource1','jtOther','jtAnswer2')
+ await check({jtMark:'答对了',jtWhy:'前提缺失，另段不能代填。'})
+ await press('jtReset')
+ await nothing(/再次发汗|jtAside|jtWhy|前提缺失/)
+ await shot('six-transition-pairs-'+Number(phone))
+ await press('jtMode1','jtRange','jtAnswer1','olHour1')
+ await check({jtExtra:'寅 3',jtBranch:'寅',jtMark:'答对了',jtClock:'02:18'})
+ assert.deepEqual(await reader.locator('.jtFigure svg').evaluateAll(figures=>figures.map(svg=>
+   [...svg.querySelectorAll('path')].sort((a,b)=>b.getBBox().y-a.getBBox().y)
+     .map(line=>line.getTotalLength()>160?'1':'0').join(''))),['110000','111000'])
+ await panel.evaluate(el=>{el.scrollTop=0})
+ await shot('six-transition-junction-'+Number(phone))
+ await press('jtImage')
+ await nothing(/阴尽阳生|讲者借|手足比作|jtIdea|jtWhy/)
+ await press('jtEnd2')
+ await check({jtMonths:'六月 → 七月',jtGua:'泰',jtExtra:'寅 3'})
+ await press('jtMode2','jtCase2','jtReverse','jtAnswer1','jtLevel','jtAnswer2')
+ await check({jtMark:'答对了',jtCountA:'温 2 次',jtCountB:'温 2 次'})
+ await press('jtDrop')
+ await nothing(/jtCountB|jtLevel|jtReverse|jtWhy|两段记全/)
+ assert.equal(await reader.locator('.jtMarks rect').count(),1)
+ await press('jtAnswer3')
+ await check({jtB:'冷 缺记 温',jtWhy:'少了一次记录，不能把缺记算作冷或温。'})
+ await reader.locator('.jtLedger').evaluate(el=>el.scrollIntoView({block:'center'}))
+ await shot('six-transition-gap-'+Number(phone))
+ await press('jtWhen')
+ await nothing(/前段|后段|jtTime|jtDrop|jtLevel|jtReverse|jtWhy|少了一次|→/)
+ await press('jtAnswer3')
+ await check({jtMark:'答对了',jtWhy:'时点已撤，摆放顺序不能当作先后。'})
+ await press('jtWhen','jtDrop','jtLevel','jtAnswer1')
+ await check({jtMark:'答对了',jtCountB:'温 1 次'})
+
+ // Follow every pair of links, including the two fixed-name lessons.
+ // The gate exercise must ask its original question before drawing a turn.
+ for(const [suffix,key] of Object.entries({Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf',Sleep:'wm'})){
+   const launch='jt'+suffix,back=key+'Transition'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   await check({[key+'Name']:key==='wm'?'少阴':'厥阴',[key+'Branch']:'寅',jtClock:'02:18'})
+   if(key==='ol')await active('olClue4')
+   if(key==='ev')assert.match(await text('#evClaim'),/以进食为前提/)
+   if(key==='gt'){
+     await active('gtMode1')
+     await check({gtPair:'先辨两个开'})
+     await press('gtAnswer0')
+     await check({gtArrow:'厥阴合 → 太阳开'})
+     await press('gtMask')
+     await nothing(/gtTransition|jtHost|jtClock|厥阴交接/)
+     await escape()
+   }
+   if(key==='ph')await active('phRange1')
+   if(key==='mk')await active('mkScope2')
+   if(key==='cx'){
+     await check({cxPart:'厥阴'})
+     assert.equal(await text('.cxLens [aria-pressed=true]'),'寒温')
+   }
+   if(key==='sp')await active('spMode2')
+   if(key==='tf')await check({tfSlot:'丑寅卯',tfOther:'本课未列'})
+   await press(back)
+   await check({jtMark:'未作答',jtBranch:'寅',jtTail0:'吐蛔'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({jtHost:'厥阴交接与厥热辨读',jtClock:'02:18',jtMark:'答对了',jtB:'冷 冷 温'})
+ }
+ await press('jtBlind')
+ await active('cxCol3')
+ assert.equal(await reader.locator('#cxTransition').count(),0)
+ await press('cxCol4','cxGuess2','cxShow','cxTransition')
+ await check({jtBranch:'卯',jtGua:'大壮'})
+ await escape()
+ await focused('cxTransition')
+ await escape()
+ await focused('jtBlind')
+ await press('olHour2','jtSleep')
+ await check({wmName:'少阴',wmBranch:'子',wmGua:'复',jtClock:'02:18'})
+ await press('wmBack','jtMode3')
+ const answers=[[0,2],[1,1],[1,0],[0,2],[2,2],[0,2]]
+ const targets=[{jtLead0:'进食'},{jtTail1:'下利不止'},{jtExtra:'寅 3'},{jtTimeA:'同刻'},{jtA:'手足逆冷'},{jtCountB:'温 2 次'}]
+ for(const [i,[a,b]] of answers.entries()){
+   const word=await text(i===1||i===2?'#jtRight':'#jtLeft')
+   await press('jtPick'+(i? a:1),'jtRemove')
+   await focused('jtPick0')
+   assert.equal(await reader.locator('[id^="jtPick"][aria-pressed=true]').count(),0)
+   await nothing(/jtName|jtGua|jtClock|jtHost|jtResult|jtScore|jtChoices|jtReason|jtLocate|jtReveal|jtSleep|jtMark|olGrid|olHour0|大壮卦/)
+   await nothing(new RegExp(word))
+   await press('jtPick'+b,'jtReveal')
+   await focused('jtLocate')
+   if(i<5)assert.equal(await reader.locator('#jtScore').count(),0)
+   else await check({jtScore:'撤前 5/6 · 撤后 6/6'})
+   const answer=await text('#jtChoices')
+   await press('jtLocate')
+   await check({...targets[i],jtHost:'厥阴交接与厥热辨读',jtClock:'02:18',jtBranch:'卯',jtMark:'未作答'})
+   await escape()
+   await focused('jtLocate')
+   await check({jtCount:(i+1)+' / 6',jtChoices:answer})
+   if(i<5)await nextQuestion('jtNext',i===4)
+ }
+ await shot('six-transition-practice-'+Number(phone))
+ await nextQuestion('jtAgain',true)
+ await check({jtCount:'1 / 6',jtStep:'撤前'})
+ await press('jtMode1')
+ await check({jtLeftGua:'未 · 遯',jtMark:'未作答',jtGua:'大壮'})
+ await nothing(/jtScore|jtResult|jtIdea/)
+ await escape()
+ await reader.locator('#jtBack').waitFor({state:'detached'})
+ assert.equal(await text('#sixAnnounce'),'')
+ assert(await ui.locator(entry).evaluate(b=>b.matches(':focus')))
+ await check({jtHost:'时序藏象',jtClock:'02:18'})
+
+ // Send both sides of all four images. A changed diagram updates its
+ // backlink, leaving the actual clock untouched even across a return.
+ await click(entry)
+ await press('jtMode1')
+ for(const [i,pair] of ['临泰','夬乾','遯否','剥坤'].entries()){
+   await press('jtEnd'+i)
+   for(const [k,name] of [...pair].entries()){
+     await press('olHour2','jtLab'+k)
+     await check({jtHost:'卦象推演',jtClock:'02:18'})
+     assert((await text('#yiTitle')).includes('卦 · '+name))
+     assert.equal(await ui.locator(yi).getAttribute('data-transition-figure'),name)
+     await click(yi)
+     await active('jtEnd'+i)
+     await check({jtGua:'临',jtBranch:'丑',jtClock:'02:18'})
+   }
+ }
+ await press('jtBack')
+ await click('[data-yi=example][data-n="0"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=example][data-n="3"]')
+ await click(yi)
+ await check({jtLeftGua:'未 · 遯',jtRightGua:'申 · 否',jtClock:'02:18'})
+ await press('olYi')
+ await check({jtHost:'十二消息',jtClock:'02:18'})
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ await click(yi)
+ await press('olYi')
+ assert.equal(await hour(),'04:18')
+ assert.equal(await text('#diff'),diff)
+ await click(yi)
+ await press('olHour2','olTime')
+ await check({jtHost:'时序藏象',jtClock:'06:00'})
+ assert(!await ui.locator('#versus').isVisible())
+ assert.equal(await actual(),date)
+ await press('sixOpen','sixPin','sixMask','sixTransition','olHour1','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'泰',jtClock:'06:00'})
+ assert.match(await text('#sixPair'),/卯时 → 寅时/)
+ await press('sixTransition','jtSpatial')
+ assert.equal(await reader.locator('#spScene').count(),0)
+ await press('spBack','jtBack')
+ await focused('sixTransition')
+ await check({jtHost:'六经时相对读',jtClock:'06:00'})
+ await press('sixClose')
+ assert.equal(await ui.locator('#jtHost,#jtClock,#sixPanel #sixArrival').count(),0,'关闭总表后不遗留抵达标签')
+ await replaySixStories(ui,click,'transition')
+ await click('[data-mode="0"]')
+}
+
+// The evidence drills use the same keyboard path and need to fit the
+// same small landscape viewport. Include hidden nodes in withdrawal checks.
+function drillTools({p,ui,click,text,phone},prefix){
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=async id=>assert(await ui.locator('#'+id).evaluate(el=>el.matches(':focus')),id+' 应恢复焦点')
+ const top=()=>panel.evaluate(el=>el.scrollTop)
+ const nothing=async pattern=>{
+   // Match even hidden content and attributes, excluding CSS selectors.
+   const html=await reader.evaluate(el=>[...el.childNodes].filter(n=>n.nodeName!=='STYLE').map(n=>n.outerHTML??n.textContent).join(''))
+   assert.doesNotMatch(html+await text('#sixAnnounce'),pattern)
+ }
+ const hour=()=>ui.locator('#hour').inputValue()
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('.wmLesson button,.wmCard,.wmTask p,.wmHead button,.jtPair,.jtFigure,.jtRecord,.jtLedger,.jtMarks,.tyTree,.tyWord,.tyCard,.tyPoint,.tyStrips,.tyWheel,.syMarks,.syMark,.syFigure,.syGroup,.syCell').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'课件不能截断文字')
+ }
+ const visibleFocus=async id=>{
+   await focused(id)
+   assert(await panel.evaluate(el=>{
+     const box=el.querySelector(':focus').getBoundingClientRect()
+     const sticky=el.querySelector('.wmHead').getBoundingClientRect()
+     return box.top>=sticky.bottom-1&&box.bottom<=el.getBoundingClientRect().bottom+1
+   }),id+' 焦点不应被题头遮挡或落到面板外')
+ }
+ const nextQuestion=async(id,landscape)=>{
+   const original=p.viewportSize()
+   try{
+     if(phone&&landscape)await p.setViewportSize({width:568,height:320})
+     await p.keyboard.press('Tab')
+     await focused(id)
+     await p.keyboard.press('Enter')
+     await visibleFocus(prefix+'Heading')
+     await p.keyboard.press('Tab')
+     await visibleFocus(prefix+'Pick0')
+   }finally{if(phone&&landscape)await p.setViewportSize(original)}
+ }
+ return {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}
+}
+
+async function checkSixBearing({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-bearing]',yi='#yiControls [data-six-bearing]'
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'ty')
+ const active=async id=>assert.equal(await reader.locator('#'+id).getAttribute('aria-pressed'),'true',id)
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await ui.locator('#date').inputValue()
+ await click(entry)
+ await focused('tyMode0')
+ await check({tyName:'太阴',tyBranch:'丑',tyGua:'临',tyFigure:'坤',tyClock:'02:18',tyCarry:'承载 · 藏纳 3 项',tyGrow:'资生 · 运化 2 项'})
+ assert.equal(await reader.locator('.tyFigure svg path').count(),6)
+ await shot('six-bearing-words-'+Number(phone))
+ await press('tySwap3','tyItem3')
+ await focused('tyItem3')
+ assert.equal(await reader.locator('.tyWord').nth(3).evaluate(el=>el.innerText.replace(/\s/g,'')),'四补回')
+ await nothing(/tyWord3|tyHint3|tySwap3|自利加重|另有诱因|照搬/)
+ await press('tyItem3','tySwap4','tySwap2','tyItem1','tyAnswer2')
+ await check({tyWord3:'明写另有诱因的下利',tyGrow:'资生 · 运化 1 项',tyMark:'答对了'})
+ await press('tyImage')
+ await nothing(/藏纳|运化|tyCarry|tyGrow|tyTree|tyWhy|容纳|转化生养/)
+ await press('tyAnswer3','tyReset')
+ await check({tyMark:'未作答',tyWord3:'自利加重'})
+ await press('tyMode1','tyMonth2','tyRule1','tyAnswer1')
+ await check({tyPeriod:'戌 · 秋末九月',tyTotal:'4 × 18 = 72 日',tyMark:'答对了'})
+ const pin=async()=>reader.locator('.tyStrips i').evaluate(el=>[el.parentElement.previousElementSibling.tagName,el.parentElement.classList.contains('tyLit')])
+ assert.deepEqual(await pin(),['B',false])
+ await press('tyDay1','tyAnswer0')
+ assert.deepEqual(await pin(),['DIV',true])
+ await check({tyWhy:'倒数第十八日正是起点。'})
+ await press('tyRule2')
+ await nothing(/tyStrips|tyTotal|倒数第十八日正是|72 日/)
+ await press('tyAnswer2')
+ await check({tyPeriod:'戌 · 秋末九月',tyPoint:'倒数第十八日',tyMark:'答对了'})
+ await press('tyRule1')
+ await reader.locator('#tyMode1').focus()
+ await shot('six-bearing-boundary-'+Number(phone))
+ await press('tyMode2','tyAsk1','tyAnswer1','olHour0')
+ await check({tyPair:'亥 → 巳',tyClock:'02:18',tyMark:'答对了'})
+ assert.equal(await reader.locator('.tyWheel svg').getAttribute('aria-label'),'沿十二支移六位，亥到巳')
+ await press('tyCard0','tyPulse','tyAnswer3')
+ await nothing(/tyA"|tyB"|tyPair|tyWheel|亥 → 巳|巳 · 午 · 未|亥 · 子 · 丑|亥到巳/)
+ await check({tyMark:'答对了',tyC:'剧烈活动或烦劳'})
+ await press('tyCard0','tyAsk2','tyAnswer2','olHour1')
+ await check({tyMark:'答对了',tyBranch:'子',tyPair:'子 → 午',tyGua:'复'})
+ await reader.locator('#tyMode2').focus()
+ await shot('six-bearing-hours-'+Number(phone))
+
+ // Enter each earlier course, follow its explicit link to a new reading,
+ // then unwind both visits. Back alone restores our own switches and score.
+ for(const [suffix,key] of Object.entries({Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf',Sleep:'wm',Transition:'jt'})){
+   const launch='ty'+suffix,back=key+'Bearing'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   await check({[key+'Name']:key==='wm'?'少阴':key==='jt'?'厥阴':'太阴',[key+'Branch']:key==='jt'?'丑':'子',tyClock:'02:18'})
+   if(key==='ol')await active('olClue2')
+   if(key==='ev')assert.match(await text('#evClaim'),/吃得下/)
+   if(key==='gt'){
+     await active('gtMode0')
+     await press('gtAnswer0')
+     await check({gtYin:'收藏'})
+     await press('gtMask')
+     await nothing(/gtBearing|tyHost|tyClock|太阴承载/)
+     await escape()
+   }
+   if(key==='ph'){
+     await check({phSlot:'亥子丑',phOpposite:'巳午未'})
+     await press('phMode2','phDay')
+     await nothing(/phBearing|tyHost|tyClock|太阴承载/)
+     await press('phDay')
+   }
+   if(key==='mk'){
+     await active('mkScope1')
+     await press('mkMode2','mkCase4')
+     await active('mkCase4')
+   }
+   if(key==='cx'){
+     await check({cxPart:'太阴',cxTopic:'四逆辈'})
+     await press('cxMode0','cxMode1')
+     await active('cxMode1')
+   }
+   if(key==='sp')await active('spMode2')
+   if(key==='tf'){
+     await check({tfSlot:'亥子丑',tfOther:'巳午未'})
+     await press('tfSource0')
+     await nothing(/tfBearing|tyHost|tyClock|太阴承载/)
+     await press('tfSource0')
+   }
+   await press(back)
+   await check({tyMark:'未作答',tyFigure:'坤',tyBranch:key==='jt'?'丑':'子'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({tyHost:'太阴承载与四时辨读',tyClock:'02:18',tyPair:'子 → 午',tyMark:'答对了'})
+ }
+ await press('tyBlind')
+ await active('cxCol1')
+ assert.equal(await reader.locator('#cxBearing').count(),0)
+ await press('cxCol0','cxGuess0','cxShow','cxBearing')
+ await check({tyBranch:'亥',tyGua:'坤'})
+ await escape()
+ await focused('cxBearing')
+ await escape()
+ await focused('tyBlind')
+
+ await press('tyMode3')
+ const pairs=[[0,2],[1,1],[1,2],[0,2],[1,1],[2,2]]
+ const targets=[{tyWord2:'吃不下'},{tyWord3:'明写另有诱因的下利'},{tyPoint:'倒数第十九日'},{tyPoint:'倒数第十八日'},{tyPair:'子 → 午'},{tyNote:'另段用五月和十一月对读趋表与趋里。'}]
+ for(const [i,[a,b]] of pairs.entries()){
+   const task=await text('#tyTask'),left=await text('#tyLeft'),right=await text('#tyRight')
+   const [item,kept]=i===3?[left,right]:[right,left]
+   assert(task&&item&&kept)
+   const aloud=await text('#sixAnnounce')
+   for(const line of [task,'甲'+left,'乙'+right])assert(aloud.includes(line))
+   await press('tyPick'+(i?a:1),'tyRemove')
+   await focused('tyPick0')
+   await nothing(/tyReveal|tyBranch|tyScore|tyReason|tyChoices|tyResult|tyGua|tyHost|tyClock|tyLocate|tyName|tyMark|olHour|olGrid|tyBlind|tyWheel|tySleep|tyTransition|子时复卦/)
+   assert.equal(await reader.locator('[id^="tyPick"][aria-pressed=true]').count(),0)
+   assert(!(await text('#sixAnnounce')).includes(item))
+   assert(!(await reader.textContent()).includes(item))
+   await check({tyTask:task,[i===3?'tyRight':'tyLeft']:kept})
+   assert((await text('#sixAnnounce')).includes(kept))
+   await press('tyPick'+b,'tyReveal')
+   const why=await text('#tyReason')
+   assert(why&&(await text('#sixAnnounce')).includes(why))
+   await focused('tyLocate')
+   if(i<5)assert.equal(await reader.locator('#tyScore').count(),0)
+   else await check({tyScore:'撤前 5/6 · 撤后 6/6'})
+   const answer=await text('#tyChoices')
+   await press('tyLocate')
+   await check({...targets[i],tyHost:'太阴承载与四时辨读',tyClock:'02:18',tyBranch:'子',tyMark:'未作答'})
+   if(i===2||i===3)await active('tyRule1')
+   if(i===4||i===5){
+     await active(i===4?'tyAsk1':'tyAsk2')
+     assert.equal(await reader.locator('#tyPulse').getAttribute('aria-pressed'),String(i===5))
+   }
+   await escape()
+   await focused('tyLocate')
+   await check({tyCount:(i+1)+' / 6',tyChoices:answer})
+   if(i<5)await nextQuestion('tyNext',i===4)
+ }
+ await shot('six-bearing-reveal-'+Number(phone))
+ await nextQuestion('tyAgain',true)
+ await check({tyCount:'1 / 6',tyStep:'撤前'})
+ await press('tyMode0','tyLab')
+ await check({tyHost:'卦象推演',tyClock:'02:18'})
+ assert.match(await text('#yiTitle'),/卦 · 坤/)
+ assert.equal(await ui.locator('#yiControls [data-transition-figure="坤"]').count(),1)
+ await click(yi)
+ await check({tyBranch:'丑',tyGua:'临',tyFigure:'坤'})
+ await press('tyBack')
+ await click('[data-yi=example][data-n="0"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-mode="0"]')
+ for(const [rule,k] of [2,3,1].entries()){
+   await click(entry)
+   await press('tyMode1','tyMonth2','tyRule'+rule,'tyScale')
+   await ui.locator('#tyHost').waitFor()
+   await check({tyHost:'脾土配时',tyClock:'02:18'})
+   assert.equal(await ui.locator('#studyChoose').inputValue(),'32')
+   assert(await ui.locator('#studyOptions [data-study="earth"][data-value="'+k+'"][aria-pressed=true]').isVisible())
+   if(!rule)assert.match(await text('#studyCaption'),/^戌 · 九月/)
+   await click('[data-mode="0"]')
+ }
+ await press('sixOpen','sixPin','sixMask','sixBearing','olHour1','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'复',tyClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 子时/)
+ await press('sixBearing','tySpatial')
+ assert.equal(await reader.locator('#spScene').count(),0)
+ await press('spBack','tyBack')
+ await focused('sixBearing')
+ await check({tyHost:'六经时相对读',tyClock:'02:18'})
+ await press('sixClose')
+ assert.equal(await ui.locator('#tyHost,#tyClock,#sixPanel #sixArrival').count(),0)
+ await click(entry)
+ await press('olYi')
+ await check({tyHost:'十二消息',tyClock:'02:18'})
+ // Starting a comparison selects 寅. Switch back to 丑 to exercise the
+ // same-hour transfer, then select 寅 for the fallback to 亥.
+ await click('[data-vs="hour"]')
+ assert.equal(await hour(),'04:18')
+ await press('swap')
+ assert.equal(await hour(),'02:18')
+ const diff=await text('#diff')
+ await click(yi)
+ await check({tyBranch:'丑',tyGua:'临'})
+ await press('olYi')
+ assert(await ui.locator('#versus').isVisible())
+ assert.equal(await text('#diff'),diff)
+ assert.equal(await hour(),'02:18')
+ await press('swap')
+ assert.equal(await hour(),'04:18')
+ await click(yi)
+ await check({tyBranch:'亥',tyGua:'坤'})
+ await press('olTime')
+ await check({tyHost:'时序藏象',tyClock:'22:00'})
+ assert(!await ui.locator('#versus').isVisible())
+ assert.equal(await ui.locator('#date').inputValue(),date)
+ await replaySixStories(ui,click,'bearing')
+ await click('[data-mode="0"]')
+}
+
+async function checkSixShaoyang({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-shaoyang]',yi='#yiControls [data-six-shaoyang]'
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'sy')
+ const active=async id=>assert.equal(await reader.locator('#'+id).getAttribute('aria-pressed'),'true',id)
+ const removed=async sel=>assert.equal(await reader.locator(sel).count(),0,sel)
+ const aligned=async()=>assert(await reader.locator('.syGroup').evaluateAll(rows=>rows.length===2&&rows.every(row=>{
+   const words=row.querySelector('[id]').firstChild,groups=[...row.querySelectorAll('.syDots')]
+   const parts=words.textContent.split(' · ')
+   let at=0
+   return parts.length===groups.length&&parts.every((part,i)=>{
+     const range=document.createRange()
+     range.setStart(words,at)
+     range.setEnd(words,at+part.length)
+     at+=part.length+3
+     const a=range.getBoundingClientRect(),b=groups[i].getBoundingClientRect()
+     return Math.abs((a.left+a.right-b.left-b.right)/2)<2
+   })
+ })),'单双点组要对准相应的名称')
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await ui.locator('#date').inputValue()
+ await click(entry)
+ await focused('syMode0')
+ await check({syName:'少阳',syBranch:'寅',syGua:'泰',syClock:'02:18',syPart:'目',syAction:'眨眼',sySense:'眩',syReading:'借动摇比风火'})
+ await shot('six-shaoyang-sites-'+Number(phone))
+ await press('syCover','syAnswer0','syTable1')
+ await check({syPart:'目',syDetail:'肝与目',syMark:'未作答'})
+ await nothing(/syCover|sySense|syAction|syReading|眨眼|苦|干|眩/)
+ await press('syTable2','syAnswer1')
+ await check({syPart:'目',syDetail:'左目、右目',syMark:'答对了'})
+ assert.equal(await reader.locator('.syMark i').count(),9)
+ await reader.locator('#syTable2').focus()
+ await shot('six-shaoyang-count-'+Number(phone))
+ await press('syPoint5','syAnswer2')
+ await check({syPart:'舌',syDetail:'本表没有这一栏',syMark:'答对了'})
+ await press('syMode1','syFlip','syAnswer1')
+ await check({syPairs:'耳 · 目 · 鼻',syCounted:'3 双 + 3 单 = 9 处',syUpper:'乾',syLower:'坤',syFigure:'否',syMark:'答对了',syGua:'泰'})
+ assert.equal(await reader.locator('.syFigure svg path').count(),6)
+ await aligned()
+ await reader.locator('#syMode1').focus()
+ await shot('six-shaoyang-figure-'+Number(phone))
+ await press('syNose','syAnswer2')
+ await check({syCounted:'2 双 + 3 单 = 7 处可见',syMark:'答对了'})
+ await aligned()
+ await nothing(/syLab|syFlip|syFigure|syIdea|借不交|借相交|谈痞|上卦乾|下卦坤|<svg/)
+ await press('syNose','sySymbol','olHour2')
+ await nothing(/syLab|syFlip|syFigure|syIdea|借不交|借相交|谈痞|<svg/)
+ await press('sySymbol')
+ await check({syFigure:'泰',syBranch:'辰',syGua:'夬',syClock:'02:18'})
+ await press('syMode2','syAsk1','syTheory','syAnswer0')
+ await check({sySign0:'弦细',sySign1:'沉紧',syCommon:'讲者从舒展受阻解释两段。脉语仍各归原段。',syMark:'答对了'})
+ await reader.locator('#syMode2').focus()
+ await shot('six-shaoyang-pulse-'+Number(phone))
+ await press('syLead1','syPulse0','syAnswer1')
+ await check({sySign1:'沉紧',syNeed:'补齐两段才可合读。',syMark:'答对了'})
+ await nothing(/syAlso|syPrior1|sySign0|syCommon|太阳病未解|胁下|未用吐下|弦细|舒展受阻/)
+ await press('syMode0','syTable0','syPoint1','syAnswer0','olHour1')
+ await nothing(/sySense|syReading|借近火|咽干/)
+ await check({syPart:'咽',syAction:'吞咽',syBranch:'卯',syMark:'答对了'})
+
+ // Use the lesson's own link in both directions. Back restores a visit;
+ // an explicit new reading starts over even when both rows say 少阳.
+ const courses={Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf',Sleep:'wm',Transition:'jt',Bearing:'ty'}
+ for(const [suffix,key] of Object.entries(courses)){
+   const launch='sy'+suffix,back=key+'Shaoyang'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   const [name,branch]={wm:['少阴','子'],jt:['厥阴','卯'],ty:['太阴','亥']}[key]||['少阳','卯']
+   await check({[key+'Name']:name,[key+'Branch']:branch,syClock:'02:18'})
+   if(key==='ol')await active('olClue1')
+   if(key==='ev')assert.match(await text('#evClaim'),/进食的意愿/)
+   if(key==='gt'){
+     await check({gtRole3:'枢'})
+     await press('gtMask')
+     await nothing(/gtShaoyang|syHost|syClock|少阳窍位/)
+     await escape()
+   }
+   if(key==='ph'){
+     await check({phSlot:'寅卯辰',phOpposite:'未列推演'})
+     await press('phMode2','phDay')
+     await nothing(/phShaoyang|syHost|syClock|少阳窍位/)
+     await press('phDay')
+   }
+   if(key==='mk'){
+     await active('mkMode2')
+     await active('mkCase0')
+     assert.match(await reader.innerText(),/风掉眩/)
+   }
+   if(key==='cx'){
+     await check({cxPart:'少阳',cxTopic:'小柴胡汤'})
+     await press('cxMode0','cxMode1')
+     await active('cxMode1')
+   }
+   if(key==='sp'){
+     await active('spMode1')
+     await check({spSite:'咽'})
+     await removed('#spWord,#spTrace')
+     await press('spMask')
+     await check({spWord:'干'})
+   }
+   if(key==='tf'){
+     await check({tfSlot:'寅卯辰',tfOther:'本课未列'})
+     await press('tfSource0')
+     await nothing(/tfShaoyang|syHost|syClock|少阳窍位/)
+     await press('tfSource0')
+   }
+   await press(back)
+   await check({syMark:'未作答',syPart:'目',sySense:'眩',syBranch:branch==='卯'?'卯':'寅'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({syHost:'少阳窍位与脉文辨读',syClock:'02:18',syPart:'咽',syMark:'答对了'})
+   await removed('#sySense')
+ }
+ const checkBlind=async()=>{
+   const unprompted=await reader.evaluate(el=>{
+     const copy=el.cloneNode(true)
+     for(const n of copy.querySelectorAll('button[id^=cxGuess],#cxMode1,style'))n.remove()
+     return copy.outerHTML
+   })
+   assert.doesNotMatch(unprompted+await text('#sixAnnounce'),/太阴|少阴|厥阴|少阳|太阳|阳明/)
+   await check({cxBack:'返回上一课'})
+ }
+ await press('syContext','cxMode3')
+ await checkBlind()
+ await press('cxCol5')
+ await checkBlind()
+ await press('cxBack')
+ await focused('syContext')
+ await press('syBlind')
+ await active('cxCol4')
+ await removed('#cxShaoyang')
+ await checkBlind()
+ await press('cxCol5')
+ await checkBlind()
+ await press('cxGuess0','cxHint')
+ await checkBlind()
+ await press('cxShow','cxShaoyang')
+ await check({syBranch:'辰',syGua:'夬'})
+ await escape()
+ await focused('cxShaoyang')
+ await press('cxNext')
+ await checkBlind()
+ await escape()
+ await focused('syBlind')
+
+ await press('syMode3')
+ const pairs=[[0,2],[1,1],[0,2],[1,1],[0,2],[2,2]]
+ const targets=[{syDetail:'左目、右目'},{syPart:'舌',syDetail:'本表没有这一栏'},
+   {syFigure:'泰'},{syFigure:'否'},{sySign1:'沉紧'},{syPrior0:'伤寒一段写到头痛、发热。'}]
+ for(const [i,[a,b]] of pairs.entries()){
+   const task=await text('#syTask'),left=await text('#syLeft'),right=await text('#syRight')
+   const dropLeft=i===2||i===3
+   const [item,kept]=dropLeft?[left,right]:[right,left]
+   assert(task&&item&&kept)
+   const aloud=await text('#sixAnnounce')
+   for(const line of [task,'甲'+left,'乙'+right])assert(aloud.includes(line))
+   await press('syPick'+(i?a:1),'syRemove')
+   await focused('syPick0')
+   await nothing(/syReveal|syBranch|syScore|syReason|syChoices|syResult|syGua|syHost|syClock|syLocate|syName|syMark|olHour|olGrid|syBlind|sySleep|syTransition|syBearing|卯时大壮卦/)
+   await removed('[id^="syPick"][aria-pressed=true]')
+   assert(!(await text('#sixAnnounce')).includes(item))
+   assert(!(await reader.textContent()).includes(item))
+   await check({syTask:task,[dropLeft?'syRight':'syLeft']:kept})
+   assert((await text('#sixAnnounce')).includes(kept))
+   if(i===2)await shot('six-shaoyang-withdraw-'+Number(phone))
+   await press('syPick'+b,'syReveal')
+   const why=await text('#syReason')
+   assert(why&&(await text('#sixAnnounce')).includes(why))
+   await focused('syLocate')
+   if(i<5)await removed('#syScore')
+   else await check({syScore:'撤前 5/6 · 撤后 6/6'})
+   const answer=await text('#syChoices')
+   await press('syLocate')
+   await check({...targets[i],syHost:'少阳窍位与脉文辨读',syClock:'02:18',syBranch:'卯',syMark:'未作答'})
+   if(i<2)await active('syTable2')
+   if(i>=4)await active(i===4?'syAsk1':'syAsk0')
+   if(i===5)await nothing(/sySign0|弦细/)
+   await escape()
+   await focused('syLocate')
+   await check({syCount:(i+1)+' / 6',syChoices:answer})
+   if(i<5)await nextQuestion('syNext',i===4)
+ }
+ await shot('six-shaoyang-reveal-'+Number(phone))
+ await nextQuestion('syAgain',true)
+ await check({syCount:'1 / 6',syStep:'撤前'})
+ await press('syMode1','syFlip','syLab')
+ await check({syHost:'卦象推演',syClock:'02:18'})
+ for(const [i,gua] of ['否','泰'].entries()){
+   if(i)await click('[data-yi=example][data-n="2"]')
+   assert((await text('#yiTitle')).includes('卦 · '+gua))
+   assert.equal(await ui.locator('#yiControls [data-transition-figure="'+gua+'"]').count(),1)
+   await click(yi)
+   await check({syBranch:'寅',syGua:'泰',syFigure:gua,syClock:'02:18'})
+   await press('syBack')
+ }
+ await click('[data-yi=example][data-n="0"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-mode="0"]')
+ await press('sixOpen','sixPin','sixMask','sixShaoyang','olHour1','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',syClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixShaoyang')
+ await check({syBranch:'卯'})
+ await press('syMode3','syPick1','syRemove','syBack')
+ await focused('sixShaoyang')
+ await check({syHost:'六经时相对读',syClock:'02:18'})
+ await press('sixClose')
+ assert.equal(await ui.locator('#syHost,#syClock,#sixPanel #sixArrival').count(),0)
+ assert.equal(await text('#sixAnnounce'),'')
+ await click(entry)
+ await press('syMode3')
+ await check({syCount:'1 / 6',syStep:'撤前'})
+ await press('syBack')
+ await click('[data-vs="hour"]')
+ assert.equal(await hour(),'04:18')
+ const diff=await text('#diff')
+ await click(entry)
+ await check({syBranch:'寅'})
+ await press('olYi')
+ await check({syHost:'十二消息',syClock:'04:18'})
+ assert(await ui.locator('#versus').isVisible())
+ // 十二消息 adds its own comparison line to the same pair of hours.
+ const lines=diff.split('\n')
+ assert.match(lines[0],/丑时 → 寅时/)
+ assert.deepEqual((await text('#diff')).split('\n'),[...lines.slice(0,2),'消息卦临 → 泰',...lines.slice(2)])
+ await press('swap')
+ assert.equal(await hour(),'02:18')
+ await click(yi)
+ await press('olHour2','olTime')
+ await check({syHost:'时序藏象',syClock:'08:00'})
+ assert(!await ui.locator('#versus').isVisible())
+ assert.equal(await ui.locator('#date').inputValue(),date)
+ await replaySixStories(ui,click,'shaoyang')
+ await click('[data-mode="0"]')
 }

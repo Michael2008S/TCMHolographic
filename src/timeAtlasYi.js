@@ -1,6 +1,7 @@
 import {hours,setHour} from './timeAtlasCycles.js'
 import {begin,change} from './timeAtlasYiLab.js'
-import {bits,grid,forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
+import {bits,grid,forms,stamp,switchDirection,hourAt,indexAt,cycleAt,kin} from './timeAtlasYiModel.js'
+import {lessonButtons} from './timeAtlasSixEntries.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
@@ -72,7 +73,10 @@ export function setupYi($,render,jump,compareShapes){
    // and the lab's editable history keep their own return paths.
    const message=s.section===1?'把所选三画重叠两组':s.section===5?'保留此刻的六画':''
    const link=message&&s===ordinary?'<button data-yi="compareShapes">'+message+'，对比两路操作 →</button>':''
-   fill('yiControls',view.controls+carry+link)
+   const entries=s.section===2&&!s.scale?
+    '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+lessonButtons()+'</div>':
+    s.section===3?lessonButtons(kin[s.family][0]):''
+   fill('yiControls',entries+view.controls+carry+link)
    fill('yiRead',view.read)
    answer()
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
@@ -157,5 +161,22 @@ export function setupYi($,render,jump,compareShapes){
    if(axis===0){s.section=0;s.gua=0;s.layer=3}
    else{s.section=4;s.axis=axis}
  }
- return {update,act,fromMotion,fromReading,leaveReading,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ function showReading({section,seq}){
+   s.section=section
+   if(section===5)s.track=change(s.track,'carry',seq)
+   else{s.gua=0;s.layer=3}
+ }
+ function showDay(){
+   s.section=2
+   s.scale=0
+ }
+ function showFamily(name,options){
+   const i=kin.findIndex(k=>k[0]===name)
+   if(i<0)return
+   s.section=3
+   s.family=i
+   s.rule=options?.rule??0
+   if(options)s.limb=options.limb
+ }
+ return {update,act,fromMotion,fromReading,leaveReading,showDay,showFamily,showReading,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

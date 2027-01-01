@@ -1,6 +1,8 @@
 import {numberedTerm,row,pick,group,figure,text,line,compare} from './timeAtlasStudyKit.js'
 import {workshop,reading,original,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 import {frames} from './timeAtlasBookLogic.js'
+import {lessonButtons} from './timeAtlasSixEntries.js'
+import {sixSlots} from './timeAtlasSixWindowsData.js'
 
 const topics=[
  ['太阳','同一病证名，作者还要分哪两项？','作者先问营卫与正邪，再区分太阳伤寒和太阳中风。','AR4Y9GKX AR8L65DX','伤寒与中风'],
@@ -56,19 +58,27 @@ function orders({frame,readingMode,timing},c){
   links:[reading('回原图 · 保留这栏',40,{tab:1,frame,readingMode:mode}),reading('另问肝的三焦归类',51,{tab:3,context:1})],
   quiz:['能把三栏的第一格逐一互译吗？',['可以','未给对应'],1,'框架不同。看见共同次序还要查对应材料。']}
 }
-const timeSlots=['巳至未','申至戌','寅至辰','亥至丑','子至寅','丑至卯']
 function windows({termNo:i,outside}){
- const name=topics[i][0]
+ const name=topics[i][0],slot=sixSlots[name]
  return {title:name+' · '+(outside?'转引与引申':'只查转引'),controls:select(i)+
-   group('区分引号内外',pick('outside',1-outside,outside?'只留转引':'展开作者引申',!!outside)),
+   group('区分引号内外',pick('outside',1-outside,outside?'只留转引':'展开作者引申',!!outside))+
+   '<button class="sixOpen" data-six-open="'+slot[0]+'" aria-haspopup="dialog">六经时相对读</button>',
   plot:figure('原句与作者解释各自成栏，不作时刻提醒',144,text(160,23,'原书转引 · 欲解时',blue)+
-    text(160,66,name+' · '+timeSlots[i],gold,18)+text(160,114,outside?'引号外 · 另说当治时':'引号外已遮',outside?mint:ink)),
+    text(160,66,name+' · '+slot[0]+'至'+slot[2],gold,18)+text(160,114,outside?'引号外 · 另说当治时':'引号外已遮',outside?mint:ink)),
   caption:'材料 AKL7PNBM的六条转引按原次序读。'+(!i?'该处也引太阳这句。':'该处的太阳例不移给这一行。'),
   bodyText:outside?'引号内是“欲解时”的转引。引号外“当治时”是作者随后给出的解释。两段的说话人和证据范围要分开。':'先只辨“欲解时”与原列的地支字样。尚未打开作者的进一步解释。',
   contrast:'只核对历史文献的归属。本页不读取当前时钟、不设置用药时点，也不推演病程。',bids:'ARZW6EHN'+(i?'':' ARFPF2HH'),
   teachers:[original('R31',1,'另例 · 胆经与地支')],links:[reading('另例 · 甲与子',49,{tab:1,period:1})],
   quiz:['“当治时”也在这六句的引号内吗？',['在','属作者引申'],1,'核对该处的引号边界。']}
 }
+function withOutline(render){
+ return (s,c)=>{
+   const view=render(s,c)
+   const name=topics[s.termNo][0]
+   view.controls+=lessonButtons(name,true)
+   return view
+ }
+}
 export const sixNames=workshop(59,{termNo:0,limb:0,use:0,show:0,frame:0,readingMode:0,timing:0,outside:0},'PARV7UHJT PAR4Y9GKX PARWKY2PB PAR4VHSQU',
- [['同名三问',layers],['六类辨机',reasons],['框架范围',orders],['引号内外',windows]],
+ [['同名三问',withOutline(layers)],['六类辨机',withOutline(reasons)],['框架范围',withOutline(orders)],['引号内外',withOutline(windows)]],
  (s,k,n)=>{if(k==='termNo'&&n!==s.termNo)s.show=0;s[k]=n})

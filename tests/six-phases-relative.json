@@ -1,0 +1,295 @@
+{
+  "entry_path": "prompts/six-phases.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "opposite": [
+          ["html_text","span#phName","=","太阴"],
+          ["html_text","button#phMode1","=","看推演"]
+        ]
+      }
+    },
+    {
+      "id": "opposite",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMode1",
+          "value": "phMode1"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text","span#phSlot","=","亥子丑"],
+          ["html_text","span#phOpposite","=","巳午未"],
+          ["html_count","span#phAnchor","=",0]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "opposite#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName4",
+          "value": "phName4"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text","span#phSlot","=","巳午未"],
+          ["html_text","span#phOpposite","=","亥子丑"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName1",
+          "value": "phName1"
+        }
+      },
+      "checks": {
+        "limited": [
+          ["html_text","span#phSlot","=","子丑寅"],
+          ["html_text","span#phOpposite","=","未列推演"],
+          ["html_count","span#phAnchor","=",0]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName2",
+          "value": "phName2"
+        }
+      },
+      "checks": {
+        "limited": [
+          ["html_text","span#phSlot","=","丑寅卯"],
+          ["html_text","span#phOpposite","=","未列推演"],
+          ["html_count","span#phAnchor","=",0]
+        ]
+      }
+    },
+    {
+      "id": "pivot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName3",
+          "value": "phName3"
+        }
+      },
+      "checks": {
+        "limited": [
+          ["html_text","span#phSlot","=","寅卯辰"],
+          ["html_text","span#phOpposite","=","未列推演"],
+          ["html_count","button#phCase","=",0]
+        ]
+      }
+    },
+    {
+      "id": "bright",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pivot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName5",
+          "value": "phName5"
+        }
+      },
+      "checks": {
+        "three-sources": [
+          ["html_text","span#phBranch","=","申"],
+          ["html_text","span#phSlot","=","申酉戌"],
+          ["html_text","span#phOpposite","=","寅卯辰"],
+          ["html_text","span#phAnchor","=","申时参照"],
+          ["html_text","span#phCondition","=","腑实语境 · 发热有时且热势高"],
+          ["html_text","span#phMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bright#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phAnswer0",
+          "value": "phAnswer0"
+        }
+      },
+      "checks": {
+        "three-sources": [
+          ["html_text","span#phMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "correct",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phAnswer1",
+          "value": "phAnswer1"
+        }
+      },
+      "checks": {
+        "three-sources": [
+          ["html_text","span#phMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "without",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "correct#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phCase",
+          "value": "phCase"
+        }
+      },
+      "checks": {
+        "withdraw-case": [
+          ["html_text","span#phSlot","=","申酉戌"],
+          ["html_text","span#phOpposite","=","寅卯辰"],
+          ["html_count","span#phAnchor","=",0],
+          ["html_count","span#phCondition","=",0],
+          ["html_count","span#phMark","=",0],
+          ["html_count","button#phAnswer1","=",0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "without#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phCase",
+          "value": "phCase"
+        }
+      },
+      "checks": {
+        "withdraw-case": [
+          ["html_text","span#phAnchor","=","申时参照"],
+          ["html_text","span#phCondition","=","腑实语境 · 发热有时且热势高"],
+          ["html_text","span#phMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "no-slot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phDirect",
+          "value": "phDirect"
+        }
+      },
+      "checks": {
+        "withdraw-slot": [
+          ["html_count","span#phSlot","=",0],
+          ["html_text","span#phOpposite","=","寅卯辰"],
+          ["html_text","span#phAnchor","=","申时参照"],
+          ["html_text","span#phCondition","=","腑实语境 · 发热有时且热势高"]
+        ]
+      }
+    },
+    {
+      "id": "just-case",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-slot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phRelative",
+          "value": "phRelative"
+        }
+      },
+      "checks": {
+        "withdraw-slot": [
+          ["html_count","span#phSlot","=",0],
+          ["html_count","span#phOpposite","=",0],
+          ["html_text","span#phAnchor","=","申时参照"],
+          ["html_text","span#phCondition","=","腑实语境 · 发热有时且热势高"]
+        ]
+      }
+    },
+    {
+      "id": "no-relative",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "just-case#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phDirect",
+          "value": "phDirect"
+        }
+      },
+      "checks": {
+        "withdraw-slot": [
+          ["html_text","span#phSlot","=","申酉戌"],
+          ["html_count","span#phOpposite","=",0],
+          ["html_text","span#phAnchor","=","申时参照"],
+          ["html_text","span#phCondition","=","腑实语境 · 发热有时且热势高"]
+        ]
+      }
+    }
+  ]
+}

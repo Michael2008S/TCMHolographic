@@ -1,0 +1,232 @@
+{
+  "entry_path": "prompts/six-outlines.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "chou-entry": [
+          ["html_exists","button#olName1"],
+          ["html_text","span#olName","=","太阴"],
+          ["html_text","span#olGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "select",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olName1",
+          "value": "olName1"
+        }
+      },
+      "checks": {
+        "chou-entry": [
+          ["result","/state/branch","=","丑"],
+          ["html_text","span#olName","=","少阴"],
+          ["html_exists","button#olClue2"]
+        ]
+      }
+    },
+    {
+      "id": "meanings",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "select#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTab1",
+          "value": "olTab1"
+        }
+      }
+    },
+    {
+      "id": "routes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "meanings#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olLens1",
+          "value": "olLens1"
+        }
+      },
+      "checks": {
+        "two-meanings": [
+          ["html_text","span#olValue","=","手少阴心经 · 足少阴肾经"]
+        ]
+      }
+    },
+    {
+      "id": "rank",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "routes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olLens4",
+          "value": "olLens4"
+        }
+      },
+      "checks": {
+        "two-meanings": [
+          ["html_text","span#olValue","=","离 · 中女"]
+        ]
+      }
+    },
+    {
+      "id": "climate",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rank#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olLens3",
+          "value": "olLens3"
+        }
+      },
+      "checks": {
+        "two-meanings": [
+          ["html_text","span#olValue","=","少阴君火"]
+        ]
+      }
+    },
+    {
+      "id": "study",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "climate#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTab2",
+          "value": "olTab2"
+        }
+      },
+      "checks": {
+        "evidence-layers": [
+          ["result","/state/extra","=",false],
+          ["html_count","p#olAdded","=",0],
+          ["html_exists","button#olExtra"]
+        ]
+      }
+    },
+    {
+      "id": "more",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "study#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olExtra",
+          "value": "olExtra"
+        }
+      },
+      "checks": {
+        "evidence-layers": [
+          ["result","/state/extra","=",true],
+          ["html_count","p#olAdded","=",1]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "more#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olExtra",
+          "value": "olExtra"
+        }
+      },
+      "checks": {
+        "evidence-layers": [
+          ["result","/state/extra","=",false],
+          ["html_count","p#olAdded","=",0]
+        ]
+      }
+    },
+    {
+      "id": "retry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olAnswer0",
+          "value": "olAnswer0"
+        }
+      },
+      "checks": {
+        "correct-reading": [
+          ["html_text","span#olMark","=","再辨一层"]
+        ]
+      }
+    },
+    {
+      "id": "choose",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "retry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olAnswer2",
+          "value": "olAnswer2"
+        }
+      },
+      "checks": {
+        "correct-reading": [
+          ["html_text","span#olMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "switch",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "choose#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olName2",
+          "value": "olName2"
+        }
+      },
+      "checks": {
+        "switch-name": [
+          ["html_text","span#olName","=","厥阴"],
+          ["html_text","span#olBranch","=","丑"],
+          ["html_text","span#olMark","=","尚未作答"],
+          ["result","/state/choice","=",null]
+        ]
+      }
+    }
+  ]
+}

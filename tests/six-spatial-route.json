@@ -1,0 +1,245 @@
+{
+  "entry_path": "prompts/six-spatial.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "posterior": [
+          ["html_text","span#spFrame","=","背面 · 局部"],
+          ["html_text","span#spLegend","=","足太阳膀胱经"],
+          ["html_text","span#spRegion","=","颈后"],
+          ["html_text","span#spSite","=","头项"],
+          ["html_text","span#spWord","=","拘紧、疼痛"],
+          ["html_exists","button#spRoute1"]
+        ]
+      }
+    },
+    {
+      "id": "hand",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spRoute1",
+          "value": "spRoute1"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#spLegend","=","手太阳小肠经"],
+          ["html_text","span#spFrame","=","背面 · 局部"],
+          ["html_text","span#spWord","=","拘紧、疼痛"]
+        ]
+      }
+    },
+    {
+      "id": "turn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hand#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spTurn",
+          "value": "spTurn"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#spFrame","=","侧面 · 局部"]
+        ]
+      }
+    },
+    {
+      "id": "wider",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "turn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spScale",
+          "value": "spScale"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#spFrame","=","侧面 · 全身"]
+        ]
+      }
+    },
+    {
+      "id": "foot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wider#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spRoute0",
+          "value": "spRoute0"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#spLegend","=","足太阳膀胱经"],
+          ["html_text","span#spFrame","=","侧面 · 全身"],
+          ["html_text","span#spSite","=","头项"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "foot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMap",
+          "value": "spMap"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_count","span#spFrame","=",0],
+          ["html_count","span#spLegend","=",0],
+          ["html_count","span#spRegion","=",0],
+          ["html_count","button#spRoute1","=",0],
+          ["html_text","span#spWord","=","拘紧、疼痛"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer0",
+          "value": "spAnswer0"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMap",
+          "value": "spMap"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#spFrame","=","侧面 · 全身"],
+          ["html_text","span#spLegend","=","足太阳膀胱经"],
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "why",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMore",
+          "value": "spMore"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#spIdea","=","借足经贯通上下举例，手经仍可对看"]
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "why#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#spSite","=","头项"],
+          ["html_count","span#spWord","=",0],
+          ["html_count","span#spIdea","=",0],
+          ["html_count","button#spMore","=",0],
+          ["html_text","span#spMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "guess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer0",
+          "value": "spAnswer0"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#spMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "decline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "guess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer1",
+          "value": "spAnswer1"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    }
+  ]
+}

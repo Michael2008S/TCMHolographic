@@ -1,0 +1,290 @@
+{
+  "entry_path": "prompts/six-timing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "unseen": [
+          ["html_text","span#tfName","=","太阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_exists","button#tfMode1"]
+        ]
+      }
+    },
+    {
+      "id": "ready",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "unseen": [
+          ["html_text","span#tfMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ready#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfMode1",
+          "value": "tfMode1"
+        }
+      },
+      "checks": {
+        "unseen": [
+          ["html_text","span#tfCount","=","1 / 6"],
+          ["html_text","span#tfTask","=","用巳午未的盛夏气象来讲麻黄汤的开。"],
+          ["html_count","span#tfBranch","=",0],
+          ["html_count","span#tfSlot","=",0],
+          ["html_count","span#tfName","=",0],
+          ["html_count","span#tfMark","=",0],
+          ["html_count","span#tfResult","=",0],
+          ["html_count","span#tfRecord","=",0],
+          ["html_exists","button#tfGuess5"],
+          ["html_count","button#tfReveal","=",0],
+          ["html_count","button#tfLocate","=",0],
+          ["html_count","button#tfPhases","=",0],
+          ["html_count","button#olTime","=",0]
+        ]
+      }
+    },
+    {
+      "id": "pick",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfGuess0",
+          "value": "tfGuess0"
+        }
+      },
+      "checks": {
+        "revise": [
+          ["html_count","span#tfResult","=",0],
+          ["html_count","span#tfRecord","=",0],
+          ["html_exists","button#tfReveal"]
+        ]
+      }
+    },
+    {
+      "id": "revise",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pick#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfGuess2",
+          "value": "tfGuess2"
+        }
+      },
+      "checks": {
+        "revise": [
+          ["html_count","span#tfResult","=",0],
+          ["html_count","button#tfLocate","=",0]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "revise#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfReveal",
+          "value": "tfReveal"
+        }
+      },
+      "checks": {
+        "revise": [
+          ["html_text","span#tfResult","=","借时说方"],
+          ["html_text","span#tfRecord","=","首答欲解所列 · 末答借时说方"],
+          ["html_text","span#tfReason","=","盛夏在这里是解释方义的比方。"],
+          ["html_count","button#tfGuess0","=",0],
+          ["html_exists","button#tfLocate"],
+          ["html_exists","button#tfNext"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfNext",
+          "value": "tfNext"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#tfCount","=","2 / 6"],
+          ["html_text","span#tfTask","=","太阳一行从巳起到未止。"],
+          ["html_count","span#tfRecord","=",0],
+          ["html_count","span#tfResult","=",0],
+          ["html_count","span#tfReason","=",0],
+          ["html_count","button#tfReveal","=",0]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfGuess0",
+          "value": "tfGuess0"
+        }
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfReveal",
+          "value": "tfReveal"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#tfResult","=","欲解所列"],
+          ["html_text","span#tfRecord","=","首答欲解所列 · 末答欲解所列"]
+        ]
+      }
+    },
+    {
+      "id": "third",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfNext",
+          "value": "tfNext"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#tfCount","=","3 / 6"],
+          ["html_text","span#tfTask","=","从太阴的亥子丑移过半圈，得到巳午未。"]
+        ]
+      }
+    },
+    {
+      "id": "opposite",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "third#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfGuess1",
+          "value": "tfGuess1"
+        }
+      }
+    },
+    {
+      "id": "thirdresult",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "opposite#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfReveal",
+          "value": "tfReveal"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#tfResult","=","相对推演"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "thirdresult#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfMode0",
+          "value": "tfMode0"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text","span#tfName","=","太阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfSlot","=","亥子丑"],
+          ["html_count","span#tfResult","=",0]
+        ]
+      }
+    },
+    {
+      "id": "fresh",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfMode1",
+          "value": "tfMode1"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text","span#tfCount","=","1 / 6"],
+          ["html_count","span#tfResult","=",0],
+          ["html_count","span#tfRecord","=",0],
+          ["html_count","button#tfReveal","=",0]
+        ]
+      }
+    }
+  ]
+}

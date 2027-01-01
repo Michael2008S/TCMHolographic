@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="984" viewBox="0 0 760 984">
+ <title>少阴寤寐辨读 · 晋与明夷</title>
+ <desc>上离下坤的六画旁分列日地取象、两端的交接和心肾读法。下方试读时辰与卦形各有去处。</desc>
+ <defs>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102f30"/><stop offset="1" stop-color="#071e21"/></linearGradient>
+  <radialGradient id="dawn"><stop stop-color="#deb064" stop-opacity=".32"/><stop offset="1" stop-color="#deb064" stop-opacity="0"/></radialGradient>
+  <style>
+   .title{font-size:28px;font-weight:600;fill:#f3d699}
+   .heading{font-size:18px;font-weight:600;fill:#f3d699}
+   .body{font-size:15px;fill:#e0eee7}
+   .on{font-size:15px;font-weight:600;fill:#a9eed7}
+   .dim{font-size:13px;fill:#aecac3}
+  </style>
+ </defs>
+ <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+ <rect x="0.5" y="0.5" width="759" height="983" rx="18" stroke="#4d7370" fill="url(#ground)"/>
+ <text class="title" x="32" y="50" text-anchor="start">少阴寤寐辨读</text><text class="on" x="301" y="48" text-anchor="start">少阴　丑时 · 临卦</text><rect x="606" y="21" width="122" height="38" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="667" y="45" text-anchor="middle">返回提纲</text>
+ <path d="M32 78H728M32 626H728" stroke="#395658"/>
+ <rect x="32" y="97" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="116" y="122" text-anchor="middle">字与记录</text><rect x="208" y="97" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="292" y="122" text-anchor="middle">两处补文</text><rect x="384" y="97" width="168" height="40" rx="7" stroke="#89cdb9" fill="#254d47"/><text class="on" x="468" y="122" text-anchor="middle">晋与明夷</text><rect x="560" y="97" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="644" y="122" text-anchor="middle">撤去再答</text>
+ <rect x="32" y="154" width="276" height="277" rx="12" stroke="#436462" fill="#0b2428"/><text class="dim" x="52" y="184" text-anchor="start">卦形</text><text class="title" x="170" y="192" text-anchor="middle">晋</text>
+ <path stroke="#efce89" stroke-width="10" d="M99 216h142"/><path stroke="#efce89" stroke-width="10" d="M99 239h63m16 0h63"/><path stroke="#efce89" stroke-width="10" d="M99 262h142"/><path stroke="#95d9c6" stroke-width="10" d="M99 291h63m16 0h63"/><path stroke="#95d9c6" stroke-width="10" d="M99 314h63m16 0h63"/><path stroke="#95d9c6" stroke-width="10" d="M99 337h63m16 0h63"/>
+ <text class="heading" x="62" y="246" text-anchor="start">离</text><text class="on" x="62" y="320" text-anchor="start">坤</text><text class="dim" x="170" y="365" text-anchor="middle">上卦 离　·　下卦 坤</text><rect x="52" y="378" width="236" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="170" y="403" text-anchor="middle">交换上下卦</text>
+ <rect x="322" y="154" width="406" height="277" rx="12" stroke="#436462" fill="#0c2a2d"/>
+ <circle cx="662" cy="216" r="56" fill="url(#dawn)"/><circle cx="662" cy="202" r="15" fill="#f3cf86"/>
+ <path d="M593 228Q616 206 645 229T715 224M592 234H709" stroke="#91c9b5" fill="none"/>
+ <text class="on" x="342" y="185" text-anchor="start">寤寐取象</text><text class="heading" x="342" y="218" text-anchor="start">日出地上，借喻寤</text><text class="on" x="703" y="184" text-anchor="middle">−</text>
+ <path d="M341 250H709M341 352H709" stroke="#3a5959"/>
+ <text class="on" x="342" y="279" text-anchor="start">开合枢</text><text class="body" x="343" y="310" text-anchor="start">厥阴合 → 太阳开</text><text class="dim" x="343" y="334" text-anchor="start">少阴枢调节三阴的开合</text><text class="on" x="703" y="279" text-anchor="middle">−</text>
+ <text class="on" x="342" y="381" text-anchor="start">心肾</text><text class="body" x="342" y="411" text-anchor="start">借心讲开放</text><text class="on" x="703" y="381" text-anchor="middle">−</text>
+ <rect x="32" y="446" width="344" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="204" y="471" text-anchor="middle">送到卦象推演</text><rect x="384" y="446" width="344" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="556" y="471" text-anchor="middle">读心肾相交</text>
+ <rect x="32" y="500" width="696" height="108" rx="9" stroke="#375654" fill="#112f30"/><text class="heading" x="48" y="532" text-anchor="start">图旁的取象现在讲什么？</text><text class="dim" x="710" y="532" text-anchor="end">未作答</text>
+ <rect x="48" y="550" width="216" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="156" y="575" text-anchor="middle">借图讲寤</text><rect x="272" y="550" width="216" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="380" y="575" text-anchor="middle">借图讲寐</text><rect x="496" y="550" width="216" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="604" y="575" text-anchor="middle">只见卦形</text>
+ <text class="on" x="32" y="658" text-anchor="start">带着少阴这一行回查</text><rect x="594" y="637" width="134" height="32" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="661" y="658" text-anchor="middle">按本列盲练</text>
+ <rect x="32" y="680" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="116" y="705" text-anchor="middle">六经提纲</text><rect x="208" y="680" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="292" y="705" text-anchor="middle">同症异机对读</text><rect x="384" y="680" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="468" y="705" text-anchor="middle">三阴三阳开合枢</text><rect x="560" y="680" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="644" y="705" text-anchor="middle">六经时相辨析</text>
+ <rect x="32" y="728" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="116" y="753" text-anchor="middle">病机关键条件</text><rect x="208" y="728" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="292" y="753" text-anchor="middle">四时脉与方论异读</text><rect x="384" y="728" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="468" y="753" text-anchor="middle">六经三维辨读</text><rect x="560" y="728" width="168" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="644" y="753" text-anchor="middle">六经时相与方义</text>
+ <text class="dim" x="32" y="800" text-anchor="start">试读本经三支及消息卦</text>
+ <rect x="32" y="813" width="226.66666666666666" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="145.33333333333331" y="838" text-anchor="middle">子时 · 复</text><rect x="266.66666666666663" y="813" width="226.66666666666666" height="40" rx="7" stroke="#89cdb9" fill="#254d47"/><text class="on" x="379.99999999999994" y="838" text-anchor="middle">丑时 · 临</text><rect x="501.3333333333333" y="813" width="226.66666666666666" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="614.6666666666666" y="838" text-anchor="middle">寅时 · 泰</text>
+ <rect x="32" y="861" width="226.66666666666666" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="145.33333333333331" y="886" text-anchor="middle">看时相对读</text><rect x="266.66666666666663" y="861" width="226.66666666666666" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="379.99999999999994" y="886" text-anchor="middle">带到天人时序</text><rect x="501.3333333333333" y="861" width="226.66666666666666" height="40" rx="7" stroke="#456665" fill="#123435"/><text class="body" x="614.6666666666666" y="886" text-anchor="middle">带到医易同观</text>
+ <text class="dim" x="32" y="935" text-anchor="start">图与文字供传统文献辨读，不能据此评价睡眠或诊断。</text>
+ <text class="dim" x="32" y="956" text-anchor="start">试读不改主钟。送卦只传六画，带时辰才对时。</text>
+ </g>
+</svg>

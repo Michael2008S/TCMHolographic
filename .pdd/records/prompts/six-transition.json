@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-transition.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "6204319eae58c793bce0a4b195fa0703d3b17a6bc46c81841fad0e62f278d605"
+    },
+    "contracts": {},
+    "prompt_sha256": "2240e0b3c1eedaf17f0415dcfc71f99e3405e7f4d099b1306cca1420fd1e594a",
+    "scenarios": {
+      "tests/six-transition-conditions.json": "624bae51ed5667b8a5db515d78243c79767efc12a4cd53576cb8040362d76a00",
+      "tests/six-transition-link.json": "1e57ca8c9c6999aacaf45d36675cc15d981d7f647bce9c2eb5557e1ab0a03300",
+      "tests/six-transition-practice.json": "f82bc7335efbbbf59dbc6dedc16ecfb3160f410bc85af45b8f26160570f170b0",
+      "tests/six-transition-records.json": "f85f34afe849a978c1cd16300a1717f7006cb7d077c7847d68fbbfff748f5bc1",
+      "tests/six-transition-seasons.json": "f9c0aaaf694c57a80e12b827aeb63f633863e758946bae43ac51a26bf70e7e74"
+    },
+    "stories": {
+      "user_stories/six-transition-conditions.md": "1207dfcd8aaa958083b689f6b0fbb326e5fda1f690de54ef65a6a7b8eaed27de",
+      "user_stories/six-transition-link.md": "084d27dc9f210b15694e7f7749d28f559f78b122e05eb599d4b0413f02a2720a",
+      "user_stories/six-transition-practice.md": "416ded1efe7f5c5b9dab774a6dae98c27c46f51007cb2869a69a319e37281e5e",
+      "user_stories/six-transition-records.md": "4dc63fb006cb273fa6affc18147430cdb46c092200c7fb6cfaa8dbf6ff85e467",
+      "user_stories/six-transition-seasons.md": "fe355ccb5e2372fb1b972b83b90bfa5e13d78a80b1f5ed69d325358f11fe09e8"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

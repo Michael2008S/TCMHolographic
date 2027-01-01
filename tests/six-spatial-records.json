@@ -1,0 +1,300 @@
+{
+  "entry_path": "prompts/six-spatial.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "channels": [
+          ["html_exists","button#spMode2"]
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMode2",
+          "value": "spMode2"
+        }
+      },
+      "checks": {
+        "channels": [
+          ["html_text","span#spSelf","=","我觉得怕冷"],
+          ["html_text","span#spSeen","=","旁人见他加衣"],
+          ["html_text","span#spMeter","=","36.6 ℃"],
+          ["html_count","span#spRegion","=",0],
+          ["html_count","button#spMap","=",0],
+          ["html_text","span#spAsk","=","能确认自觉怕冷吗？"]
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "three#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer0",
+          "value": "spAnswer0"
+        }
+      },
+      "checks": {
+        "channels": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "report#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol0",
+          "value": "spCol0"
+        }
+      },
+      "checks": {
+        "report": [
+          ["html_count","span#spSelf","=",0],
+          ["html_text","span#spSeen","=","旁人见他加衣"],
+          ["html_text","span#spMeter","=","36.6 ℃"],
+          ["html_text","span#spMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "infer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer0",
+          "value": "spAnswer0"
+        }
+      },
+      "checks": {
+        "report": [
+          ["html_text","span#spMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "correct",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "infer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer1",
+          "value": "spAnswer1"
+        }
+      },
+      "checks": {
+        "report": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "observe",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "correct#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAsk1",
+          "value": "spAsk1"
+        }
+      },
+      "checks": {
+        "observed": [
+          ["html_text","span#spAsk","=","能确认加衣吗？"],
+          ["html_text","span#spMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "hide-seen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "observe#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol1",
+          "value": "spCol1"
+        }
+      },
+      "checks": {
+        "observed": [
+          ["html_count","span#spSeen","=",0],
+          ["html_count","span#spSelf","=",0],
+          ["html_text","span#spMeter","=","36.6 ℃"]
+        ]
+      }
+    },
+    {
+      "id": "restore-self",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide-seen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol0",
+          "value": "spCol0"
+        }
+      },
+      "checks": {
+        "observed": [
+          ["html_text","span#spSelf","=","我觉得怕冷"],
+          ["html_count","span#spSeen","=",0]
+        ]
+      }
+    },
+    {
+      "id": "hold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore-self#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer1",
+          "value": "spAnswer1"
+        }
+      },
+      "checks": {
+        "observed": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "number",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAsk2",
+          "value": "spAsk2"
+        }
+      },
+      "checks": {
+        "measured": [
+          ["html_text","span#spAsk","=","能确认具体读数吗？"],
+          ["html_text","span#spMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "no-meter",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "number#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol2",
+          "value": "spCol2"
+        }
+      },
+      "checks": {
+        "measured": [
+          ["html_count","span#spMeter","=",0],
+          ["html_count","span#spSeen","=",0],
+          ["html_text","span#spSelf","=","我觉得怕冷"]
+        ]
+      }
+    },
+    {
+      "id": "cannot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-meter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer1",
+          "value": "spAnswer1"
+        }
+      },
+      "checks": {
+        "measured": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "measure",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cannot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol2",
+          "value": "spCol2"
+        }
+      },
+      "checks": {
+        "measured": [
+          ["html_text","span#spMeter","=","36.6 ℃"],
+          ["html_count","span#spSeen","=",0],
+          ["html_text","span#spMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "can",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "measure#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAnswer0",
+          "value": "spAnswer0"
+        }
+      },
+      "checks": {
+        "measured": [
+          ["html_text","span#spMark","=","答对了"]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "prompt": "prompts/six-context.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "622978b6b66682cfed722608bf5662b538e1e05656a4204f79ac930a8477a224"
+    },
+    "contracts": {},
+    "prompt_sha256": "f5d1ad8dd331ee9bdddb1c1d82ace52fe746044ca3baa3f860988d059da0075c",
+    "scenarios": {
+      "tests/six-context-blind.json": "420a11f4666916853427f6a42caa4547341a2c571bbc32c748b1d9ce99422207",
+      "tests/six-context-chapters.json": "8fe8ebdd2547a22358e211f582443e85f500c95b04925daa4ecd83bcc31cc2af",
+      "tests/six-context-formula.json": "b27b615cbb833f0f93a72bde1e51eb923811d05c2e924fadfdacd5744426d866",
+      "tests/six-context-link.json": "f2afc696e02b9ac7d96ec650cb8a7c7d6116c26141e59d5e529e50d3f51b5d61",
+      "tests/six-context-routes.json": "dce165335fe90afd717bb0cf47d89fd5a1c8e28fca910f4d2d6556abfdac5d38",
+      "tests/six-context-season.json": "5a2ab15ff23d06d8e1b5ef59540f8ead68985d267c375d06367ac8684e65815d"
+    },
+    "stories": {
+      "user_stories/six-context-blind.md": "30aaf778948d050d6bae75808723c4b87460977437ac1e79f046896e1cefe166",
+      "user_stories/six-context-chapters.md": "d9d05cc960057261edb34c2a245b007fda9e20e2130311b029ac96f9d61db5f7",
+      "user_stories/six-context-formula.md": "a972704186f11b348c1a43aa38bde1daf9e4c3094e7cfc4b8c28323f5466f2a9",
+      "user_stories/six-context-link.md": "7fa8cbaa469408f9bb7959bd11288390b4ef665a0a280b404bce5b042c1647eb",
+      "user_stories/six-context-routes.md": "28df088ec976739c1fa7c86278de039e8115c41ebb0d8dfd13e4a54751e571a5",
+      "user_stories/six-context-season.md": "03555112ca1fa45826617b657539893b8a7dd7d04f1d3046272c5c3904470608"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

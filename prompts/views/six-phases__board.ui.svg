@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 748 826" width="748" height="826" aria-label="六经时相辨析，阳明申时看推演">
+<title>六经时相辨析</title>
+<desc>按十二支排齐三行。欲解与相对推演各有三格，日晡只在申下方点出一种参照。</desc>
+<defs>
+<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#102e2e"/><stop offset="1" stop-color="#081d1f"/></linearGradient>
+<pattern id="ticks" width="46" height="142" x="150" y="223" patternUnits="userSpaceOnUse"><path d="M1 0V142" stroke="#294747"/></pattern>
+</defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="1" y="1" width="746" height="824" rx="18" fill="url(#ink)" stroke="#416862"/>
+<text x="24" y="47" font-size="28" fill="#f5ca83" text-anchor="start" font-weight="600">六经时相辨析</text>
+<text x="287" y="44" font-size="18" fill="#95e7d1" text-anchor="start" font-weight="600">阳明    申时 · 否卦</text>
+<rect x="620" y="18" width="104" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="672" y="43" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">返回提纲</text>
+<rect x="24" y="79" width="110" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="79" y="104" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">太阴</text>
+<rect x="142" y="79" width="110" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="197" y="104" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">少阴</text>
+<rect x="260" y="79" width="110" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="315" y="104" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">厥阴</text>
+<rect x="378" y="79" width="110" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="433" y="104" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">少阳</text>
+<rect x="496" y="79" width="110" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="551" y="104" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">太阳</text>
+<rect x="614" y="79" width="110" height="38" rx="8" fill="#1d413d" stroke="#f5ca83"/>
+<text x="669" y="104" font-size="15" fill="#f5ca83" text-anchor="middle" font-weight="600">阳明</text>
+<rect x="24" y="127" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="138" y="152" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">数范围</text>
+<rect x="260" y="127" width="228" height="38" rx="8" fill="#1d413d" stroke="#95e7d1"/>
+<text x="374" y="152" font-size="15" fill="#95e7d1" text-anchor="middle" font-weight="600">看推演</text>
+<rect x="496" y="127" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="610" y="152" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">分尺度</text>
+<g aria-label="各份材料在十二支上的标记">
+<rect x="24" y="181" width="700" height="204" rx="12" fill="#081f21" stroke="#325551"/>
+<rect x="150" y="222" width="553" height="143" rx="8" fill="url(#ticks)" stroke="none"/>
+<rect x="566" y="194" width="42" height="174" rx="8" fill="#163538" stroke="#649587"/>
+<text x="173" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">亥</text>
+<text x="219" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">子</text>
+<text x="265" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">丑</text>
+<text x="311" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">寅</text>
+<text x="357" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">卯</text>
+<text x="403" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">辰</text>
+<text x="449" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">巳</text>
+<text x="495" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">午</text>
+<text x="541" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">未</text>
+<text x="587" y="218" font-size="15" fill="#f5ca83" text-anchor="middle" font-weight="600">申</text>
+<text x="633" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">酉</text>
+<text x="679" y="218" font-size="15" fill="#abc9c4" text-anchor="middle" font-weight="400">戌</text>
+<text x="44" y="258" font-size="15" fill="#f5ca83" text-anchor="start" font-weight="600">欲解材料</text>
+<text x="44" y="303" font-size="15" fill="#95e7d1" text-anchor="start" font-weight="600">相对推演</text>
+<text x="44" y="348" font-size="15" fill="#abd6ff" text-anchor="start" font-weight="600">另段特例</text>
+<rect x="570" y="239" width="128" height="22" rx="11" fill="#f5ca83" stroke="none"/>
+<rect x="294" y="284" width="128" height="22" rx="11" fill="#133f3d" stroke="#95e7d1"/>
+<path d="M307 295H409" stroke="#95e7d1" stroke-width="3" stroke-dasharray="6 5"/>
+<circle cx="587" cy="340" r="11" fill="none" stroke="#abd6ff"/><circle cx="587" cy="340" r="4" fill="#abd6ff"/>
+</g>
+<rect x="24" y="400" width="124" height="38" rx="8" fill="#1d413d" stroke="#f5ca83"/>
+<text x="86" y="425" font-size="15" fill="#f5ca83" text-anchor="middle" font-weight="600">欲解材料</text>
+<text x="166" y="425" font-size="18" fill="#f5ca83" text-anchor="start" font-weight="600">申酉戌</text>
+<text x="286" y="425" font-size="15" fill="#abc9c4" text-anchor="start" font-weight="400">直接所列，提示可能缓解。</text>
+<rect x="24" y="450" width="124" height="38" rx="8" fill="#1d413d" stroke="#95e7d1"/>
+<text x="86" y="475" font-size="15" fill="#95e7d1" text-anchor="middle" font-weight="600">相对推演</text>
+<text x="166" y="475" font-size="18" fill="#95e7d1" text-anchor="start" font-weight="600">寅卯辰</text>
+<text x="286" y="475" font-size="15" fill="#abc9c4" text-anchor="start" font-weight="400">作者把三支各移半圈，另谈欲剧。</text>
+<rect x="24" y="500" width="124" height="38" rx="8" fill="#1d413d" stroke="#abd6ff"/>
+<text x="86" y="525" font-size="15" fill="#abd6ff" text-anchor="middle" font-weight="600">另段特例</text>
+<text x="166" y="525" font-size="18" fill="#abd6ff" text-anchor="start" font-weight="600">申时参照</text>
+<text x="286" y="525" font-size="15" fill="#e9f4eb" text-anchor="start" font-weight="400">腑实语境 · 发热有时且热势高</text>
+<text x="166" y="551" font-size="13" fill="#abc9c4" text-anchor="start" font-weight="400">日晡也有接近日落的读法，随地域和时令而异。</text>
+<rect x="24" y="570" width="700" height="64" rx="8" fill="#112d2d" stroke="#34554d"/>
+<text x="41" y="609" font-size="18" fill="#e9f4eb" text-anchor="start" font-weight="600">只凭申时就够吗？</text>
+<rect x="267" y="583" width="102" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="318" y="608" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">足够</text>
+<rect x="381" y="583" width="122" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="442" y="608" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">还缺条件</text>
+<text x="628" y="609" font-size="15" fill="#f5ca83" text-anchor="middle" font-weight="400">尚未作答</text>
+<rect x="24" y="649" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="138" y="674" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">六经提纲</text>
+<rect x="260" y="649" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="374" y="674" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">同症异机对读</text>
+<rect x="496" y="649" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="610" y="674" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">三阴三阳开合枢</text>
+<rect x="24" y="695" width="228" height="38" rx="8" fill="#1d413d" stroke="#95e7d1"/>
+<text x="138" y="720" font-size="15" fill="#95e7d1" text-anchor="middle" font-weight="600">申时 · 否</text>
+<rect x="260" y="695" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="374" y="720" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">酉时 · 观</text>
+<rect x="496" y="695" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="610" y="720" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">戌时 · 剥</text>
+<rect x="24" y="741" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="138" y="766" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">看时相对读</text>
+<rect x="260" y="741" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="374" y="766" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">带到天人时序</text>
+<rect x="496" y="741" width="228" height="38" rx="8" fill="#112f31" stroke="#355653"/>
+<text x="610" y="766" font-size="15" fill="#e9f4eb" text-anchor="middle" font-weight="400">带到医易同观</text>
+<text x="24" y="805" font-size="13" fill="#abc9c4" text-anchor="start" font-weight="400">课堂辨读 · 试选不改时间。推演与特例不用于推算个人病情。</text>
+</g>
+</svg>

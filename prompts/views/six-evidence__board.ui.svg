@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="756" height="878" viewBox="0 0 756 878" role="img" aria-labelledby="title desc" font-family="PingFang SC, sans-serif" font-size="16" fill="#e8efe8">
+ <title id="title">同症异机对读 · 厥阴与少阳</title>
+ <desc id="desc">从三段进食材料逐项看见饥感与意愿的差别。选择列名可以遮住证据。下方有对照、练习和时相入口。</desc>
+ <defs>
+  <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#0e2d2d"/><stop offset="1" stop-color="#081f21"/></linearGradient>
+  <g id="eye" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 9 Q10 -3 19 9 Q10 21 1 9Z"/><circle cx="10" cy="9" r="3"/></g>
+  <rect id="tile" width="224" height="39" rx="8" fill="#153b3a" stroke="#3b605c"/>
+ </defs>
+ <rect width="756" height="878" rx="16" fill="url(#ink)"/>
+ <g transform="translate(30,0)">
+  <g aria-label="当前材料与时相">
+   <text x="0" y="46" fill="#f3d28d" font-size="24" font-weight="600" font-family="Songti SC, serif">同症异机对读</text>
+   <text x="184" y="44" fill="#91ddc8">丑时 · 临卦</text>
+   <rect x="590" y="16" width="106" height="40" rx="9" fill="#193d3b" stroke="#39625c"/><text x="611" y="42">返回提纲</text>
+  </g>
+  <g aria-label="切换问题" text-anchor="middle" transform="translate(0,70)">
+   <path d="M0 40H340" stroke="#f3d28d" stroke-width="2"/><path d="M356 40H696" stroke="#325452"/>
+   <text x="170" y="25" fill="#f5d998" font-weight="600" font-size="18">三段饮食</text><text x="526" y="25" fill="#c0d2cd" font-size="18">六经辨渴</text>
+  </g>
+  <text x="0" y="148" fill="#b6cfca" font-size="14">点经名换主读，点列名遮住或揭示一项。</text>
+  <rect x="596" y="124" width="100" height="36" rx="8" stroke="#517873" fill="#153537"/><text x="618" y="147" font-size="14" fill="#9ce3d3">全部遮住</text>
+  <g transform="translate(0,172)" aria-label="三段饮食的线索" text-anchor="middle">
+   <rect width="696" height="184" rx="10" fill="#0c2527" stroke="#375752"/>
+   <rect y="46" width="696" height="46" fill="#302f26"/><rect y="138" width="696" height="46" rx="7" fill="#194642"/>
+   <path d="M112 0V184M258 0V184M404 0V184M550 0V184M0 46H696M0 92H696M0 138H696" stroke="#315452" fill="none"/>
+   <g fill="#a7ddd0" color="#8fd0bc" font-size="15">
+    <text x="56" y="29">材料</text><text x="198" y="29">饥感</text><text x="343" y="29">想吃</text><text x="490" y="29">能吃下</text><text x="636" y="29">食后</text>
+    <use href="#eye" x="155" y="14"/><use href="#eye" x="300" y="14"/><use href="#eye" x="439" y="14"/><use href="#eye" x="593" y="14"/>
+   </g>
+   <g fill="#afc4c1">
+    <text x="56" y="75" fill="#ebce94">少阳 · 参</text><text x="185" y="75">未述</text><text x="331" y="75" fill="#f3dbac">不想吃</text><text x="477" y="75">未述</text><text x="623" y="75">未述</text>
+    <text x="56" y="121" fill="#e9f3ed">太阴</text><text x="185" y="121">未述</text><text x="331" y="121">未述</text><text x="477" y="121" fill="#f3dbac">吃不下</text><text x="623" y="121">未述</text>
+    <text x="56" y="168" fill="#a7efdd" font-weight="600">厥阴 · 主</text><text x="185" y="168" fill="#a7efdd">有饥感</text><text x="331" y="168" fill="#f3dbac">不想吃</text><text x="477" y="168">未述</text><text x="623" y="168" fill="#e3d4b8">有前提</text>
+   </g>
+  </g>
+  <g aria-label="两段解释" transform="translate(0,380)">
+   <text x="0" y="21" fill="#f5d694" font-weight="600" font-size="17">同说不想吃，饥感也一样吗？</text>
+   <rect x="596" y="-3" width="100" height="34" rx="8" fill="#302e25" stroke="#776544"/><text x="625" y="20" font-size="14" fill="#f5d694">换参照</text>
+   <rect y="45" width="339" height="112" rx="10" fill="#133833"/><rect x="357" y="45" width="339" height="112" rx="10" fill="#142f2e"/>
+   <path d="M1 53V149" stroke="#8bd9c4" stroke-width="3"/><path d="M358 53V149" stroke="#d4b77a" stroke-width="3"/>
+   <text x="16" y="73" fill="#9ce7d2">厥阴 · 提纲</text><text x="374" y="73" fill="#f4d797">少阳 · 另段举例</text>
+   <g font-size="14" fill="#b8d5cc"><text x="274" y="73">可对读</text><text x="631" y="73">可对读</text></g>
+   <text x="16" y="106">这一段并列了饥感与进食意愿。</text><text x="16" y="132">食后变化另有前提。</text>
+   <text x="374" y="106">这里谈意愿。饥饿与否还没有交代，</text><text x="374" y="132">不能填进少阳提纲。</text>
+  </g>
+  <g transform="translate(0,560)" aria-label="课堂判断">
+   <text x="0" y="18" fill="#96dfcf">辨一辨</text><text x="80" y="18" font-size="17">厥阴这段有饥感。</text><text x="630" y="18" fill="#c8ddd6">下一问</text>
+   <use href="#tile" y="34"/><use href="#tile" x="236" y="34"/><use href="#tile" x="472" y="34"/>
+   <g text-anchor="middle"><text x="112" y="60">支持</text><text x="348" y="60">相反</text><text x="584" y="60">依据不足</text></g>
+   <text x="0" y="98" font-size="14" fill="#b6d1c8">尚未作答　只看已经揭示的线索。</text>
+  </g>
+  <g transform="translate(0,681)" aria-label="时相与提纲" text-anchor="middle">
+   <path d="M0 0H696" stroke="#416360"/>
+   <text x="0" y="26" text-anchor="start" fill="#aed5c9" font-size="14">丑时同列　太阴、少阴、厥阴</text>
+   <text x="690" y="26" text-anchor="end" fill="#f4d797" font-size="14">查本经提纲　　看六子六经</text>
+   <rect y="40" width="224" height="39" rx="8" stroke="#7acdb6" fill="#1f514a"/><use href="#tile" x="236" y="40"/><use href="#tile" x="472" y="40"/>
+   <text x="112" y="65" fill="#a6eedb">丑时 · 临</text><text x="348" y="65">寅时 · 泰</text><text x="584" y="65">卯时 · 大壮</text>
+   <use href="#tile" y="89"/><use href="#tile" x="236" y="89"/><rect x="472" y="89" width="224" height="39" rx="8" fill="#95ddc9"/>
+   <text x="112" y="114">看时相对读</text><text x="348" y="114">带到天人时序</text><text x="584" y="114" fill="#0e2826">带到医易同观</text>
+   <text x="0" y="164" text-anchor="start" font-size="14" fill="#a8c8bf">课堂转述，仅供辨读。换时辰只切换参照，不改变材料的含义。</text>
+  </g>
+ </g>
+</svg>

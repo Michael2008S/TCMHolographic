@@ -1,0 +1,249 @@
+{
+  "entry_path": "prompts/six-outlines.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "trial-grid": [
+          ["html_exists","button#olName5"],
+          ["html_text","span#olBranch","=","丑"]
+        ]
+      }
+    },
+    {
+      "id": "shen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olName5",
+          "value": "olName5"
+        }
+      },
+      "checks": {
+        "trial-grid": [
+          ["html_text","span#olBranch","=","申"],
+          ["html_text","span#olGua","=","否"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "trial-grid": [
+          ["html_text","span#olHost","=","六经时相对读"],
+          ["result","/state/branch","=","申"],
+          ["html_text","span#olClock","=","02:00"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "grid#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixRead",
+          "value": "sixRead"
+        }
+      },
+      "checks": {
+        "hour-return": [
+          ["html_text","span#olName","=","阳明"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "hour-return": [
+          ["html_text","span#olHost","=","时序藏象"],
+          ["html_text","span#olClock","=","16:00"]
+        ]
+      }
+    },
+    {
+      "id": "chou",
+      "op": "render",
+      "input": {
+        "state": {}
+      }
+    },
+    {
+      "id": "shaoyin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "chou#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olName1",
+          "value": "olName1"
+        }
+      }
+    },
+    {
+      "id": "zi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shaoyin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour0",
+          "value": "olHour0"
+        }
+      },
+      "checks": {
+        "zi-day": [
+          ["html_text","span#olBranch","=","子"],
+          ["html_text","span#olGua","=","复"]
+        ]
+      }
+    },
+    {
+      "id": "day",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "zi#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "zi-day": [
+          ["html_text","span#olHost","=","十二消息"],
+          ["html_text","span#olClock","=","00:00"]
+        ]
+      }
+    },
+    {
+      "id": "start",
+      "op": "render",
+      "input": {
+        "state": {}
+      }
+    },
+    {
+      "id": "taiyang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "start#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olName4",
+          "value": "olName4"
+        }
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "taiyang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olBack",
+          "value": "olBack"
+        }
+      },
+      "checks": {
+        "back-origin": [
+          ["html_text","span#olHost","=","六经时相对读"],
+          ["result","/state/branch","=","丑"],
+          ["html_text","span#olClock","=","02:00"]
+        ]
+      }
+    },
+    {
+      "id": "minute",
+      "op": "render",
+      "input": {
+        "state": {
+          "clock": "15:37",
+          "branch": "申",
+          "start": "申",
+          "name": "阳明",
+          "origin": "时序藏象"
+        }
+      }
+    },
+    {
+      "id": "names",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "minute#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTab1",
+          "value": "olTab1"
+        }
+      }
+    },
+    {
+      "id": "tofamily",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "names#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olFamily",
+          "value": "olFamily"
+        }
+      },
+      "checks": {
+        "family-bridge": [
+          ["html_text","span#olHost","=","六子六经"],
+          ["result","/state/name","=","阳明"],
+          ["html_text","span#olClock","=","15:37"]
+        ]
+      }
+    }
+  ]
+}

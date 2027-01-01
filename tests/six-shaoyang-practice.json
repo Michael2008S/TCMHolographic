@@ -1,0 +1,483 @@
+{
+  "entry_path": "prompts/six-shaoyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "blind": [
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_exists", "button#syMode3"]
+        ]
+      }
+    },
+    {
+      "id": "begin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syMode3",
+          "value": "syMode3"
+        }
+      },
+      "checks": {
+        "blind": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syCount", "=", "1 / 6"],
+          ["html_text", "span#syStep", "=", "撤前"],
+          ["html_text", "span#syTask", "=", "此处的两目分计两项。"],
+          ["html_text", "span#syLeft", "=", "这一组是两目。"],
+          ["html_text", "span#syRight", "=", "按九窍表把左右分开数。"],
+          ["html_exists", "button#syPick0"],
+          ["html_exists", "button#syPick1"],
+          ["html_exists", "button#syPick2"],
+          ["html_count", "button#syRemove", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syNext", "=", 0],
+          ["html_count", "button#syLocate", "=", 0],
+          ["html_count", "button#sySpatial", "=", 0],
+          ["html_count", "button#syBlind", "=", 0],
+          ["html_count", "button#olHour0", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "button#olTime", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "try",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "begin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPick1",
+          "value": "syPick1"
+        }
+      },
+      "checks": {
+        "blind": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syStep", "=", "撤前"],
+          ["html_exists", "button#syRemove"],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "try#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPick0",
+          "value": "syPick0"
+        }
+      },
+      "checks": {
+        "blind": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syLeft", "=", "这一组是两目。"],
+          ["html_exists", "button#syRemove"],
+          ["html_count", "button#syReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "change#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syRemove",
+          "value": "syRemove"
+        }
+      },
+      "checks": {
+        "loss": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syStep", "=", "撤后"],
+          ["html_text", "span#syLeft", "=", "这一组是两目。"],
+          ["html_count", "span#syRight", "=", 0],
+          ["html_exists", "button#syPick0"],
+          ["html_exists", "button#syPick1"],
+          ["html_exists", "button#syPick2"],
+          ["html_count", "button#syRemove", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "choose",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPick2",
+          "value": "syPick2"
+        }
+      },
+      "checks": {
+        "loss": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syStep", "=", "撤后"],
+          ["html_count", "span#syRight", "=", 0],
+          ["html_exists", "button#syReveal"],
+          ["html_count", "button#syLocate", "=", 0],
+          ["html_count", "button#syNext", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "choose#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syReveal",
+          "value": "syReveal"
+        }
+      },
+      "checks": {
+        "loss": [
+          ["html_text", "span#syCount", "=", "1 / 6"],
+          ["html_text", "span#syResult", "=", "支持 → 不足"],
+          ["html_text", "span#syChoices", "=", "支持 → 不足"],
+          ["html_text", "span#syReason", "=", "还知道部位，缺少计数规则。"],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syRight", "=", 0],
+          ["html_exists", "button#syLocate"],
+          ["html_exists", "button#syNext"],
+          ["html_count", "button#syAgain", "=", 0],
+          ["html_count", "button#syRemove", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syPick0", "=", 0],
+          ["html_count", "button#syOutline", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "lookup",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLocate",
+          "value": "syLocate"
+        }
+      },
+      "checks": {
+        "loss": [
+          ["html_text", "span#syHost", "=", "少阳窍位与脉文辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syNext",
+          "value": "syNext"
+        }
+      },
+      "checks": {
+        "counter": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syCount", "=", "2 / 6"],
+          ["html_text", "span#syStep", "=", "撤前"],
+          ["html_text", "span#syTask", "=", "舌是九窍中另列的一孔。"],
+          ["html_text", "span#syLeft", "=", "九窍表不把舌另列为孔。"],
+          ["html_text", "span#syRight", "=", "五窍表以舌联系心。"],
+          ["html_count", "button#syRemove", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "before",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPick1",
+          "value": "syPick1"
+        }
+      },
+      "checks": {
+        "counter": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_exists", "button#syRemove"]
+        ]
+      }
+    },
+    {
+      "id": "keep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "before#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syRemove",
+          "value": "syRemove"
+        }
+      },
+      "checks": {
+        "counter": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syStep", "=", "撤后"],
+          ["html_text", "span#syLeft", "=", "九窍表不把舌另列为孔。"],
+          ["html_count", "span#syRight", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syRemove", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "keep#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPick2",
+          "value": "syPick2"
+        }
+      },
+      "checks": {
+        "counter": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_count", "span#syRight", "=", 0],
+          ["html_exists", "button#syReveal"]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syReveal",
+          "value": "syReveal"
+        }
+      },
+      "checks": {
+        "counter": [
+          ["html_count", "span#syRight", "=", 0],
+          ["html_text", "span#syResult", "=", "相反 → 相反"],
+          ["html_text", "span#syChoices", "=", "相反 → 不足"],
+          ["html_text", "span#syReason", "=", "否定这句话的材料还在。"],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_exists", "button#syNext"],
+          ["html_exists", "button#syLocate"],
+          ["html_count", "button#syAgain", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "away",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syMode0",
+          "value": "syMode0"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syCount", "=", 0],
+          ["html_count", "button#syLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "away#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syMode3",
+          "value": "syMode3"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_count", "span#syGua", "=", 0],
+          ["html_count", "span#syName", "=", 0],
+          ["html_count", "span#syBranch", "=", 0],
+          ["html_count", "span#syClock", "=", 0],
+          ["html_count", "span#syHost", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syScope", "=", 0],
+          ["html_count", "span#syChoices", "=", 0],
+          ["html_count", "span#syReason", "=", 0],
+          ["html_count", "span#syResult", "=", 0],
+          ["html_count", "span#syScore", "=", 0],
+          ["html_count", "span#syMark", "=", 0],
+          ["html_text", "span#syCount", "=", "1 / 6"],
+          ["html_text", "span#syStep", "=", "撤前"],
+          ["html_text", "span#syLeft", "=", "这一组是两目。"],
+          ["html_text", "span#syRight", "=", "按九窍表把左右分开数。"],
+          ["html_count", "button#syRemove", "=", 0],
+          ["html_count", "button#syReveal", "=", 0],
+          ["html_count", "button#syNext", "=", 0],
+          ["html_count", "button#syLocate", "=", 0]
+        ]
+      }
+    }
+  ]
+}

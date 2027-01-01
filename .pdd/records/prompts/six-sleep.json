@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-sleep.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "4c9e886b4fc33063330a02b5be090dfa6bf43f94880e39d1ce8c49c192744222"
+    },
+    "contracts": {},
+    "prompt_sha256": "0646d22b7f3f9a5870426c2ee92733c22794260a5d4e153e490e75f61e35f761",
+    "scenarios": {
+      "tests/six-sleep-figures.json": "6143bf2e37a95e3b3c100f2be71f87e4ae0029e043ecdab9c6a4f5848d428ce4",
+      "tests/six-sleep-link.json": "bd1e8686871ea0e45f193ede3806b6fc6fea315e3848eae529c35d64f9b5009f",
+      "tests/six-sleep-passages.json": "546b814d439285b6274a493eba449d2d492999c01da1323a0f73733a52a8842b",
+      "tests/six-sleep-practice.json": "9b2ea172390a9c593b1581a356bdfa0f18c7825902e8d8549d21eb0298d59e83",
+      "tests/six-sleep-words.json": "b5d71c770179b9b72411c08211a863c73bf0c85b115984a9a7587a0edde56e0d"
+    },
+    "stories": {
+      "user_stories/six-sleep-figures.md": "e48c256b4e37f0077427f238d1dc738a9b3638370f43aa40ba85c7c9b6ca16d0",
+      "user_stories/six-sleep-link.md": "d0785013005934d4a9e84db7da2742e5ff6f1bdc5cae6c02dd51d254527b1128",
+      "user_stories/six-sleep-passages.md": "2567ab25c08c3fda69d0d19e515fc62773c3bcd9ec67d63568094c7d922c4042",
+      "user_stories/six-sleep-practice.md": "2065a61d081e7256b466a74085ce1aee9928692db3528f2f25aff32fcf02da21",
+      "user_stories/six-sleep-words.md": "65b10e4f2d7323d2346cde72cd94efc61abd151887c57ef3d3d8dc9dc8dc2870"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

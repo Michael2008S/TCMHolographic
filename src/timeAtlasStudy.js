@@ -42,7 +42,7 @@ export function setupStudy($,render,studySource){
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
- let currentPlot,currentRelated,tabAnswers={},paths,returnRow
+ let currentPlot,currentRelated,tabAnswers={},paths,returnRow,contextEntry
  const goDeeper=(version,s)=>paths?.(shelves,version,s)||[]
  function fill(id,markup){
    if(id==='studyGraphic'){
@@ -60,11 +60,12 @@ export function setupStudy($,render,studySource){
  function load(){
    if(loading)return
    failed=false
-   loading=import('./timeAtlasSeminars.js').then(({seminars,seminarLinks})=>{
+   loading=import('./timeAtlasSeminars.js').then(({seminars,seminarLinks,sixOutlines})=>{
      const lessonsById=new Map(seminars.map(l=>[l.version,l]))
      if(!seminarLinks||shelves.some(s=>!lessonsById.has(s.version)))throw Error('课件版本不一致')
      expanded=lessonsById
      paths=seminarLinks
+     contextEntry=sixOutlines?.contextEntry
      if(lesson.version>24){lesson=resolve(lesson.version);state={...lesson.initial,...state}}
    }).catch(()=>{expanded=undefined;failed=true}).finally(()=>{
      loading=null
@@ -90,10 +91,13 @@ export function setupStudy($,render,studySource){
    lesson=target
    tabAnswers={}
    state={...lesson.initial,...(patch??memory.get(v))}
-   if(!lesson.render)load()
+   // The first visit to a base lesson also loads its cross-links. Return
+   // that promise so a reader marks the destination after the final render.
+   if(!lesson.render||!expanded&&!failed)load()
    answer=undefined
    $('left').scrollTop=$('right').scrollTop=screen.scrollTop=0
    $('center').click()
+   return loading
  }
  function menu(){
    const v=lesson.version
@@ -113,6 +117,14 @@ export function setupStudy($,render,studySource){
    if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,lesson.version===258?'‹ 返回':'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>'+revisit)
    else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>'+revisit)
    else fill('studyTrail',revisit)
+ }
+ function keysEntry(){
+   const {tab,layer,mech}=state
+   const v=lesson.version
+   const mode=v===23&&tab===2?0:(v===40&&tab===2||v===118&&tab===1)?1:v===83&&tab===2?2:null
+   if(mode==null)return ''
+   const scope=!mode&&layer===3&&mech<=2?2-mech:0
+   return `<button class="phOpen" data-six-keys="" data-keys-mode="${mode}" data-keys-scope="${scope}" aria-haspopup="dialog">${mode===2?'十九病机选例':'病机关键条件'}</button>`
  }
  function update(on,clock,clocks){
   active=on;kit.clock=clock;kit.clocks=clocks
@@ -150,7 +162,8 @@ export function setupStudy($,render,studySource){
   const links=goDeeper(lesson.version,state)
   const follow=practice=>links.map((o,i)=>!!o.practice===practice?pick('deeper',i,o.label+' ↗'):'').join('')
   const practice=view.waiting?'':follow(true)
-  fill('studyOptions',(practice?'<div class="practiceEntry">'+practice+'</div>':'')+controls)
+  const sixLinks=view.waiting?'':keysEntry()+(contextEntry?.(lesson.version,state)||'')
+  fill('studyOptions',(practice?'<div class="practiceEntry">'+practice+'</div>':'')+controls+sixLinks)
   fill('studyGraphic',plot)
   $('studyCaption').textContent=caption
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)

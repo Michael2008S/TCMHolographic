@@ -1,0 +1,321 @@
+{
+  "entry_path": "prompts/six-sleep.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "day": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_text","span#wmGua","=","临"],
+          ["html_exists","button#wmMode2"]
+        ]
+      }
+    },
+    {
+      "id": "day",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmMode2",
+          "value": "wmMode2"
+        }
+      },
+      "checks": {
+        "day": [
+          ["html_text","span#wmFigure","=","晋"],
+          ["html_text","span#wmHigh","=","离"],
+          ["html_text","span#wmLow","=","坤"],
+          ["html_text","span#wmScene","=","日出地上，借喻寤"],
+          ["html_text","span#wmJoin","=","厥阴合 → 太阳开"],
+          ["html_text","span#wmPivot","=","少阴枢"],
+          ["html_text","span#wmOrgan","=","借心讲开放"],
+          ["html_text","span#wmQuestion","=","图旁的取象现在讲什么？"],
+          ["html_exists","button#wmSwap"],
+          ["html_exists","button#wmLab"],
+          ["html_exists","button#wmWater"]
+        ]
+      }
+    },
+    {
+      "id": "awake",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "day#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer0",
+          "value": "wmAnswer0"
+        }
+      },
+      "checks": {
+        "day": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","这一读以出地比醒来。"]
+        ]
+      }
+    },
+    {
+      "id": "night",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "awake#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmSwap",
+          "value": "wmSwap"
+        }
+      },
+      "checks": {
+        "night": [
+          ["html_text","span#wmFigure","=","明夷"],
+          ["html_text","span#wmHigh","=","坤"],
+          ["html_text","span#wmLow","=","离"],
+          ["html_text","span#wmScene","=","日入地中，借喻寐"],
+          ["html_text","span#wmJoin","=","阳明合 → 太阴开"],
+          ["html_text","span#wmPivot","=","少阴枢"],
+          ["html_text","span#wmOrgan","=","借肾讲收藏"],
+          ["html_text","span#wmMark","=","未作答"],
+          ["html_count","span#wmWhy","=",0],
+          ["html_text","span#wmBranch","=","丑"],
+          ["html_text","span#wmGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "asleep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "night#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer1",
+          "value": "wmAnswer1"
+        }
+      },
+      "checks": {
+        "night": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","这一读以入地比入睡。"]
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "asleep#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmGate",
+          "value": "wmGate"
+        }
+      },
+      "checks": {
+        "bare": [
+          ["html_count","span#wmJoin","=",0],
+          ["html_count","span#wmPivot","=",0],
+          ["html_text","span#wmOrgan","=","借肾讲收藏"],
+          ["html_count","span#wmWhy","=",0],
+          ["html_exists","button#wmWater"]
+        ]
+      }
+    },
+    {
+      "id": "bare",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "gate#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmImage",
+          "value": "wmImage"
+        }
+      },
+      "checks": {
+        "bare": [
+          ["html_text","span#wmFigure","=","明夷"],
+          ["html_text","span#wmHigh","=","坤"],
+          ["html_text","span#wmLow","=","离"],
+          ["html_count","span#wmScene","=",0],
+          ["html_count","span#wmJoin","=",0],
+          ["html_count","span#wmPivot","=",0],
+          ["html_count","span#wmOrgan","=",0],
+          ["html_exists","button#wmSwap"],
+          ["html_exists","button#wmImage"],
+          ["html_exists","button#wmLab"],
+          ["html_count","button#wmHeart","=",0],
+          ["html_count","button#wmGate","=",0],
+          ["html_count","button#wmWater","=",0]
+        ]
+      }
+    },
+    {
+      "id": "only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bare#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer2",
+          "value": "wmAnswer2"
+        }
+      },
+      "checks": {
+        "bare": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","只看上下两卦，不能补出寤寐解释。"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "only#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmSwap",
+          "value": "wmSwap"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#wmFigure","=","晋"],
+          ["html_text","span#wmHigh","=","离"],
+          ["html_text","span#wmLow","=","坤"],
+          ["html_count","span#wmScene","=",0],
+          ["html_count","span#wmWhy","=",0],
+          ["html_text","span#wmGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmImage",
+          "value": "wmImage"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#wmScene","=","日出地上，借喻寤"],
+          ["html_count","span#wmJoin","=",0],
+          ["html_text","span#wmOrgan","=","借心讲开放"],
+          ["html_exists","button#wmGate"],
+          ["html_exists","button#wmHeart"],
+          ["html_exists","button#wmWater"]
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmWater",
+          "value": "wmWater"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#wmHost","=","心肾相交"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bare#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmLab",
+          "value": "wmLab"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#wmHost","=","卦象推演"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "no-heart",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmHeart",
+          "value": "wmHeart"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_count","span#wmOrgan","=",0],
+          ["html_text","span#wmScene","=","日出地上，借喻寤"],
+          ["html_count","button#wmWater","=",0]
+        ]
+      }
+    },
+    {
+      "id": "gate-only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-heart#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmGate",
+          "value": "wmGate"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_count","span#wmOrgan","=",0],
+          ["html_text","span#wmPivot","=","少阴枢"],
+          ["html_text","span#wmJoin","=","厥阴合 → 太阳开"]
+        ]
+      }
+    }
+  ]
+}

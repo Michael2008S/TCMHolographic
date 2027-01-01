@@ -1,0 +1,319 @@
+{
+  "entry_path": "prompts/six-sleep.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "early-pair": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_exists","button#wmMode1"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmMode1",
+          "value": "wmMode1"
+        }
+      },
+      "checks": {
+        "early-pair": [
+          ["html_text","span#wmA","=","想吐却没吐出"],
+          ["html_text","span#wmB","=","心烦"],
+          ["html_text","span#wmC","=","仍有睡意"],
+          ["html_text","span#wmQuestion","=","只看这处补文，能怎样并读？"],
+          ["html_count","span#wmForce","=",0],
+          ["html_exists","button#wmPart0"],
+          ["html_exists","button#wmPart1"],
+          ["html_exists","button#wmPart2"],
+          ["html_exists","button#wmWhole"],
+          ["html_exists","button#wmPair1"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPart0",
+          "value": "wmPart0"
+        }
+      },
+      "checks": {
+        "early-pair": [
+          ["html_count","span#wmA","=",0],
+          ["html_text","span#wmB","=","心烦"],
+          ["html_text","span#wmC","=","仍有睡意"]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer0",
+          "value": "wmAnswer0"
+        }
+      },
+      "checks": {
+        "early-pair": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","烦和想睡在同一处，没说睡着与否。"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPart1",
+          "value": "wmPart1"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_count","span#wmB","=",0],
+          ["html_text","span#wmC","=","仍有睡意"],
+          ["html_count","span#wmWhy","=",0],
+          ["html_text","span#wmMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer2",
+          "value": "wmAnswer2"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","要核对的片段没有全部展开。"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "missing#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmWhole",
+          "value": "wmWhole"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text","span#wmA","=","想吐却没吐出"],
+          ["html_text","span#wmB","=","心烦"],
+          ["html_text","span#wmC","=","仍有睡意"],
+          ["html_count","span#wmWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmWhole",
+          "value": "wmWhole"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_count","span#wmA","=",0],
+          ["html_count","span#wmB","=",0],
+          ["html_count","span#wmC","=",0],
+          ["html_text","span#wmName","=","少阴"],
+          ["html_exists","button#wmWhole"]
+        ]
+      }
+    },
+    {
+      "id": "read-later",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "none#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPair1",
+          "value": "wmPair1"
+        }
+      },
+      "checks": {
+        "later-if": [
+          ["html_text","span#wmA","=","五六日时自利"],
+          ["html_text","span#wmB","=","口渴"],
+          ["html_text","span#wmC","=","若小便色白"],
+          ["html_text","span#wmMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read-later#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer0",
+          "value": "wmAnswer0"
+        }
+      },
+      "checks": {
+        "later-if": [
+          ["html_text","span#wmMark","=","再想一想"],
+          ["html_text","span#wmWhy","=","前面交代自利和渴，后面另设条件。"]
+        ]
+      }
+    },
+    {
+      "id": "right",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer1",
+          "value": "wmAnswer1"
+        }
+      },
+      "checks": {
+        "later-if": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","前面交代自利和渴，后面另设条件。"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPart0",
+          "value": "wmPart0"
+        }
+      },
+      "checks": {
+        "need-context": [
+          ["html_count","span#wmA","=",0],
+          ["html_text","span#wmB","=","口渴"],
+          ["html_text","span#wmC","=","若小便色白"],
+          ["html_count","span#wmWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "incomplete",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "context#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer2",
+          "value": "wmAnswer2"
+        }
+      },
+      "checks": {
+        "need-context": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","要核对的片段没有全部展开。"]
+        ]
+      }
+    },
+    {
+      "id": "without-if",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPart2",
+          "value": "wmPart2"
+        }
+      },
+      "checks": {
+        "need-context": [
+          ["html_text","span#wmA","=","五六日时自利"],
+          ["html_count","span#wmC","=",0],
+          ["html_text","span#wmMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "without-if#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmAnswer2",
+          "value": "wmAnswer2"
+        }
+      },
+      "checks": {
+        "need-context": [
+          ["html_text","span#wmMark","=","答对了"],
+          ["html_text","span#wmWhy","=","要核对的片段没有全部展开。"]
+        ]
+      }
+    }
+  ]
+}
