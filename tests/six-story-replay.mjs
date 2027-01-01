@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {at,read,dateOf,clock} from '../src/timeAtlasCycles.js'
 import {outlineContext as context,takeSixTime} from '../src/timeAtlasSixWindows.js'
-import {startOutline,enterLesson,changeOutline,outlineHtml,linkFor,studyLink,figureDestination} from '../src/timeAtlasSixOutlines.js'
+import {startOutline,enterLesson,changeOutline,outlineHtml,linkFor,studyLink,figureDestination,lessonFeedback} from '../src/timeAtlasSixOutlines.js'
 import {lessons as yi} from '../src/timeAtlasYiFigures.js'
 import {lessons} from '../src/timeAtlasStudy.js'
 import {materialIndex} from '../src/timeAtlasStudyContext.js'
@@ -22,7 +22,8 @@ function destination(s,id){
  if(study){
    const [version,selection]=study
    const lesson=lessons.concat(seminars).find(l=>l.version===version)
-   const {controls}=lesson.render({...lesson.initial,...selection},materialIndex)
+   const {controls,title}=lesson.render({...lesson.initial,...selection},materialIndex)
+   if(version===15)return title
    return controls.match(/<button data-study="tab"[^>]*aria-pressed="true"[^>]*>([^<]+)/)[1]
  }
  if(id==='olTime')return shell.match(/<button data-mode="0"[^>]*>([^<]+)/)[1]
@@ -31,6 +32,24 @@ function destination(s,id){
  const to=linkFor(s,id)
  const next=id===s.kind+'Back'?parent:to&&enterLesson(to,s,context,undefined,id)
  if(next)return view(next).match(/<h2 id="olTitle"><span>([^<]+)/)[1]
+}
+
+// The wall clock is inserted by the panel after the template is rendered.
+// Exercise that same hook, including its decision to omit the practice stamp.
+function withArrival(s,html){
+ const fields=Object.fromEntries([...html.matchAll(/<span id="(\w+)">([^<]*)<\/span>/g)]
+   .map(([,name,textContent])=>[name,{textContent}]))
+ let stamp=''
+ const title={},when={insertAdjacentHTML(_,markup){stamp=markup}}
+ const clockId=s.kind+'Clock'
+ const nodes={...fields,[clockId]:{},sixBoard:{hidden:true},sixAnnounce:{},
+   hour:{value:clock(at('2026-12-31','02:18'))},olTitle:{querySelector:()=>title},
+   sixPanel:{querySelector:selector=>selector==='.olWhen'?when:null}}
+ lessonFeedback(id=>nodes[id],s)
+ if(!stamp)return html
+ assert.equal(title.id,s.kind+'Host')
+ return html.replace('<h2 id="olTitle"><span>','<h2 id="olTitle"><span id="'+title.id+'">')+
+   stamp.replace('></span>','>'+nodes[clockId].textContent+'</span>')
 }
 
 function checkNode(html,check){
@@ -87,7 +106,8 @@ export function replayStory(lesson,key,stem,totals){
    const s=event?changeOutline(source,id):enterLesson(stem,parent,context)
    states.set(step.id,s)
    const html=view(s)
-   for(const check of checks)checkNode(html,check)
+   const panel=checks.some(([,selector])=>selector==='span#'+stem+'Clock')?withArrival(s,html):html
+   for(const check of checks)checkNode(panel,check)
  }
  assert.equal(criteria.length,totals[0])
  assert.deepEqual(covered,new Set(criteria))

@@ -1,0 +1,365 @@
+{
+  "entry_path": "prompts/six-taiyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "kan": [
+          ["html_exists","button#hsMode1"],
+          ["html_text","span#hsName","=","太阳"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_text","span#hsBranch","=","巳"],
+          ["html_count","span#hsLine","=",0],
+          ["html_count","button#hsLab","=",0]
+        ]
+      }
+    },
+    {
+      "id": "kan",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsMode1",
+          "value": "hsMode1"
+        }
+      },
+      "checks": {
+        "kan": [
+          ["html_text","span#hsLine","=","阳"],
+          ["html_text","span#hsSign","=","坎"],
+          ["html_text","span#hsImage","=","水"],
+          ["html_text","span#hsIdea","=","讲者借中间一阳，比作水得以上升的条件。"],
+          ["html_text","span#hsQuestion","=","中间这一爻怎样读？"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_exists","button#hsMiddle"],
+          ["html_exists","button#hsChange"],
+          ["html_exists","button#hsStack"],
+          ["html_exists","button#hsExplain"],
+          ["html_exists","button#hsAnswer0"],
+          ["html_exists","button#hsAnswer1"],
+          ["html_exists","button#hsAnswer2"],
+          ["html_count","button#hsLab","=",0],
+          ["html_count","span#hsStacked","=",0],
+          ["html_count","span#hsTopic","=",0],
+          ["html_count","span#hsWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "kan#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsExplain",
+          "value": "hsExplain"
+        }
+      },
+      "checks": {
+        "repeat": [
+          ["html_text","span#hsSign","=","坎"],
+          ["html_text","span#hsLine","=","阳"],
+          ["html_text","span#hsImage","=","水"],
+          ["html_count","span#hsIdea","=",0],
+          ["html_count","span#hsStacked","=",0],
+          ["html_count","button#hsLab","=",0]
+        ]
+      }
+    },
+    {
+      "id": "see",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "close#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer0",
+          "value": "hsAnswer0"
+        }
+      },
+      "checks": {
+        "repeat": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","中间连成一线，是阳爻。"],
+          ["html_count","span#hsIdea","=",0],
+          ["html_count","button#hsLab","=",0]
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "see#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsStack",
+          "value": "hsStack"
+        }
+      },
+      "checks": {
+        "repeat": [
+          ["html_text","span#hsStacked","=","上下皆坎"],
+          ["html_text","span#hsLine","=","阳"],
+          ["html_text","span#hsSign","=","坎"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_count","span#hsIdea","=",0],
+          ["html_exists","button#hsLab"]
+        ]
+      }
+    },
+    {
+      "id": "send",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsLab",
+          "value": "hsLab"
+        }
+      },
+      "checks": {
+        "repeat": [
+          ["html_text","span#hsHost","=","卦象推演"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsMiddle",
+          "value": "hsMiddle"
+        }
+      },
+      "checks": {
+        "cover": [
+          ["html_count","span#hsSign","=",0],
+          ["html_count","span#hsLine","=",0],
+          ["html_count","span#hsImage","=",0],
+          ["html_count","span#hsIdea","=",0],
+          ["html_count","span#hsStacked","=",0],
+          ["html_count","button#hsStack","=",0],
+          ["html_count","button#hsExplain","=",0],
+          ["html_count","button#hsChange","=",0],
+          ["html_count","button#hsLab","=",0],
+          ["html_exists","button#hsMiddle"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_text","span#hsQuestion","=","中间这一爻怎样读？"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_text","span#hsMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer2",
+          "value": "hsAnswer2"
+        }
+      },
+      "checks": {
+        "cover": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","只剩上下两画，不能代填中爻。"],
+          ["html_count","span#hsIdea","=",0],
+          ["html_count","span#hsSign","=",0],
+          ["html_count","span#hsLine","=",0],
+          ["html_count","button#hsLab","=",0]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsMiddle",
+          "value": "hsMiddle"
+        }
+      },
+      "checks": {
+        "cover": [
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_text","span#hsLine","=","阳"],
+          ["html_text","span#hsSign","=","坎"],
+          ["html_text","span#hsImage","=","水"],
+          ["html_count","button#hsLab","=",0],
+          ["html_count","span#hsStacked","=",0],
+          ["html_count","span#hsWhy","=",0],
+          ["html_count","span#hsIdea","=",0],
+          ["html_exists","button#hsStack"],
+          ["html_exists","button#hsExplain"],
+          ["html_exists","button#hsChange"]
+        ]
+      }
+    },
+    {
+      "id": "earth",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "kan#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsChange",
+          "value": "hsChange"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsLine","=","阴"],
+          ["html_text","span#hsSign","=","坤"],
+          ["html_text","span#hsImage","=","地"],
+          ["html_text","span#hsIdea","=","这是改画对照。三画全阴，不能沿用中阳的解释。"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_count","button#hsLab","=",0],
+          ["html_count","span#hsStacked","=",0]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "earth#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer0",
+          "value": "hsAnswer0"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsMark","=","再想一想"],
+          ["html_text","span#hsWhy","=","中间分为两截，是阴爻。"]
+        ]
+      }
+    },
+    {
+      "id": "right",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer1",
+          "value": "hsAnswer1"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","中间分为两截，是阴爻。"]
+        ]
+      }
+    },
+    {
+      "id": "doubled",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsStack",
+          "value": "hsStack"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsLine","=","阴"],
+          ["html_text","span#hsStacked","=","上下皆坤"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_exists","button#hsLab"]
+        ]
+      }
+    },
+    {
+      "id": "to-earth",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "doubled#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsLab",
+          "value": "hsLab"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsHost","=","卦象推演"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "single",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "doubled#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsStack",
+          "value": "hsStack"
+        }
+      },
+      "checks": {
+        "earth": [
+          ["html_text","span#hsSign","=","坤"],
+          ["html_text","span#hsLine","=","阴"],
+          ["html_count","button#hsLab","=",0],
+          ["html_count","span#hsStacked","=",0],
+          ["html_exists","button#hsStack"]
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ export const sixLessons=[
  ['Spatial','sp','六经三维辨读'],['Timing','tf','六经时相与方义'],
  ['Sleep','wm','少阴寤寐辨读','少阴'],['Transition','jt','厥阴交接与厥热辨读','厥阴'],
  ['Bearing','ty','太阴承载与四时辨读','太阴'],['Shaoyang','sy','少阳窍位与脉文辨读','少阳'],
- ['Yangming','ym','阳明燥湿与通降凉辨读','阳明']
+ ['Yangming','ym','阳明燥湿与通降凉辨读','阳明'],['Taiyang','hs','太阳寒水与气化辨读','太阳']
 ]
 function lessonButton([suffix,key,label,fixed],name,text,figure){
  const id=suffix.toLowerCase()

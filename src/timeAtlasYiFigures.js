@@ -305,7 +305,8 @@ function figureLink(name){
  if(name==='需'||name==='讼')return figureButton('ym',name)
  const season=cycle.indexOf(name)%3>0?figureButton('jt',name):''
  if(name==='泰'||name==='否')return season+figureButton('sy',name)
- return name==='坤'?season+figureButton('ty',name):season
+ const water=name==='坎'||name==='坤'?figureButton('hs',name):''
+ return season+(name==='坤'?figureButton('ty',name):'')+water
 }
 function lab(s){
  const {trail,cursor}=s.track,last=trail.length-1

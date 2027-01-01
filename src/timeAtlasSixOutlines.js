@@ -16,6 +16,8 @@ import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
 import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
 import {sixLessons} from './timeAtlasSixEntries.js'
 import {chapters} from './timeAtlasSixContextData.js'
+import {startTaiyang,changeTaiyang,taiyangLookup,taiyangDestination,taiyangStudy} from './timeAtlasSixTaiyang.js'
+import {taiyangHtml,taiyangFeedback} from './timeAtlasSixTaiyangView.js'
 import {startYangming,changeYangming,yangmingLookup,yangmingDestination} from './timeAtlasSixYangming.js'
 import {yangmingHtml,yangmingFeedback} from './timeAtlasSixYangmingView.js'
 import {startShaoyang,changeShaoyang,shaoyangLookup,shaoyangDestination} from './timeAtlasSixShaoyang.js'
@@ -45,7 +47,9 @@ const readings={
  sy:{start:startShaoyang,change:changeShaoyang,html:shaoyangHtml,feedback:shaoyangFeedback,
    lookup:shaoyangLookup,figure:shaoyangDestination,back:'返回少阳辨读'},
  ym:{start:startYangming,change:changeYangming,html:yangmingHtml,feedback:yangmingFeedback,
-   lookup:yangmingLookup,figure:yangmingDestination,back:'返回阳明辨读'}
+   lookup:yangmingLookup,figure:yangmingDestination,back:'返回阳明辨读'},
+ hs:{start:startTaiyang,change:changeTaiyang,html:taiyangHtml,feedback:taiyangFeedback,
+   lookup:taiyangLookup,figure:taiyangDestination,back:'返回太阳辨读'}
 }
 export const fixedLesson=key=>typeof key==='string'&&Object.hasOwn(readings,key)
 const ownLinks=key=>key==='sp'||key==='tf'||fixedLesson(key)
@@ -54,6 +58,7 @@ export function figureDestination(s,id,context){
 }
 
 export function studyLink(s,id){
+ if(s.kind==='hs')return taiyangStudy(s,id)
  if(s.kind==='ty')return bearingStudy(s,id)
  if(fixedLesson(s.kind))return
  if(s.kind==='tf')return timingQuote(s,id)
@@ -228,6 +233,20 @@ export function enterLesson(key,entry,context,mode,id,scope){
    if(!key||linkFor(entry,id)!==key)return entry
    if(id===entry.kind+'Locate')return readings[entry.kind].lookup(entry)
    if(id===entry.kind+'Blind')return startContext(entry,3)
+   if(entry.kind==='hs'){
+     // The organ, trigram and weather boards ask about three different
+     // senses of 太阳. A visit to 六子 still shows its family rank.
+     if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),tab:1,lens:[2,4,3][entry.mode]}
+     if(key==='ev')return {...startEvidence(entry,1),field:4}
+     if(key==='ph')return startPhases(entry,1)
+     if(key==='mk')return changeKeys(startKeys(entry,2),'mkCase1')
+     if(key==='sp')return {...startSpatial(entry,0),route:Number(entry.mode===0&&entry.organ===1)}
+     if(key==='cx'){
+       if(entry.mode===0)return startContext(entry,1)
+       if(entry.mode===1)return {...startContext(entry),season:1,pulse:1}
+       // The cloud comparison continues in the essay for this row below.
+     }
+   }
    if(entry.kind==='ym'){
      // Keep the trial row on 阳明, even when the comparison is about
      // another passage (e.g. 咽干). Use the current board to pick a lens.
@@ -337,7 +356,7 @@ export function lessonArrival($,key,measure=false){
  if(!key)return
  if($('sixPanel').open)return panelArrival($,key)
  const menu=$('yiLessons').hidden?$('tabs'):$('yiLessons')
- const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]'):
+ const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]')||$('studyHeading'):
    menu.querySelector('[aria-pressed=true]')
  if(!current)return
  const label={ph:'时相辨析',gt:'开合枢'}[key]||sixLessons.find(([,k])=>k===key)?.[2]
@@ -397,7 +416,8 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
     <button type="button" class="phOpen cxEntry" id="${key}Transition">厥阴交接与厥热辨读 · 分清同见、先后与消长 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Bearing">太阴承载与四时辨读 · 分清藏纳、运化与季末 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Shaoyang">少阳窍位与脉文辨读 · 换表计数，分段看脉 →</button>
-    <button type="button" class="phOpen cxEntry" id="${key}Yangming">阳明燥湿与通降凉辨读 · 对读需讼，分看胃肠 →</button>`
+    <button type="button" class="phOpen cxEntry" id="${key}Yangming">阳明燥湿与通降凉辨读 · 对读需讼，分看胃肠 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Taiyang">太阳寒水与气化辨读 · 分栏读两腑，借云雨辨升降 →</button>`
  const preview=`${more}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>
