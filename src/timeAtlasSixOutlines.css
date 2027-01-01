@@ -3,7 +3,7 @@
 #screen .sixEntries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #screen .sixEntries .evOpen{grid-column:auto;padding-inline:2px}
 #screen .sixEntries .evOpen small{display:none}
-#sixEntries .sixOpen{grid-column:1/-1}
+.sixEntries .sixOpen,.sixEntries [data-six-sleep]{grid-column:1/-1}
 #screen .gtOpen,#olGates,#sixGates{border:1px solid #776441;color:var(--gold);background:#302e25;padding:8px 6px;min-height:39px;white-space:normal}
 #screen .gtOpen{width:100%}
 #screen .gtOpen:hover,#olGates:hover,#sixGates:hover{background:#484133}
@@ -46,6 +46,7 @@ small#sixArrival{margin-left:8px;white-space:nowrap;display:inline-block}
  .olFeedback,.sixReadRow{gap:7px}
  .sixReadRow{align-items:stretch;flex-direction:column}
  .sixReadLinks{grid-template-columns:1fr 1fr}
+ #sixSleep{grid-column:1/-1}
  #olNotice{font-size:12px}
  #sixRead{padding:9px 8px}
 }

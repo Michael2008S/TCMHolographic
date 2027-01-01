@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixSleep.test.mjs tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-sleep",
+        "name": "少阴寤寐辨读、晋与明夷、两处补文和八课联动",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "tests/timeAtlasSixSleep.test.mjs", "tests/six-story-replay.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-sleep*", "prompts/views/six-sleep*", "tests/six-sleep-*", "user_stories/six-sleep-*"],
+        "run": "node --test tests/timeAtlasSixSleep.test.mjs tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-timing",
         "name": "六经时相与方义、撤去依据重答与跨课回查",

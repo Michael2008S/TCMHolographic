@@ -1,7 +1,8 @@
 // Prompt: prompts/six-windows.prompt.md
 
 import {branches,hours,qi,setHour} from './timeAtlasCycles.js'
-import {cycle,hourAt,kin,stamp,rankMate,checkedPairings,months} from './timeAtlasYiModel.js'
+import {describe} from './timeAtlasYiLab.js'
+import {hex,cycle,hourAt,kin,stamp,rankMate,checkedPairings,months} from './timeAtlasYiModel.js'
 import {sixLessons,lessonButtons} from './timeAtlasSixEntries.js'
 import {sixSlots,windowColumns} from './timeAtlasSixWindowsData.js'
 
@@ -15,7 +16,7 @@ export const sixColumns=windowColumns.map(({branch,names})=>{
  return {branch,names,index,h,hour,gua:cycle[index],lines:stamp(index),match:names.includes(family)?family:null}
 })
 const find=branch=>sixColumns.find(c=>c.branch===branch)
-export const outlineContext={find,kin,hours,qi,rankMate,checkedPairings,months}
+export const outlineContext={find,kin,hours,qi,rankMate,checkedPairings,months,describe,hex}
 export function takeSixTime(time,branch){
  const target=find(branch)
  return !target||time.h===target.h?time.ms:setHour(time,target.h)
@@ -168,29 +169,25 @@ export function setupSixWindows($,take,scene){
    const target=carry?buttons[sixColumns.indexOf(selected)]:$(gridEntry)
    target.focus({preventScroll:true})
  }
+ // Use the same registry for day, study and Yi buttons.
+ const lessonEntry=d=>sixLessons.find(([suffix])=>d['six'+suffix]!=null)
  function open(trigger,time){
    if(panel.open)return
+   const d=trigger.dataset,target=lessonEntry(d)
    opener=trigger
    status.textContent=''
-   selected=find(trigger.dataset.phaseScale||trigger.dataset.sixOpen)||find(time.hour.label[0])
+   selected=find(d.phaseScale||d.sixOpen)||find(time.hour.label[0])
    carried=null
    pin=null
    masked=false
    lesson=null
    trail.length=0
    outline.replaceChildren()
-   const d=trigger.dataset
-   if(d.sixTiming!=null)return startReading(d.sixTiming,{key:'tf'})
-   if(d.sixSpatial!=null)return startReading(d.sixSpatial,{key:'sp'})
    if(d.sixContext!=null)return startReading(d.sixContext,
      {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
-   if(trigger.dataset.sixKeys!=null)return startReading(trigger.dataset.sixKeys,
-     {key:'mk',mode:+trigger.dataset.keysMode||0,scope:+trigger.dataset.keysScope||0})
-   if(trigger.dataset.sixPhases!=null)return startReading(trigger.dataset.sixPhases,
-     {key:'ph',mode:trigger.dataset.phaseScale!=null?2:0})
-   if(trigger.dataset.sixGates!=null)return startReading(trigger.dataset.sixGates,{key:'gt'})
-   if(trigger.dataset.sixEvidence!=null)return startReading(trigger.dataset.sixEvidence,{key:'ev'})
-   if(trigger.dataset.sixOutline!=null)return startReading(trigger.dataset.sixOutline,{key:'ol'})
+   if(d.sixKeys!=null)return startReading(d.sixKeys,{key:'mk',mode:+d.keysMode||0,scope:+d.keysScope||0})
+   if(d.sixPhases!=null)return startReading(d.sixPhases,{key:'ph',mode:d.phaseScale!=null?2:0})
+   if(target)return startReading(d['six'+target[0]],{key:target[1],scope:d.sleepFigure})
    showView(false)
    paint()
    panel.showModal()
@@ -208,7 +205,10 @@ export function setupSixWindows($,take,scene){
    }
    if(lesson&&fromGrid)return showGrid(false)
    spatial?.()
+   const sleep=lesson?.kind==='wm'
+   if(sleep)clearArrival()
    panel.close()
+   if(sleep)reader.lessonArrival($,'wm',$('studyOptions').contains(opener))
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
@@ -223,15 +223,18 @@ export function setupSixWindows($,take,scene){
      trail.push({lesson,id,scroll:panel.scrollTop})
      return displayLesson(reader.enterLesson(key,lesson,outlineContext,undefined,id))
    }
+   if(lesson.kind==='wm'&&lesson.mode===3&&/^(?:olGrid|olTime|olYi)$/.test(id))return
    if(id==='olGrid')return showGrid(true)
    const destinations={olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
    const study=id==='phMeasure'?[86,{tab:0,branch:+(lesson.branch==='子')}]:reader.studyLink(lesson,id)
-   if(study||Object.hasOwn(destinations,id)){
+   const figure=reader.sleepDestination(lesson,id,outlineContext)
+   if(study||figure||Object.hasOwn(destinations,id)){
+     if(lesson.kind==='wm')clearArrival()
      spatial()
      panel.close()
      const origin=lesson.kind
-     const options=study||(origin==='gt'?reader.gateDestination(lesson,masked):undefined)
-     const ready=take(study?'study':destinations[id],lesson.branch,lesson.name,options)
+     const options=study||figure||(origin==='gt'?reader.gateDestination(lesson,masked):undefined)
+     const ready=take(study?'study':figure?'figure':destinations[id],lesson.branch,lesson.name,options)
      if(study)Promise.resolve(ready).then(()=>{
        if(!panel.open&&$('screen').open&&!$('studyPlot').hidden&&$('studyChoose').value===String(study[0]))reader.lessonArrival($,origin,true)
      })
@@ -286,5 +289,5 @@ export function setupSixWindows($,take,scene){
    next.focus({preventScroll:true})
    next.click()
  })
- return {open}
+ return {open,accepts:d=>d.sixOpen!=null||!!lessonEntry(d)}
 }

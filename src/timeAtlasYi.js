@@ -125,6 +125,11 @@ export function setupYi($,render,jump){
    if(axis===0){s.section=0;s.gua=0;s.layer=3}
    else{s.section=4;s.axis=axis}
  }
+ function showReading({section,seq}){
+   s.section=section
+   if(section===5)s.track=change(s.track,'carry',seq)
+   else{s.gua=0;s.layer=3}
+ }
  function showDay(){
    s.section=2
    s.scale=0
@@ -137,5 +142,5 @@ export function setupYi($,render,jump){
    s.rule=options?.rule??0
    if(options)s.limb=options.limb
  }
- return {update,act,fromMotion,showDay,showFamily,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ return {update,act,fromMotion,showDay,showFamily,showReading,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

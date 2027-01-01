@@ -209,6 +209,7 @@ function takeSix(destination,branch,name,options){
  if(mode===7)ready=studyView.select(...options)
  else if(destination==='motion')motionView.example(false,options.motion)
  else if(destination==='family')yiView.showFamily(name,options)
+ else if(destination==='figure')yiView.showReading(options)
  else if(mode===6)yiView.showDay()
  else{feature='sense';layer='hour'}
  $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
@@ -270,7 +271,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null||d.sixContext!=null||d.sixSpatial!=null||d.sixTiming!=null){
+ if(sixView.accepts(d)){
    sixView.open(b,a)
    return
  }

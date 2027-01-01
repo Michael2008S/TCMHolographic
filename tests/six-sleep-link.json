@@ -1,0 +1,307 @@
+{
+  "entry_path": "prompts/six-sleep.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_text","span#wmBranch","=","丑"],
+          ["html_text","span#wmGua","=","临"],
+          ["html_exists","button#wmOutline"],
+          ["html_exists","button#wmGates"],
+          ["html_exists","button#wmTiming"],
+          ["html_exists","button#wmBlind"],
+          ["html_exists","button#olHour2"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmOutline",
+          "value": "wmOutline"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#wmHost","=","六经提纲"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmEvidence",
+          "value": "wmEvidence"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#wmHost","=","同症异机对读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmGates",
+          "value": "wmGates"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#wmHost","=","三阴三阳开合枢"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmPhases",
+          "value": "wmPhases"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#wmHost","=","六经时相辨析"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmKeys",
+          "value": "wmKeys"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text","span#wmHost","=","病机关键条件"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmContext",
+          "value": "wmContext"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text","span#wmHost","=","四时脉与方论异读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "spatial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmSpatial",
+          "value": "wmSpatial"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text","span#wmHost","=","六经三维辨读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "timing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmTiming",
+          "value": "wmTiming"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text","span#wmHost","=","六经时相与方义"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "blind",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmBlind",
+          "value": "wmBlind"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text","span#wmHost","=","四时脉与方论异读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "wmBack",
+          "value": "wmBack"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#wmHost","=","六经提纲"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "oltime",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#wmHost","=","时序藏象"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "tiger",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text","span#wmName","=","少阴"],
+          ["html_text","span#wmBranch","=","寅"],
+          ["html_text","span#wmGua","=","泰"],
+          ["html_exists","button#olGrid"],
+          ["html_exists","button#olYi"]
+        ]
+      }
+    },
+    {
+      "id": "olgrid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "tiger#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text","span#wmHost","=","六经时相对读"],
+          ["html_text","span#wmClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "olyi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "tiger#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "other": [
+          ["html_text","span#wmHost","=","十二消息"],
+          ["html_text","span#wmClock","=","04:00"]
+        ]
+      }
+    }
+  ]
+}

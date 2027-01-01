@@ -137,6 +137,7 @@ function practiceBoard(s){
    </div>
    ${button('Spatial','按本题的行与时辰看三维辨读')}
    ${button('Timing','按本题的行与时辰看时相与方义')}
+   ${button('Sleep','回查少阴寤寐辨读')}
    ${last?recap(cards,s.round):''}
    ${last?button('Again','再练本列'):button('Next','下一题')}`
 }

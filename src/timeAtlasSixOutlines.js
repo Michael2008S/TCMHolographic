@@ -15,6 +15,10 @@ import {contextHtml,contextFeedback} from './timeAtlasSixContextView.js'
 import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
 import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
 import {sixLessons} from './timeAtlasSixEntries.js'
+import {chapters} from './timeAtlasSixContextData.js'
+import {startSleep,changeSleep,sleepLookup} from './timeAtlasSixSleep.js'
+import {sleepHtml,sleepFeedback} from './timeAtlasSixSleepView.js'
+export {sleepDestination} from './timeAtlasSixSleep.js'
 import {changeTiming,startTiming,timingLink,timingEssay,timingQuote,locateTiming} from './timeAtlasSixTiming.js'
 import {timingHtml,timingFeedback} from './timeAtlasSixTimingView.js'
 export {bindSpatial} from './timeAtlasSixSpatialStage.js'
@@ -23,6 +27,7 @@ export {contextEntry} from './timeAtlasSixContextView.js'
 export {startEvidence,startGates,startPhases,startKeys,startContext,gateDestination}
 
 export function studyLink(s,id){
+ if(s.kind==='wm')return
  if(s.kind==='tf')return timingQuote(s,id)
  return s.kind==='cx'?contextStudyLink(s,id):keyStudyLink(s,id)
 }
@@ -44,6 +49,7 @@ export function startOutline(column,preferred){
    tab:0,clue:0,lens:0,extra:false,choice:null}
 }
 export function changeOutline(s,id,concealed=false){
+ if(s.kind==='wm')return changeSleep(s,id)
  if(s.kind==='tf')return changeTiming(s,id)
  if(s.kind==='sp')return changeSpatial(s,id,concealed===true)
  if(s.kind==='cx')return changeContext(s,id)
@@ -136,24 +142,36 @@ export const links={
  cxOutline:'ol',cxEvidence:'ev',cxGates:'gt',cxPhases:'ph',cxKeys:'mk',
  olSpatial:'sp',evSpatial:'sp',gtSpatial:'sp',phSpatial:'sp',mkSpatial:'sp',cxSpatial:'sp',
  spOutline:'ol',spEvidence:'ev',spGates:'gt',spPhases:'ph',spKeys:'mk',spContext:'cx',spBlind:'cx',spTrace:'ol',
+ wmBlind:'cx',wmLocate:'wm',
  tfTrace:'ph',tfEssay:'cx',tfBlind:'cx',tfLocate:'tf',
  mkTrace0:'ol',mkTrace1:'ol',mkTrace2:'ol'
 }
 for(const [suffix,key] of sixLessons){
- if(key==='tf')continue
- links[key+'Timing']='tf'
- links['tf'+suffix]=key
+ if(key!=='wm'){
+   links['wm'+suffix]=key
+   links[key+'Sleep']='wm'
+ }
+ if(key!=='tf'&&key!=='wm'){
+   links['tf'+suffix]=key
+   links[key+'Timing']='tf'
+ }
 }
 export function linkFor(s,id){
  if(typeof id!=='string')return
+ if(s.kind==='wm'||id.startsWith('wm')){
+   if(s.kind!=='wm'||!id.startsWith('wm'))return
+   if(s.mode===3)return id==='wmLocate'&&s.shown?'wm':undefined
+   return id!=='wmLocate'&&Object.hasOwn(links,id)?links[id]:undefined
+ }
  if(s.kind==='tf'||id.startsWith('tf')){
    if(s.kind==='tf'&&id.startsWith('tf')&&Object.hasOwn(links,id)&&timingLink(s,id))return links[id]
    return
  }
- if(links[id]==='tf'){
-   if(id!==lessonKey(s)+'Timing'||s.masked||s.kind==='ph'&&!readsHours(s))return
+ if(links[id]==='tf'||links[id]==='wm'){
+   const suffix=links[id]==='wm'?'Sleep':'Timing'
+   if(id!==lessonKey(s)+suffix||s.masked||s.kind==='ph'&&!readsHours(s))return
    if(s.kind==='cx'&&s.mode===3&&!traceQuestion(s))return
-   return 'tf'
+   return links[id]
  }
  if(id.startsWith('sp')!==(s.kind==='sp'))return
  if(id==='cxTrace')return traceQuestion(s)?.key
@@ -166,12 +184,22 @@ export function targetPassage(s,key,id){
  if(id==='cxTrace')return !!traceQuestion(s)
  // The material can differ from the trial row. In either direction
  // an explicit lesson link opens that row. Only Back restores a visit.
- if(s.kind==='sp'||key==='sp'||s.kind==='tf'||key==='tf')return !!key&&linkFor(s,id)===key
+ if(['sp','tf','wm'].includes(s.kind)||['sp','tf','wm'].includes(key))return !!key&&linkFor(s,id)===key
  if(id==='phContext')return true
  if(s.kind==='mk')return !!outlineTrace(s,id)
  return s.kind==='ph'&&s.clue!=null&&(key==='ol'||key==='ev'&&(s.clue===0||s.clue===2))
 }
 export function enterLesson(key,entry,context,mode,id,scope){
+ if(entry.kind==='wm'){
+   if(!key||linkFor(entry,id)!==key)return entry
+   if(id==='wmLocate')return sleepLookup(entry)
+   if(id==='wmBlind')return startContext(entry,3)
+   if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),clue:2}
+   if(key==='ev')return changeEvidence(startEvidence(entry,1),'evSource1')
+   if(key==='mk')return startKeys(entry,0,1)
+   if(key==='cx')return startContext(entry,2,{part:chapters.findIndex(ch=>ch.name===entry.name)})
+   if(key==='sp')return startSpatial(entry,2)
+ }
  if(entry.kind==='tf'){
    if(!key||linkFor(entry,id)!==key)return entry
    if(id==='tfLocate')return locateTiming(entry)
@@ -186,6 +214,10 @@ export function enterLesson(key,entry,context,mode,id,scope){
    const trace=spatialTrace(entry)
    if(!trace||key!=='ol')return entry
    return {...startOutline(context.find(entry.branch),trace.name),clue:trace.clue}
+ }
+ if(key==='wm'){
+   if(id&&linkFor(entry,id)!==key)return entry
+   return startSleep(traceQuestion(entry)?{branch:entry.column}:entry,scope)
  }
  if(key==='sp'||key==='tf'){
    if(id&&linkFor(entry,id)!==key)return entry
@@ -227,32 +259,39 @@ export function firstControl(s){
 }
 
 // Read the actual destination and wall clock. A preview may differ from both.
+const arrivalClock=key=>`钟表 <span id="${key}Clock" class="sixClock"></span>`
+function panelArrival($,key){
+ const grid=!$('sixBoard').hidden
+ const title=$(grid?'sixTitle':'olTitle')
+ title.querySelector('span').id=key+'Host'
+ const when=grid?$('sixWhen'):$('sixPanel').querySelector('.olWhen')||title
+ when.insertAdjacentHTML('beforeend',`<small id="sixArrival">${arrivalClock(key)}</small>`)
+ $(key+'Clock').textContent=$('hour').value
+}
 export function lessonArrival($,key,measure=false){
  if(!key)return
- const panel=$('sixPanel')
- const clock=`钟表 <span id="${key}Clock" class="sixClock"></span>`
- if(panel.open){
-   const grid=!$('sixBoard').hidden
-   const title=$(grid?'sixTitle':'olTitle')
-   title.querySelector('span').id=key+'Host'
-   const when=grid?$('sixWhen'):panel.querySelector('.olWhen')||title
-   when.insertAdjacentHTML('beforeend',`<small id="sixArrival">${clock}</small>`)
- }else{
-   const menu=$('yiLessons').hidden?$('tabs'):$('yiLessons')
-   const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]'):
-     menu.querySelector('[aria-pressed=true]')
-   if(!current)return
-   const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢',cx:'四时脉与方论异读',sp:'六经三维辨读',tf:'六经时相与方义'}[key]
-   $('trail').insertAdjacentHTML('beforebegin',
-     `<div id="sixArrival" role="status">${label} → <span id="${key}Host"></span>　${clock}</div>`)
-   $(key+'Host').textContent=current.textContent
- }
+ if($('sixPanel').open)return panelArrival($,key)
+ const menu=$('yiLessons').hidden?$('tabs'):$('yiLessons')
+ const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]'):
+   menu.querySelector('[aria-pressed=true]')
+ if(!current)return
+ const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢',cx:'四时脉与方论异读',sp:'六经三维辨读',tf:'六经时相与方义',wm:'少阴寤寐辨读'}[key]
+ $('trail').insertAdjacentHTML('beforebegin',
+   `<div id="sixArrival" role="status">${label} → <span id="${key}Host"></span>　${arrivalClock(key)}</div>`)
+ $(key+'Host').textContent=current.textContent
  $(key+'Clock').textContent=$('hour').value
 }
 
 export function lessonFeedback($,s,id,parent){
- if(s.kind==='tf')return timingFeedback($,s,id)
  const origin=links[id]||parent
+ if(s.kind==='wm'){
+   // The first reading may be drawn just before showModal(). Label
+   // its preview and the actual clock separately on every return.
+   if(s.mode!==3)panelArrival($,'wm')
+   return sleepFeedback($,s,id)
+ }
+ if(origin==='wm'&&(!id||links[id]==='wm'))lessonArrival($,origin)
+ if(s.kind==='tf')return timingFeedback($,s,id)
  if(origin==='tf'&&(!id||links[id]==='tf'))lessonArrival($,origin)
  if(s.kind==='sp')return spatialFeedback($,s,id)
  if(s.kind==='cx'){
@@ -282,16 +321,18 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
  const {find}=context
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
- const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课',sp:'返回三维辨读',tf:key==='tf'?'返回换例':'返回时相与方义'}[nested]||(compare?'返回提纲':'返回练习')):
+ const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课',sp:'返回三维辨读',wm:key==='wm'?'返回撤证题':'返回寤寐辨读',tf:key==='tf'?'返回换例':'返回时相与方义'}[nested]||(compare?'返回提纲':'返回练习')):
    fromGrid?(key==='ol'?'返回对读':'返回时相'):'返回原处'
- const more=key==='sp'||key==='tf'?'':`<button type="button" class="phOpen cxEntry" id="${key}Spatial">六经三维辨读 · 太阳头项与少阳口咽目 →</button>
-    <button type="button" class="phOpen cxEntry" id="${key}Timing">六经时相与方义 · 分清所列、推演与比方 →</button>`
+ const more=['sp','tf','wm'].includes(key)?'':`<button type="button" class="phOpen cxEntry" id="${key}Spatial">六经三维辨读 · 太阳头项与少阳口咽目 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Timing">六经时相与方义 · 分清所列、推演与比方 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Sleep">少阴寤寐辨读 · 想睡与睡着 →</button>`
  const preview=`${more}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>
      <button type="button" id="olTime">带到天人时序</button>
      <button type="button" id="olYi">带到医易同观</button>
     </div>`
+ if(key==='wm')return sleepHtml(s,c,back,preview,context)
  if(key==='tf')return timingHtml(s,c,back,preview)
  if(key==='sp')return spatialHtml(s,c,back,preview,masked)
  if(key==='cx')return contextHtml(s,c,back,preview)

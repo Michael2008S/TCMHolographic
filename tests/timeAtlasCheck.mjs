@@ -600,6 +600,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await checkSixTiming({p,ui,click,text,phone,shot})
  await click('#reset')
+ await checkSixSleep({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -1285,23 +1287,23 @@ async function checkGateMotion(p,panel){
 // Replay from the precise parent of each action. Read real controls including
 // the host clock and destination titles after leaving the reader.
 async function replaySixStories(ui,click,lesson){
- const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial',timing=lesson==='timing'
+ const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial',timing=lesson==='timing',sleep=lesson==='sleep'
  const panel=ui.locator('#sixPanel')
  const begin=async()=>{
    for(let n=0;n<3&&await panel.isVisible();n++){
-     await click('#sixPanel :is(#tfBack,#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
+     await click('#sixPanel :is(#wmBack,#tfBack,#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
    }
    // Some actions exit to the study room, where calendar controls
    // are hidden. Return through the same tab the learner would use.
-   if(await ui.locator('[data-mode="7"][aria-pressed=true]').count())await click('[data-mode="0"]')
+   if(await ui.locator('[data-mode="7"][aria-pressed=true],[data-mode="6"][aria-pressed=true]').count())await click('[data-mode="0"]')
    await click('#reset')
    await ui.locator('#hour').fill('02:18')
    await ui.locator('#hour').blur()
    await click('#sixEntries [data-six-outline]')
-   await click(timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
+   await click(sleep?'#olSleep':timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
  }
  let count=0
- const cases=timing?['layers','compare','withdraw','practice','link']:spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
+ const cases=sleep?['words','passages','figures','practice','link']:timing?['layers','compare','withdraw','practice','link']:spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
  for(const key of cases){
    const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
    const paths=new Map()
@@ -1358,6 +1360,42 @@ async function replaySixStories(ui,click,lesson){
        assert.equal(await ui.locator('.cxLens [aria-pressed=true]').innerText(),step.id==='summer'?'借时':'时相')
      }
      if(timing&&event?.target==='tfBlind')assert.equal(await ui.locator('#cxCol4').getAttribute('aria-pressed'),'true')
+     if(sleep){
+       const {mode,record,revealed,labels}=await panel.evaluate(el=>({
+         mode:el.querySelector('[id^=wmMode][aria-pressed=true]')?.id,
+         record:!!el.querySelector('#wmAsk1[aria-pressed=true]'),
+         revealed:!!el.querySelector('#wmResult'),
+         labels:[...el.querySelectorAll('[id^=wmAnswer],[id^=wmPick]')].map(b=>
+           b.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!b.disabled?b.innerText:null)
+       }))
+       if(mode){
+         const expected={
+           wmMode0:record?['未记结果','已经睡着','明确没睡','例记已遮']:['力度和宽窄','只有力度','只有宽窄','两项都遮'],
+           wmMode1:['烦与睡意同见','前情后接假设','尚缺依据'],
+           wmMode2:['借图讲寤','借图讲寐','只见卦形'],
+           wmMode3:revealed?[]:['支持','相反','不足']
+         }
+         assert.deepEqual(labels,expected[mode],key+' / '+step.id+' / 实际选项')
+         if(mode==='wmMode2'&&key==='figures'){
+           const expanded=['day','awake','night','asleep','gate-only'].includes(step.id)
+           if(expanded){
+             const hint=panel.locator('#wmGate small')
+             assert(await hint.isVisible())
+             assert.equal(await hint.innerText(),'少阴枢调节三阴的开合',step.id)
+           }else assert.doesNotMatch(await panel.locator('.wmLayers').textContent(),/少阴枢|调节三阴的开合/)
+         }
+       }
+     }
+     if(sleep&&key==='link'){
+       const target={outline:'ol',evidence:'ev',gates:'gt',phases:'ph',keys:'mk',context:'cx',spatial:'sp',timing:'tf',back:'ol'}[step.id]
+       if(target){
+         const read=k=>ui.locator('#'+target+k).innerText()
+         assert.deepEqual(await Promise.all(['Name','Branch','Gua'].map(read)),[step.id==='back'?'太阴':'少阴','丑','临'])
+       }
+       if(step.id==='blind')assert.equal(await ui.locator('#cxCol2').getAttribute('aria-pressed'),'true')
+       if(step.id==='back')assert(await ui.locator('#olSleep').evaluate(b=>b.matches(':focus')))
+       if(step.id==='olgrid')assert.match(await ui.locator('#sixWhen').innerText(),/^寅时/)
+     }
      if((timing||spatial||context||keys||phases)&&key==='link'){
        // A title and the unchanged clock alone cannot prove that the
        // intended row and branch crossed the lesson boundary.
@@ -1415,7 +1453,7 @@ async function replaySixStories(ui,click,lesson){
      }
    }
  }
- assert.equal(count,timing?227:spatial?161:context?237:keys?145:phases?142:107)
+ assert.equal(count,sleep?291:timing?227:spatial?161:context?237:keys?145:phases?142:107)
 }
 
 async function checkSixPhases({p,ui,click,text,phone,shot}){
@@ -1693,7 +1731,12 @@ async function checkSixKeys({p,ui,click,text,phone,shot}){
    const tops=buttons.map(b=>b.getBoundingClientRect().top)
    return [...new Set(tops)].map(top=>tops.filter(y=>y===top).length)
  })
- assert.deepEqual(rows,await p.evaluate(()=>innerWidth<=620)?[2,2,2,2]:[3,3,2])
+ const narrow=await p.evaluate(()=>innerWidth<=620)
+ assert.deepEqual(rows,narrow?[2,2,2,2,1]:[3,3,3])
+ assert.deepEqual(await panel.locator('.sixReadLinks button').evaluateAll(bs=>bs.map(b=>b.id)),
+   ['sixRead','sixEvidence','sixGates','sixPhases','sixKeys','sixContext','sixSpatial','sixTiming','sixSleep'])
+ const lastWidth=await panel.locator('#sixSleep').evaluate(b=>b.clientWidth/b.parentElement.clientWidth)
+ assert(narrow?lastWidth>.97:lastWidth>.28&&lastWidth<.34)
  await press('sixKeys','mkName2','olHour2','mkOutline','olTab1','olLens1')
  await check({olValue:'已遮住'})
  assert.equal(await panel.locator('.olPhaseEntry button').evaluateAll(buttons=>new Set(buttons.map(b=>b.offsetTop)).size),1)
@@ -2436,5 +2479,201 @@ async function checkSixTiming({p,ui,click,text,phone,shot}){
  assert.equal(await ui.locator('#date').inputValue(),date)
  assert(!await ui.locator('#versus').isVisible())
  await replaySixStories(ui,click,'timing')
+ await click('[data-mode="0"]')
+}
+
+async function checkSixSleep({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-sleep]',yi='#yiControls [data-six-sleep]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=async id=>assert(await ui.locator('#'+id).evaluate(el=>el.matches(':focus')),id+' 应恢复焦点')
+ const top=()=>panel.evaluate(el=>el.scrollTop)
+ const nothing=async pattern=>{
+   // Match even hidden content and attributes, excluding CSS selectors.
+   const html=await reader.evaluate(el=>[...el.childNodes].filter(n=>n.nodeName!=='STYLE').map(n=>n.outerHTML??n.textContent).join(''))
+   assert.doesNotMatch(html+await text('#sixAnnounce'),pattern)
+ }
+ const hour=()=>ui.locator('#hour').inputValue()
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('.wmLesson button,.wmCard,.wmTask p,#wmBack').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'寤寐课件不能截断文字')
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await ui.locator('#date').inputValue()
+ await click(entry)
+ await check({wmName:'少阴',wmBranch:'丑',wmGua:'临',wmWant:'但欲寐'})
+ await focused('wmMode0')
+ await press('wmIdea','wmAsk1','wmAnswer1')
+ await check({wmMark:'再想一想',wmWhy:'记了困意，没记结果。'})
+ await press('wmWord2','wmHide')
+ await nothing(/想睡而难入睡|但欲寐|我有些困|记了困意|wmIdea|wmWhy/)
+ await focused('wmNote0')
+ await press('wmNote2','wmAnswer2','olHour2')
+ await check({wmBranch:'寅',wmGua:'泰',wmMark:'答对了',wmWhy:'例记明确说没睡着。'})
+ assert.equal(await hour(),'02:18')
+ await press('wmMode1','wmPair1','wmAnswer1','wmPart2')
+ await nothing(/若小便色白|前面交代自利|wmWhy/)
+ await press('wmAnswer2')
+ await check({wmB:'口渴',wmMark:'答对了'})
+ await press('wmMode2','wmSwap','wmGate')
+ await check({wmFigure:'明夷',wmHigh:'坤',wmLow:'离',wmOrgan:'借肾讲收藏',wmGua:'泰'})
+ await nothing(/阳明合|少阴枢|调节三阴的开合/)
+ await press('wmGate')
+ await shot('six-sleep-figure-'+Number(phone))
+ if(phone){
+   // When the caption fits one line the card shrinks. Keep the
+   // entire horizon and sun inside its own button after a resize.
+   const original=p.viewportSize()
+   try{
+     for(const [width,height] of [[480,854],[568,320],[700,710]]){
+       await p.setViewportSize({width,height})
+       await check({wmFigure:'明夷',wmClock:'02:18'})
+       assert(await reader.locator('.wmSun').evaluate(svg=>{
+         const box=svg.getBoundingClientRect(),card=svg.closest('button').getBoundingClientRect()
+         return box.height>0&&box.top>=card.top&&box.bottom<=card.bottom&&box.left>=card.left&&box.right<=card.right
+       }),'日地示意须留在取象按钮内 '+width)
+     }
+   }finally{await p.setViewportSize(original)}
+ }
+ await press('wmImage')
+ await nothing(/借肾讲收藏|日入地中|少阴枢|调节三阴的开合|阳明合|wmWater|class="wmSun"/)
+ await press('wmAnswer2','wmImage','wmAnswer1')
+ await check({wmMark:'答对了',wmPivot:'少阴枢',wmJoin:'阳明合 → 太阴开'})
+ // Follow every new forward and reverse link. An explicit re-entry
+ // starts a new reading. Back restores both the parent page and focus.
+ for(const [suffix,key] of Object.entries({Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf'})){
+   const launch='wm'+suffix,back=key+'Sleep'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   assert.equal(await text('#'+key+'Name'),'少阴')
+   assert.equal(await text('#'+key+'Branch'),'寅')
+   if(key==='ol')assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+   if(key==='cx')assert.equal(await text('#cxPart'),'少阴')
+   if(key==='sp')assert.equal(await ui.locator('#spMode2').getAttribute('aria-pressed'),'true')
+   await press(back)
+   await check({wmMark:'未作答',wmBranch:'寅',wmRecord:'我有些困。'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({wmHost:'少阴寤寐辨读',wmClock:'02:18',wmFigure:'明夷',wmMark:'答对了'})
+ }
+ await press('wmBlind')
+ assert.equal(await ui.locator('#cxCol3').getAttribute('aria-pressed'),'true')
+ assert.equal(await reader.locator('#cxSleep').count(),0)
+ await press('cxCol1','cxGuess2','cxShow','cxSleep')
+ await check({wmBranch:'子',wmGua:'复'})
+ await escape()
+ await focused('cxSleep')
+ await escape()
+ await focused('wmBlind')
+ await press('wmMode3')
+ const visibleFocus=async id=>{
+   await focused(id)
+   assert(await panel.evaluate(el=>{
+     const box=el.querySelector(':focus').getBoundingClientRect()
+     const sticky=el.querySelector('.wmHead').getBoundingClientRect()
+     return box.top>=sticky.bottom-1&&box.bottom<=el.getBoundingClientRect().bottom+1
+   }),id+' 焦点不应被题头遮挡或落到面板外')
+ }
+ const nextQuestion=async(id,landscape)=>{
+   const original=p.viewportSize()
+   try{
+     if(phone&&landscape)await p.setViewportSize({width:568,height:320})
+     await p.keyboard.press('Tab')
+     await focused(id)
+     await p.keyboard.press('Enter')
+     await visibleFocus('wmHeading')
+     await p.keyboard.press('Tab')
+     await visibleFocus('wmPick0')
+   }finally{if(phone&&landscape)await p.setViewportSize(original)}
+ }
+ const answers=[[0,2],[1,1],[0,0],[2,2],[0,2],[0,2]]
+ const targets=[{wmRecord:'过了一会儿，我睡着了。'},{wmRecord:'到这时我一直没睡着。'},{wmB:'心烦'},
+   {wmC:'若小便色白'},{wmFigure:'明夷',wmOrgan:'借肾讲收藏'},{wmForce:'脉微',wmWidth:'脉细'}]
+ for(const [i,[a,b]] of answers.entries()){
+   const withdrawn=await text(i===2||i===5?'#wmLeft':'#wmRight')
+   await press('wmPick'+(i===0?1:a),'wmRemove')
+   await focused('wmPick0')
+   await nothing(/wmName|wmBranch|wmClock|wmResult|wmReason|wmScore|wmReveal|wmLocate|wmMark|wmFigure|olGrid|olHour0|泰卦/)
+   await nothing(new RegExp(withdrawn))
+   await press('wmPick'+b,'wmReveal')
+   await focused('wmLocate')
+   const choices=await text('#wmChoices')
+   if(!i)assert.equal(choices,'相反 → 不足')
+   if(i<5)assert.equal(await reader.locator('#wmScore').count(),0)
+   else await check({wmScore:'撤前 5/6 · 撤后 6/6'})
+   await press('wmLocate')
+   await check({...targets[i],wmHost:'少阴寤寐辨读',wmClock:'02:18',wmBranch:'寅'})
+   await escape()
+   await focused('wmLocate')
+   await check({wmCount:(i+1)+' / 6',wmChoices:choices})
+   if(i<5)await nextQuestion('wmNext',i===4)
+ }
+ await shot('six-sleep-practice-'+Number(phone))
+ await nextQuestion('wmAgain',true)
+ await check({wmCount:'1 / 6',wmStep:'撤前'})
+ await press('wmMode0')
+ await check({wmRecord:'到这时我一直没睡着。',wmMark:'未作答'})
+ await nothing(/但欲寐|wmChoices|wmResult|wmScore/)
+ await escape()
+ await reader.locator('#wmBack').waitFor({state:'detached'})
+ assert.equal(await text('#sixAnnounce'),'')
+ assert.equal(await ui.locator('#wmHost').count(),1,'直接返回也应给出落点')
+ await check({wmHost:'时序藏象',wmClock:'02:18'})
+ assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+ // Carry a drawing to the real lab, operate on it and return from
+ // the current figure. Only the explicit time exits may move the clock.
+ await click(entry)
+ await check({wmWant:'但欲寐',wmRecord:'我有些困。',wmBranch:'丑'})
+ await press('wmMode2','olHour2','wmLab')
+ await check({wmHost:'卦象推演',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/第 35 卦 · 晋.*上离下坤/)
+ await click('[data-yi=operation][data-n="0"]')
+ assert.match(await text('#yiTitle'),/第 36 卦 · 明夷.*上坤下离/)
+ await click(yi)
+ await check({wmFigure:'明夷',wmBranch:'丑'})
+ await press('olHour0','wmWater')
+ await check({wmHost:'心肾相交',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/心肾升降/)
+ assert.equal(await ui.locator('[data-yi=layer][data-n="3"]').getAttribute('aria-pressed'),'true')
+ await click(yi)
+ await press('olYi')
+ await check({wmHost:'十二消息',wmClock:'02:18'})
+ assert.match(await text('#yiTitle'),/丑时 · 临/)
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ assert.equal(await hour(),'04:18')
+ await click(yi)
+ await press('olHour0','wmBack')
+ await check({wmHost:'十二消息',wmClock:'04:18'})
+ assert.equal(await text('#diff'),diff)
+ await click(yi)
+ await press('olHour2','olYi')
+ await check({wmHost:'十二消息',wmClock:'04:18'})
+ assert.equal(await text('#diff'),diff)
+ await press('swap')
+ assert.equal(await hour(),'02:18')
+ await click(yi)
+ await press('olHour2','olTime')
+ await check({wmHost:'时序藏象',wmClock:'04:00'})
+ assert.equal(await ui.locator('#date').inputValue(),date)
+ assert(!await ui.locator('#versus').isVisible())
+ await press('sixOpen','sixPin','sixMask','sixSleep','olHour0','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'复',wmClock:'04:00'})
+ assert.match(await text('#sixPair'),/寅时 → 子时/)
+ await press('sixSleep','wmSpatial')
+ assert.equal(await reader.locator('#spScene').count(),0)
+ await press('spBack','wmBack')
+ await focused('sixSleep')
+ await press('sixClose')
+ await replaySixStories(ui,click,'sleep')
  await click('[data-mode="0"]')
 }
