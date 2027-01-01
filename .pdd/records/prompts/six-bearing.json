@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-bearing.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "1d1be00b8b7d99b4b43622a1064db171fca910f09e549992b3c9189669b57bab"
+    },
+    "contracts": {},
+    "prompt_sha256": "cbf3d7857211cb65cbc1a0fba60eb0978edca83c4cd8065466625635040eb6c5",
+    "scenarios": {
+      "tests/six-bearing-hours.json": "9cb02969862070638285b448810ce15e338e3738ce540ae5c08f6124bef06dc6",
+      "tests/six-bearing-link.json": "5c1341cd53b49421a5551a373c9dcad3f7ff23bb42a24bd7568b8676d80029a2",
+      "tests/six-bearing-practice.json": "5b314f527f64430952c93359bd431397090960f815d8509bdf721d6b6c67e396",
+      "tests/six-bearing-seasons.json": "0a8b9e64f241f4ab0dc504011997f04cf0f5f6e9177d001f873a67ef66eba5f1",
+      "tests/six-bearing-words.json": "dca463f1734c867777be70e6d92d6ce216e78f011d410c3cb80bab02931aed3e"
+    },
+    "stories": {
+      "user_stories/six-bearing-hours.md": "e315e83be97bb53b04d9ee2334626db644f2ab3fc33987f1af2974e7054feec4",
+      "user_stories/six-bearing-link.md": "a6043a4d73c12d25b1dd0a916a0c8e8af94e14ec45689e69daf629449399fff3",
+      "user_stories/six-bearing-practice.md": "d22d543cf02c6b1b2f1a931dceb75bfc22c9eaccec106aeca4186ddc40d0f5b2",
+      "user_stories/six-bearing-seasons.md": "6ef5de3f742bdbee103c2af2189b48417b7b562faa424b34891f8e05cd6b1c20",
+      "user_stories/six-bearing-words.md": "1f3eb613b28a1c871af9f6bf210d1664fe04c9a35e7db795046f13a956224867"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

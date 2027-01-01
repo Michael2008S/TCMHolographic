@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="950" viewBox="0 0 920 950" role="img"><title>Inputs, outputs and dependencies of prompts/six-bearing</title><style>.f10{fill:#0F172A}.f11{fill:#FFFFFF}.f12{fill:#A5B4C8}.f13{fill:#334155}.f14{fill:#F8FAFC}.f15{fill:#64748B}.f18{fill:#4338CA}.f19{fill:#0F172A}.f1c{fill:#475569}.f1d{fill:#475569}.f1e{fill:#F1F5F9}.f1f{fill:#334155}.f1g{fill:#FFFFFF}.s1a{stroke:#E2E8F0}.s1b{stroke:#CBD5E1}.s1d{stroke:#475569}@media (prefers-color-scheme:dark){.f10{fill:#262C36}.f11{fill:#F0F6FC}.f12{fill:#9DA7B3}.f13{fill:#C9D1D9}.f14{fill:#0D1117}.f15{fill:#8B949E}.f18{fill:#A5B4FC}.f19{fill:#F0F6FC}.f1c{fill:#9DA7B3}.f1d{fill:#9DA7B3}.f1e{fill:#1C2128}.f1f{fill:#C9D1D9}.f1g{fill:#161B22}.s1a{stroke:#30363D}.s1b{stroke:#3D444D}.s1d{stroke:#9DA7B3}}</style>
+<rect x="0.5" y="0.5" width="919" height="949" rx="12" class="f14 s1a"/>
+<rect x="296" y="23" width="328" height="910" rx="10" class="f10" opacity="0.07"/>
+<rect x="295" y="20" width="330" height="910" rx="10" class="f1g s1b"/>
+<path d="M295 56V30A10 10 0 0 1 305 20H615A10 10 0 0 1 625 30V56Z" class="f10"/>
+<line x1="295" y1="106" x2="625" y2="106" class="s1a"/>
+<line x1="295" y1="172" x2="625" y2="172" class="s1a"/>
+<line x1="295" y1="238" x2="625" y2="238" class="s1a"/>
+<line x1="295" y1="288" x2="625" y2="288" class="s1a"/>
+<line x1="295" y1="370" x2="625" y2="370" class="s1a"/>
+<line x1="295" y1="452" x2="625" y2="452" class="s1a"/>
+<line x1="295" y1="502" x2="625" y2="502" class="s1a"/>
+<line x1="295" y1="568" x2="625" y2="568" class="s1a"/>
+<line x1="295" y1="618" x2="625" y2="618" class="s1a"/>
+<line x1="295" y1="700" x2="625" y2="700" class="s1a"/>
+<line x1="295" y1="814" x2="625" y2="814" class="s1a"/>
+<line x1="295" y1="864" x2="625" y2="864" class="s1a"/>
+<rect x="180.2" y="462.77" width="58.8" height="26" rx="6" class="f1e s1b"/>
+<rect x="681" y="68" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="126" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="184.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="250" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="308.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="390.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="464" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="514.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="572.5" width="206" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="695" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="826" width="206" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="884" width="206" height="26" rx="6" class="f1g s1b"/>
+<g fill="none" stroke-width="1.5">
+<path d="M239 475.77C263 475.77 263 81 287 81M239 475.77C263 475.77 263 139 287 139M239 475.77C263 475.77 263 205 287 205M239 475.77C263 475.77 263 263 287 263M239 475.77C263 475.77 263 329 287 329M239 475.77C263 475.77 263 411 287 411M239 475.77C263 475.77 263 477 287 477M239 475.77C263 475.77 263 535 287 535M239 475.77C263 475.77 263 593 287 593M239 475.77C263 475.77 263 659 287 659M239 475.77C263 475.77 263 757 287 757M239 475.77C263 475.77 263 839 287 839M239 475.77C263 475.77 263 897 287 897M625 81H673M625 139H673M625 205H673M625 263H673M625 329H673M625 411H673M625 477H673M625 535H673M625 593H673M625 659C649 659 649 708 673 708M625 757C649 757 649 708 673 708M625 839H673M625 897H673" class="s1d"/>
+</g>
+<path d="M294 139l-8 -5v10zM294 205l-8 -5v10zM294 263l-8 -5v10zM294 329l-8 -5v10zM294 411l-8 -5v10zM294 477l-8 -5v10zM294 535l-8 -5v10zM294 593l-8 -5v10zM294 659l-8 -5v10zM294 757l-8 -5v10zM294 81l-8 -5v10zM294 839l-8 -5v10zM294 897l-8 -5v10zM680 139l-8 -5v10zM680 205l-8 -5v10zM680 263l-8 -5v10zM680 329l-8 -5v10zM680 411l-8 -5v10zM680 477l-8 -5v10zM680 535l-8 -5v10zM680 593l-8 -5v10zM680 708l-8 -5v10zM680 81l-8 -5v10zM680 839l-8 -5v10zM680 897l-8 -5v10z" class="f1d"/>
+<circle cx="239" cy="475.77" r="3" class="f1d"/>
+<circle cx="625" cy="81" r="3" class="f1d"/>
+<circle cx="625" cy="139" r="3" class="f1d"/>
+<circle cx="625" cy="205" r="3" class="f1d"/>
+<circle cx="625" cy="263" r="3" class="f1d"/>
+<circle cx="625" cy="329" r="3" class="f1d"/>
+<circle cx="625" cy="411" r="3" class="f1d"/>
+<circle cx="625" cy="477" r="3" class="f1d"/>
+<circle cx="625" cy="535" r="3" class="f1d"/>
+<circle cx="625" cy="593" r="3" class="f1d"/>
+<circle cx="625" cy="659" r="3" class="f1d"/>
+<circle cx="625" cy="757" r="3" class="f1d"/>
+<circle cx="625" cy="839" r="3" class="f1d"/>
+<circle cx="625" cy="897" r="3" class="f1d"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<g font-size="11.5" text-anchor="end" class="f12"><text x="609" y="43">13 controls</text></g>
+<g font-size="11" font-weight="700" class="f15"><text x="309" y="77.5">1</text><text x="309" y="127.5">2</text><text x="309" y="193.5">3</text><text x="309" y="259.5">4</text><text x="309" y="309.5">5</text><text x="309" y="391.5">6</text><text x="309" y="473.5">7</text><text x="309" y="523.5">8</text><text x="309" y="589.5">9</text><text x="309" y="639.5">10</text><text x="309" y="721.5">11</text><text x="309" y="835.5">12</text><text x="309" y="885.5">13</text></g>
+<g font-size="12.5" font-weight="700" class="f19"><text x="331" y="77.5">坤的两义、四时分配、时段与条件、撤去再答<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="127.5">五行的撤下或补回、后三行的换词或还原<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="193.5">讲者取象、还原五项、送卦去推演<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="259.5">季末整月、各十八日、长夏<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyRule0,</tspan></text><text x="331" y="309.5">辰、未、戌、丑，倒数第十九日、倒数第十八日，</text><text x="331" y="325.5">核对脾土配时<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyMonth0,</tspan></text><text x="331" y="391.5">查甲、查乙、查丙，撤去或补回三张卡，脉法旁证</text><text x="331" y="473.5">小问按各页顺序作答<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyAnswer0,</tspan></text><text x="331" y="523.5">支持、相反、不足、撤去一份、揭晓<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="589.5">下一题、再练、本题回查<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyNext,</tspan></text><text x="331" y="639.5">六经提纲、同症异机对读、三阴三阳开合枢、六经</text><text x="331" y="655.5">时相辨析、病机关键条件<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyOutline,</tspan></text><text x="331" y="721.5">四时脉与方论异读、六经三维辨读、六经时相与方</text><text x="331" y="737.5">义、少阴寤寐辨读、厥阴交接与厥热辨读、按本列</text><text x="331" y="753.5">盲练<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#tyContext,</tspan></text><text x="331" y="835.5">亥、子、丑<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olHour0,</tspan></text><text x="331" y="885.5">看时相对读、带到天人时序、带到医易同观、返回</text></g>
+<g font-size="12" class="f15"><text x="331" y="407.5">·<tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" class="f1c"> button#tyAsk0, button#tyAsk2,</tspan></text><text x="331" y="901.5">·<tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" class="f1c"> button#olGrid, button#olTime,</tspan></text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f18"><text x="180.2" y="43">INPUTS</text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f1f"><text x="681" y="43">OUTPUTS</text></g>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">
+<g font-size="13.5" font-weight="700" class="f11"><text x="311" y="43">prompts/six-bearing</text></g>
+<g font-size="11" class="f1c"><text x="331" y="93.5">button#tyMode0, button#tyMode3</text><text x="331" y="143.5">button#tyItem0, button#tyItem4,</text><text x="331" y="159.5">button#tySwap2, button#tySwap4</text><text x="331" y="209.5">button#tyImage, button#tyReset,</text><text x="331" y="225.5">button#tyLab</text><text x="331" y="275.5">button#tyRule2</text><text x="331" y="341.5">button#tyMonth3, button#tyDay0,</text><text x="331" y="357.5">button#tyDay1, button#tyScale</text><text x="331" y="423.5">button#tyCard0, button#tyCard2,</text><text x="331" y="439.5">button#tyPulse</text><text x="331" y="489.5">button#tyAnswer3</text><text x="331" y="539.5">button#tyPick0, button#tyPick2,</text><text x="331" y="555.5">button#tyRemove, button#tyReveal</text><text x="331" y="605.5">button#tyAgain, button#tyLocate</text><text x="331" y="671.5">button#tyEvidence, button#tyGates,</text><text x="331" y="687.5">button#tyPhases, button#tyKeys</text><text x="331" y="769.5">button#tySpatial, button#tyTiming,</text><text x="331" y="785.5">button#tySleep, button#tyTransition,</text><text x="331" y="801.5">button#tyBlind</text><text x="331" y="851.5">button#olHour2</text><text x="331" y="917.5">button#olYi, button#tyBack</text></g>
+<g font-size="11.5" class="f13"><text x="191.2" y="479.77">click</text><text x="692" y="85">state.mode</text><text x="692" y="143">state.items, state.swaps</text><text x="692" y="201.5">state.image, state.items,</text><text x="692" y="216.5">state.swaps, state.view</text><text x="692" y="267">state.rule</text><text x="692" y="325.5">state.month,</text><text x="692" y="340.5">state.day, state.view</text><text x="692" y="407.5">state.ask, state.cards,</text><text x="692" y="422.5">state.pulse</text><text x="692" y="481">state.answer</text><text x="692" y="531.5">state.pick, state.first,</text><text x="692" y="546.5">state.shown</text><text x="692" y="589.5">state.at, state.round,</text><text x="692" y="604.5">state.view</text><text x="692" y="712">state.view</text><text x="692" y="843">state.branch</text><text x="692" y="901">state.view, state.clock</text></g>
+</g>
+</svg>

@@ -23,6 +23,7 @@ export const recheckStyle=`
 .wmQuiz b,.wmTask h3,.wmResultCard>span,.wmResultCard p:first-child span{color:var(--gold);font-size:18px}
 .wmQuiz .wmBar>span,.wmTask .wmBar span:last-child,.wmMore b{color:var(--sea)}
 .wmTask h3,.wmQuiz p span{scroll-margin-top:92px}
+@media(min-width:701px){.wmLinks button:last-child:nth-child(3n+1){grid-column:1/-1}}
 .wmMore{border-top:1px solid #395658;margin-top:4px;padding-top:12px}
 .wmTask,.wmResultCard{padding:16px;gap:14px}
 .wmTask p{display:flex;align-items:center;gap:16px;border-top:1px solid #395958;padding-top:10px;font-size:17px}
@@ -31,7 +32,7 @@ export const recheckStyle=`
 .wmTask~button,.wmResultCard+.wmPair button:last-child{background:#234d47;color:#b5f6e1;border-color:#73bfa9}
 @media(max-width:700px){
  .wmLinks,.wmN4{grid-template-columns:repeat(2,minmax(0,1fr))}
- .wmLinks button:last-child{grid-column:1/-1}
+ .wmLinks button:last-child:nth-child(odd){grid-column:1/-1}
  .wmBar .wmN2{width:100%}
  .wmLesson .wmRow button{font-size:14px;padding-inline:4px}
 }

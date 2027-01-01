@@ -302,7 +302,8 @@ function axes(s,axisControls){
 // a season's last month and the first month of the following season.
 function figureLink(name){
  if(name==='晋'||name==='明夷')return figureButton('wm',name)
- return cycle.indexOf(name)%3>0?figureButton('jt',name):''
+ const season=cycle.indexOf(name)%3>0?figureButton('jt',name):''
+ return name==='坤'?season+figureButton('ty',name):season
 }
 function lab(s){
  const {trail,cursor}=s.track,last=trail.length-1

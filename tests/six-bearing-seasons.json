@@ -1,0 +1,317 @@
+{
+  "entry_path": "prompts/six-bearing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "whole": [
+          ["html_exists", "button#tyMode1"]
+        ]
+      }
+    },
+    {
+      "id": "month",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMode1",
+          "value": "tyMode1"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text", "span#tyPeriod", "=", "辰 · 春末三月"],
+          ["html_text", "span#tyPoint", "=", "倒数第十九日"],
+          ["html_text", "span#tyRange", "=", "四季各取末月"],
+          ["html_count", "span#tyTotal", "=", 0],
+          ["html_text", "span#tyQuestion", "=", "按这种取法，试点落在所取时段内吗？"],
+          ["html_count", "span#tyWord2", "=", 0],
+          ["html_count", "button#tyAnswer3", "=", 0],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "within",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "month#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer0",
+          "value": "tyAnswer0"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "两个试点都在季末那个月。"]
+        ]
+      }
+    },
+    {
+      "id": "end",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "within#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyRule1",
+          "value": "tyRule1"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyPeriod", "=", "辰 · 春末三月"],
+          ["html_text", "span#tyPoint", "=", "倒数第十九日"],
+          ["html_text", "span#tyRange", "=", "各季末十八日"],
+          ["html_text", "span#tyTotal", "=", "4 × 18 = 72 日"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "outside",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "end#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer1",
+          "value": "tyAnswer1"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "倒数第十九日比范围早一天。"]
+        ]
+      }
+    },
+    {
+      "id": "edge",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "outside#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyDay1",
+          "value": "tyDay1"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyPoint", "=", "倒数第十八日"],
+          ["html_text", "span#tyTotal", "=", "4 × 18 = 72 日"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "inside",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "edge#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer0",
+          "value": "tyAnswer0"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "倒数第十八日正是起点。"]
+        ]
+      }
+    },
+    {
+      "id": "summer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "inside#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMonth1",
+          "value": "tyMonth1"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyPeriod", "=", "未 · 夏末六月"],
+          ["html_text", "span#tyPoint", "=", "倒数第十八日"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "summer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMonth2",
+          "value": "tyMonth2"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyPeriod", "=", "戌 · 秋末九月"],
+          ["html_text", "span#tyRange", "=", "各季末十八日"]
+        ]
+      }
+    },
+    {
+      "id": "winter",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMonth3",
+          "value": "tyMonth3"
+        }
+      },
+      "checks": {
+        "boundary": [
+          ["html_text", "span#tyPeriod", "=", "丑 · 冬末十二月"],
+          ["html_text", "span#tyTotal", "=", "4 × 18 = 72 日"],
+          ["html_text", "span#tyPoint", "=", "倒数第十八日"]
+        ]
+      }
+    },
+    {
+      "id": "fifth",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "winter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyRule2",
+          "value": "tyRule2"
+        }
+      },
+      "checks": {
+        "fifth": [
+          ["html_text", "span#tyPeriod", "=", "丑 · 冬末十二月"],
+          ["html_text", "span#tyPoint", "=", "倒数第十八日"],
+          ["html_text", "span#tyRange", "=", "春 · 夏 · 长夏 · 秋 · 冬"],
+          ["html_count", "span#tyTotal", "=", 0],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fifth#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer0",
+          "value": "tyAnswer0"
+        }
+      },
+      "checks": {
+        "fifth": [
+          ["html_text", "span#tyMark", "=", "再想一想"],
+          ["html_text", "span#tyWhy", "=", "五时并列，没有给出长夏的起止日。"]
+        ]
+      }
+    },
+    {
+      "id": "unsure",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer2",
+          "value": "tyAnswer2"
+        }
+      },
+      "checks": {
+        "fifth": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "五时并列，没有给出长夏的起止日。"]
+        ]
+      }
+    },
+    {
+      "id": "dial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unsure#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyScale",
+          "value": "tyScale"
+        }
+      },
+      "checks": {
+        "scale": [
+          ["html_text", "span#tyHost", "=", "脾土配时"],
+          ["html_text", "span#tyClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "blind",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "winter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyBlind",
+          "value": "tyBlind"
+        }
+      },
+      "checks": {
+        "scale": [
+          ["html_text", "span#tyHost", "=", "四时脉与方论异读"],
+          ["html_text", "span#tyClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

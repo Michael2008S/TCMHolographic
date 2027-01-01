@@ -1,0 +1,382 @@
+{
+  "entry_path": "prompts/six-bearing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "closed": [
+          ["html_exists", "button#tyMode3"]
+        ]
+      }
+    },
+    {
+      "id": "begin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMode3",
+          "value": "tyMode3"
+        }
+      },
+      "checks": {
+        "closed": [
+          ["html_text", "span#tyCount", "=", "1 / 6"],
+          ["html_text", "span#tyStep", "=", "撤前"],
+          ["html_text", "span#tyTask", "=", "这项在讲者的承载一组。"],
+          ["html_text", "span#tyLeft", "=", "这一项写吃不下。"],
+          ["html_text", "span#tyRight", "=", "讲者把吃不下归入承载。"],
+          ["html_count", "button#tyRemove", "=", 0],
+          ["html_exists", "button#tyPick0"],
+          ["html_exists", "button#tyPick1"],
+          ["html_exists", "button#tyPick2"],
+          ["html_count", "span#tyResult", "=", 0],
+          ["html_count", "span#tyChoices", "=", 0],
+          ["html_count", "span#tyReason", "=", 0],
+          ["html_count", "span#tyScore", "=", 0],
+          ["html_count", "button#tyReveal", "=", 0],
+          ["html_count", "button#tyLocate", "=", 0],
+          ["html_count", "button#tyNext", "=", 0],
+          ["html_count", "span#tyClock", "=", 0],
+          ["html_count", "span#tyBranch", "=", 0],
+          ["html_count", "span#tyWord0", "=", 0],
+          ["html_count", "span#tyQuestion", "=", 0],
+          ["html_count", "button#tyBlind", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#tyTransition", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "try",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "begin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPick1",
+          "value": "tyPick1"
+        }
+      },
+      "checks": {
+        "closed": [
+          ["html_exists", "button#tyRemove"],
+          ["html_count", "span#tyResult", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "correct",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "try#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPick0",
+          "value": "tyPick0"
+        }
+      },
+      "checks": {
+        "closed": [
+          ["html_exists", "button#tyRemove"],
+          ["html_count", "button#tyReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "take",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "correct#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyRemove",
+          "value": "tyRemove"
+        }
+      },
+      "checks": {
+        "closed": [
+          ["html_text", "span#tyStep", "=", "撤后"],
+          ["html_text", "span#tyLeft", "=", "这一项写吃不下。"],
+          ["html_count", "span#tyRight", "=", 0],
+          ["html_count", "button#tyRemove", "=", 0],
+          ["html_count", "span#tyResult", "=", 0],
+          ["html_count", "span#tyChoices", "=", 0],
+          ["html_count", "span#tyReason", "=", 0],
+          ["html_count", "span#tyScore", "=", 0],
+          ["html_count", "button#tyReveal", "=", 0],
+          ["html_count", "button#tyLocate", "=", 0],
+          ["html_count", "button#tyNext", "=", 0],
+          ["html_count", "span#tyClock", "=", 0],
+          ["html_count", "span#tyBranch", "=", 0],
+          ["html_count", "span#tyWord0", "=", 0],
+          ["html_count", "span#tyQuestion", "=", 0],
+          ["html_count", "button#tyBlind", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#tyTransition", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "take#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPick2",
+          "value": "tyPick2"
+        }
+      },
+      "checks": {
+        "reveal": [
+          ["html_exists", "button#tyReveal"],
+          ["html_count", "span#tyResult", "=", 0],
+          ["html_count", "button#tyLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyReveal",
+          "value": "tyReveal"
+        }
+      },
+      "checks": {
+        "reveal": [
+          ["html_text", "span#tyResult", "=", "支持 → 不足"],
+          ["html_text", "span#tyChoices", "=", "支持 → 不足"],
+          ["html_text", "span#tyReason", "=", "留下的是材料，分组的解释已撤。"],
+          ["html_count", "span#tyScore", "=", 0],
+          ["html_count", "button#tyPick0", "=", 0],
+          ["html_count", "button#tyReveal", "=", 0],
+          ["html_exists", "button#tyNext"],
+          ["html_exists", "button#tyLocate"]
+        ]
+      }
+    },
+    {
+      "id": "look",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyLocate",
+          "value": "tyLocate"
+        }
+      },
+      "checks": {
+        "reveal": [
+          ["html_text", "span#tyHost", "=", "太阴承载与四时辨读"],
+          ["html_text", "span#tyClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyNext",
+          "value": "tyNext"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_text", "span#tyCount", "=", "2 / 6"],
+          ["html_text", "span#tyStep", "=", "撤前"],
+          ["html_text", "span#tyTask", "=", "这次下利明写为自行发生。"],
+          ["html_text", "span#tyLeft", "=", "明确否认自行发生，另记诱因。"],
+          ["html_text", "span#tyRight", "=", "旁边还记了腹满。"],
+          ["html_count", "span#tyResult", "=", 0],
+          ["html_count", "span#tyChoices", "=", 0],
+          ["html_count", "span#tyReason", "=", 0],
+          ["html_count", "span#tyScore", "=", 0],
+          ["html_count", "button#tyReveal", "=", 0],
+          ["html_count", "button#tyLocate", "=", 0],
+          ["html_count", "button#tyNext", "=", 0],
+          ["html_count", "span#tyClock", "=", 0],
+          ["html_count", "span#tyBranch", "=", 0],
+          ["html_count", "span#tyWord0", "=", 0],
+          ["html_count", "span#tyQuestion", "=", 0],
+          ["html_count", "button#tyBlind", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#tyTransition", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "counter",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPick1",
+          "value": "tyPick1"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_exists", "button#tyRemove"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "counter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyRemove",
+          "value": "tyRemove"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_text", "span#tyLeft", "=", "明确否认自行发生，另记诱因。"],
+          ["html_count", "span#tyRight", "=", 0],
+          ["html_text", "span#tyStep", "=", "撤后"],
+          ["html_count", "button#tyReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPick1",
+          "value": "tyPick1"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_exists", "button#tyReveal"]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "still#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyReveal",
+          "value": "tyReveal"
+        }
+      },
+      "checks": {
+        "next": [
+          ["html_text", "span#tyResult", "=", "相反 → 相反"],
+          ["html_text", "span#tyChoices", "=", "相反 → 相反"],
+          ["html_text", "span#tyReason", "=", "否认自行发生的材料仍在。"],
+          ["html_count", "span#tyScore", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "exit",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMode0",
+          "value": "tyMode0"
+        }
+      },
+      "checks": {
+        "finish": [
+          ["html_text", "span#tyFigure", "=", "坤"],
+          ["html_count", "span#tyCount", "=", 0],
+          ["html_count", "span#tyResult", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "exit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMode3",
+          "value": "tyMode3"
+        }
+      },
+      "checks": {
+        "finish": [
+          ["html_text", "span#tyCount", "=", "1 / 6"],
+          ["html_text", "span#tyStep", "=", "撤前"],
+          ["html_text", "span#tyTask", "=", "这项在讲者的承载一组。"],
+          ["html_text", "span#tyLeft", "=", "这一项写吃不下。"],
+          ["html_text", "span#tyRight", "=", "讲者把吃不下归入承载。"],
+          ["html_count", "button#tyRemove", "=", 0],
+          ["html_exists", "button#tyPick0"],
+          ["html_exists", "button#tyPick1"],
+          ["html_exists", "button#tyPick2"],
+          ["html_count", "span#tyResult", "=", 0],
+          ["html_count", "span#tyChoices", "=", 0],
+          ["html_count", "span#tyReason", "=", 0],
+          ["html_count", "span#tyScore", "=", 0],
+          ["html_count", "button#tyReveal", "=", 0],
+          ["html_count", "button#tyLocate", "=", 0],
+          ["html_count", "button#tyNext", "=", 0],
+          ["html_count", "span#tyClock", "=", 0],
+          ["html_count", "span#tyBranch", "=", 0],
+          ["html_count", "span#tyWord0", "=", 0],
+          ["html_count", "span#tyQuestion", "=", 0],
+          ["html_count", "button#tyBlind", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#tyTransition", "=", 0]
+        ]
+      }
+    }
+  ]
+}

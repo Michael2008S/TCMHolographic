@@ -1,0 +1,327 @@
+{
+  "entry_path": "prompts/six-bearing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "list": [
+          ["html_exists", "button#tyMode2"]
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyMode2",
+          "value": "tyMode2"
+        }
+      },
+      "checks": {
+        "list": [
+          ["html_text", "span#tyQuestion", "=", "甲卡的材料从哪里来？"],
+          ["html_text", "span#tyA", "=", "亥 · 子 · 丑"],
+          ["html_text", "span#tyB", "=", "巳 · 午 · 未"],
+          ["html_text", "span#tyC", "=", "剧烈活动或烦劳"],
+          ["html_text", "span#tyPair", "=", "丑 → 未"],
+          ["html_count", "span#tyNote", "=", 0],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "listed",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "list#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer0",
+          "value": "tyAnswer0"
+        }
+      },
+      "checks": {
+        "list": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "甲列的是欲解时的三支。"]
+        ]
+      }
+    },
+    {
+      "id": "ask-b",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "listed#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAsk1",
+          "value": "tyAsk1"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text", "span#tyQuestion", "=", "乙卡的材料从哪里来？"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "turn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ask-b#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer1",
+          "value": "tyAnswer1"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "从所列各支走半圈才得到乙。"]
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "turn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text", "span#tyBranch", "=", "子"],
+          ["html_text", "span#tyPair", "=", "子 → 午"],
+          ["html_text", "span#tyGua", "=", "复"],
+          ["html_text", "span#tyMark", "=", "答对了"]
+        ]
+      }
+    },
+    {
+      "id": "no-a",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "midnight#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyCard0",
+          "value": "tyCard0"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_count", "span#tyA", "=", 0],
+          ["html_count", "span#tyB", "=", 0],
+          ["html_count", "span#tyPair", "=", 0],
+          ["html_text", "span#tyC", "=", "剧烈活动或烦劳"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "note",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-a#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyPulse",
+          "value": "tyPulse"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_count", "span#tyA", "=", 0],
+          ["html_count", "span#tyB", "=", 0],
+          ["html_text", "span#tyC", "=", "剧烈活动或烦劳"],
+          ["html_count", "span#tyPair", "=", 0],
+          ["html_text", "span#tyNote", "=", "另段用五月和十一月对读趋表与趋里。"]
+        ]
+      }
+    },
+    {
+      "id": "no-rule",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "note#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer3",
+          "value": "tyAnswer3"
+        }
+      },
+      "checks": {
+        "opposite": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "缺了所查材料，别的卡和旁证不能代填。"]
+        ]
+      }
+    },
+    {
+      "id": "ask-c",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-rule#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAsk2",
+          "value": "tyAsk2"
+        }
+      },
+      "checks": {
+        "event": [
+          ["html_text", "span#tyQuestion", "=", "丙卡的材料从哪里来？"],
+          ["html_text", "span#tyC", "=", "剧烈活动或烦劳"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "example",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ask-c#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAnswer2",
+          "value": "tyAnswer2"
+        }
+      },
+      "checks": {
+        "event": [
+          ["html_text", "span#tyMark", "=", "答对了"],
+          ["html_text", "span#tyWhy", "=", "这是一种情形，未写发生时刻。"]
+        ]
+      }
+    },
+    {
+      "id": "no-c",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "example#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyCard2",
+          "value": "tyCard2"
+        }
+      },
+      "checks": {
+        "event": [
+          ["html_count", "span#tyC", "=", 0],
+          ["html_count", "span#tyPair", "=", 0],
+          ["html_text", "span#tyNote", "=", "另段用五月和十一月对读趋表与趋里。"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-c#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyCard0",
+          "value": "tyCard0"
+        }
+      },
+      "checks": {
+        "event": [
+          ["html_text", "span#tyA", "=", "亥 · 子 · 丑"],
+          ["html_text", "span#tyB", "=", "巳 · 午 · 未"],
+          ["html_count", "span#tyC", "=", 0],
+          ["html_text", "span#tyPair", "=", "子 → 午"],
+          ["html_text", "span#tyNote", "=", "另段用五月和十一月对读趋表与趋里。"]
+        ]
+      }
+    },
+    {
+      "id": "no-b",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyCard1",
+          "value": "tyCard1"
+        }
+      },
+      "checks": {
+        "independent": [
+          ["html_text", "span#tyA", "=", "亥 · 子 · 丑"],
+          ["html_count", "span#tyB", "=", 0],
+          ["html_count", "span#tyC", "=", 0],
+          ["html_count", "span#tyPair", "=", 0],
+          ["html_text", "span#tyNote", "=", "另段用五月和十一月对读趋表与趋里。"],
+          ["html_text", "span#tyMark", "=", "未作答"],
+          ["html_count", "span#tyWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "ask-a",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-b#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tyAsk0",
+          "value": "tyAsk0"
+        }
+      },
+      "checks": {
+        "independent": [
+          ["html_text", "span#tyQuestion", "=", "甲卡的材料从哪里来？"],
+          ["html_text", "span#tyA", "=", "亥 · 子 · 丑"],
+          ["html_count", "span#tyB", "=", 0]
+        ]
+      }
+    }
+  ]
+}

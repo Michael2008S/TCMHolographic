@@ -6,7 +6,8 @@ export const sixLessons=[
  ['Outline','ol','六经提纲'],['Evidence','ev','同症异机对读'],['Gates','gt','三阴三阳开合枢'],
  ['Phases','ph','六经时相辨析'],['Keys','mk','病机关键条件'],['Context','cx','四时脉与方论异读'],
  ['Spatial','sp','六经三维辨读'],['Timing','tf','六经时相与方义'],
- ['Sleep','wm','少阴寤寐辨读','少阴'],['Transition','jt','厥阴交接与厥热辨读','厥阴']
+ ['Sleep','wm','少阴寤寐辨读','少阴'],['Transition','jt','厥阴交接与厥热辨读','厥阴'],
+ ['Bearing','ty','太阴承载与四时辨读','太阴']
 ]
 function lessonButton([suffix,key,label,fixed],name,text,figure){
  const id=suffix.toLowerCase()

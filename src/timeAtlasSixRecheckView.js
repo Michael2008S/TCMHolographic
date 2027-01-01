@@ -36,7 +36,7 @@ function practise(s,exercises,{button,value,choices}){
    <div class="wmPair">${button('Locate','本题回查')}${last?button('Again','再练'):button('Next','下一题')}</div>`
 }
 
-// One frame for both fixed-name lessons. In practice the reading is not
+// One frame for the fixed-name lessons. In practice the reading is not
 // constructed at all. Only visible values can reach the live region.
 export function recheckHtml(s,c,back,preview,{modes,exercises,style,notice,reading}){
  const ui=controls(s.kind),{button,choices,value}=ui

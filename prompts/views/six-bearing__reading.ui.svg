@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1104" viewBox="0 0 768 1104">
+ <title>太阴承载与四时辨读 · 坤的两义</title>
+ <desc>试读丑时临卦，旁读六道断爻的坤卦。分组由讲者取象给出。读者可以换词、撤下原项，再判断哪一路仍有依据。</desc>
+ <defs>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#123634"/><stop offset="1" stop-color="#071c20"/></linearGradient>
+  <path id="yin" d="M0 0h40m14 0h40" stroke="#b1ead7" stroke-width="8"/>
+  <style>
+   .h{font-size:28px;fill:#f6d695;font-weight:600}
+   .q{font-size:18px;fill:#f6d695;font-weight:600}
+   .b{font-size:15px;fill:#e3f0eb}
+   .sel{font-size:15px;fill:#b0f4dc;font-weight:600}
+   .note{font-size:14px;fill:#b4d4c9}
+   .card{fill:#0e2b2c;stroke:#39615b}
+   .btn{fill:#143735;stroke:#476864}
+   .on{fill:#1f5046;stroke:#8dd4b7}
+  </style>
+ </defs>
+ <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="768" height="1104" rx="20" fill="url(#night)"/>
+  <g aria-label="课窗与试读">
+   <text x="24" y="44" class="h">太阴承载与四时辨读</text>
+   <text x="310" y="42" class="note">太阴 · 试读丑时 · 临卦　钟表 02:18</text>
+   <rect x="616" y="16" width="128" height="36" rx="9" class="btn"/><text x="680" y="40" class="b" text-anchor="middle">返回提纲</text>
+   <rect x="24" y="76" width="174" height="36" rx="9" class="on"/><text x="111" y="100" class="sel" text-anchor="middle">坤的两义</text>
+   <rect x="206" y="76" width="174" height="36" rx="9" class="btn"/><text x="293" y="100" class="b" text-anchor="middle">四时分配</text>
+   <rect x="388" y="76" width="174" height="36" rx="9" class="btn"/><text x="475" y="100" class="b" text-anchor="middle">时段与条件</text>
+   <rect x="570" y="76" width="174" height="36" rx="9" class="btn"/><text x="657" y="100" class="b" text-anchor="middle">撤去再答</text>
+  </g>
+  <g aria-label="坤卦与取象">
+   <rect x="24" y="128" width="720" height="200" class="card" rx="16"/>
+   <text x="48" y="164" class="q">坤</text>
+   <text x="80" y="164" class="note">六爻皆断</text>
+   <use href="#yin" x="52" y="194"/>
+   <use href="#yin" x="52" y="210"/>
+   <use href="#yin" x="52" y="226"/>
+   <use href="#yin" x="52" y="242"/>
+   <use href="#yin" x="52" y="258"/>
+   <use href="#yin" x="52" y="274"/>
+   <path d="M170 234H190L224 186H244M190 234L224 270H244" fill="none" stroke="#71b79f" stroke-width="2"/>
+   <text x="260" y="182" class="sel">承载 · 藏纳 3 项</text>
+   <text x="260" y="210" class="b">二 呕吐　 三 吃不下　 四 自利加重</text>
+   <text x="260" y="260" class="q">资生 · 运化 2 项</text>
+   <text x="260" y="288" class="b">一 腹满　 五 腹痛时作</text>
+   <rect x="576" y="160" width="144" height="36" rx="9" class="on"/><text x="648" y="184" class="sel" text-anchor="middle">讲者取象</text>
+   <rect x="576" y="212" width="144" height="36" rx="9" class="btn"/><text x="648" y="236" class="b" text-anchor="middle">送卦去推演</text>
+   <rect x="576" y="264" width="144" height="36" rx="9" class="btn"/><text x="648" y="288" class="b" text-anchor="middle">还原五项</text>
+  </g>
+  <g aria-label="可换词与撤下的五项">
+   <text x="34" y="362" class="q">提纲改写</text>
+   <text x="158" y="362" class="note">换词只作对照，不计入原项。分组来自讲者取象。</text>
+   <path d="M32 374H736" stroke="#335451"/>
+   <text x="44" y="405" class="note">一</text>
+   <text x="92" y="405" class="b">腹满</text>
+   <rect x="616" y="381" width="112" height="36" rx="9" class="btn"/><text x="672" y="405" class="b" text-anchor="middle">撤下</text>
+   <path d="M32 424H736" stroke="#335451"/>
+   <text x="44" y="455" class="note">二</text>
+   <text x="92" y="455" class="b">呕吐</text>
+   <rect x="616" y="431" width="112" height="36" rx="9" class="btn"/><text x="672" y="455" class="b" text-anchor="middle">撤下</text>
+   <path d="M32 474H736" stroke="#335451"/>
+   <text x="44" y="505" class="note">三</text>
+   <text x="92" y="505" class="b">吃不下</text>
+   <rect x="506" y="481" width="100" height="36" rx="9" class="btn"/><text x="556" y="505" class="b" text-anchor="middle">换词</text>
+   <rect x="616" y="481" width="112" height="36" rx="9" class="btn"/><text x="672" y="505" class="b" text-anchor="middle">撤下</text>
+   <path d="M32 524H736" stroke="#335451"/>
+   <text x="44" y="555" class="note">四</text>
+   <text x="92" y="555" class="b">自利加重</text>
+   <rect x="506" y="531" width="100" height="36" rx="9" class="btn"/><text x="556" y="555" class="b" text-anchor="middle">换词</text>
+   <rect x="616" y="531" width="112" height="36" rx="9" class="btn"/><text x="672" y="555" class="b" text-anchor="middle">撤下</text>
+   <path d="M32 574H736" stroke="#335451"/>
+   <text x="44" y="605" class="note">五</text>
+   <text x="92" y="605" class="b">腹痛时作</text>
+   <rect x="506" y="581" width="100" height="36" rx="9" class="btn"/><text x="556" y="605" class="b" text-anchor="middle">换词</text>
+   <rect x="616" y="581" width="112" height="36" rx="9" class="btn"/><text x="672" y="605" class="b" text-anchor="middle">撤下</text>
+  </g>
+  <g aria-label="小问">
+   <rect x="24" y="636" width="720" height="112" class="card" rx="16"/>
+   <text x="44" y="672" class="q">按眼前的取象，哪一路还有原项可对照？</text>
+   <text x="658" y="672" class="note">未作答</text>
+   <rect x="44" y="692" width="164" height="36" rx="9" class="btn"/><text x="126" y="716" class="b" text-anchor="middle">两路都有</text>
+   <rect x="216" y="692" width="164" height="36" rx="9" class="btn"/><text x="298" y="716" class="b" text-anchor="middle">仅承载</text>
+   <rect x="388" y="692" width="164" height="36" rx="9" class="btn"/><text x="470" y="716" class="b" text-anchor="middle">仅资生</text>
+   <rect x="560" y="692" width="164" height="36" rx="9" class="btn"/><text x="642" y="716" class="b" text-anchor="middle">依据不足</text>
+  </g>
+  <g aria-label="十课回查与时序" data-context-only="true">
+   <text x="32" y="788" class="q">带着太阴这一行回查</text>
+   <rect x="584" y="760" width="160" height="36" rx="9" class="btn"/><text x="664" y="784" class="b" text-anchor="middle">按本列盲练</text>
+   <rect x="24" y="810" width="234" height="36" rx="9" class="btn"/><text x="141" y="834" class="b" text-anchor="middle">六经提纲</text>
+   <rect x="266" y="810" width="234" height="36" rx="9" class="btn"/><text x="383" y="834" class="b" text-anchor="middle">同症异机对读</text>
+   <rect x="508" y="810" width="234" height="36" rx="9" class="btn"/><text x="625" y="834" class="b" text-anchor="middle">三阴三阳开合枢</text>
+   <rect x="24" y="854" width="234" height="36" rx="9" class="btn"/><text x="141" y="878" class="b" text-anchor="middle">六经时相辨析</text>
+   <rect x="266" y="854" width="234" height="36" rx="9" class="btn"/><text x="383" y="878" class="b" text-anchor="middle">病机关键条件</text>
+   <rect x="508" y="854" width="234" height="36" rx="9" class="btn"/><text x="625" y="878" class="b" text-anchor="middle">四时脉与方论异读</text>
+   <rect x="24" y="898" width="234" height="36" rx="9" class="btn"/><text x="141" y="922" class="b" text-anchor="middle">六经三维辨读</text>
+   <rect x="266" y="898" width="234" height="36" rx="9" class="btn"/><text x="383" y="922" class="b" text-anchor="middle">六经时相与方义</text>
+   <rect x="508" y="898" width="234" height="36" rx="9" class="btn"/><text x="625" y="922" class="b" text-anchor="middle">少阴寤寐辨读</text>
+   <rect x="24" y="942" width="234" height="36" rx="9" class="btn"/><text x="141" y="966" class="b" text-anchor="middle">厥阴交接与厥热辨读</text>
+   <rect x="296" y="942" width="144" height="36" rx="9" class="btn"/><text x="368" y="966" class="b" text-anchor="middle">亥</text>
+   <rect x="448" y="942" width="144" height="36" rx="9" class="btn"/><text x="520" y="966" class="b" text-anchor="middle">子</text>
+   <rect x="600" y="942" width="144" height="36" rx="9" class="on"/><text x="672" y="966" class="sel" text-anchor="middle">丑</text>
+   <rect x="24" y="1000" width="234" height="36" rx="9" class="btn"/><text x="141" y="1024" class="b" text-anchor="middle">看时相对读</text>
+   <rect x="266" y="1000" width="234" height="36" rx="9" class="btn"/><text x="383" y="1024" class="b" text-anchor="middle">带到天人时序</text>
+   <rect x="508" y="1000" width="234" height="36" rx="9" class="btn"/><text x="625" y="1024" class="b" text-anchor="middle">带到医易同观</text>
+   <text x="32" y="1074" class="note">只读传统材料。试读不改主钟。送卦只传六画，带时辰才对时。</text>
+  </g>
+ </g>
+</svg>

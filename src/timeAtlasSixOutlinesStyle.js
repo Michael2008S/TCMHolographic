@@ -2,6 +2,8 @@
 
 // Only the reading pane needs these rules. Leave loading and grid controls in the shell.
 export const readingStyle=`
+#olTitle span[aria-hidden]{color:#708880;font-weight:400}
+.olWhen{color:var(--sea)}
 .olRow{display:grid;gap:7px;margin-top:10px}
 .ol6{grid-template-columns:repeat(6,minmax(0,1fr))}
 .ol3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -29,7 +31,7 @@ export const readingStyle=`
 #olExtra{font-size:14px;padding:5px 10px;min-height:36px}
 #olAdded{padding-top:9px;border-top:1px dashed #54726a}
 #olAdded b{color:var(--sea)}
-.olFeedback{font-size:14px;margin-top:10px;align-items:baseline}
+.olFeedback{display:flex;gap:12px;font-size:14px;margin-top:10px;align-items:baseline}
 #olMark{white-space:nowrap}
 #olReason,#olTogether{color:var(--soft)}
 .olPreview{border-top:1px solid #375453;padding-top:10px}
@@ -48,6 +50,7 @@ export const readingStyle=`
 #sixPanel .evLinks{grid-template-columns:repeat(3,auto);gap:6px}
 #sixPanel .evLinks button{padding-inline:6px;white-space:normal}
 @media(max-width:620px){
+ .olFeedback{gap:7px}
  .olMore{grid-template-columns:1fr}
  .olPhaseEntry{grid-template-columns:1fr 1fr}
  #olTogether{grid-column:1/-1}
