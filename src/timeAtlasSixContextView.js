@@ -140,6 +140,7 @@ function practiceBoard(s){
    ${button('Sleep','回查少阴寤寐辨读')}
    ${button('Transition','回查厥阴交接与厥热辨读')}
    ${button('Bearing','回查太阴承载与四时辨读')}
+   ${button('Shaoyang','回查少阳窍位与脉文辨读')}
    ${last?recap(cards,s.round):''}
    ${last?button('Again','再练本列'):button('Next','下一题')}`
 }

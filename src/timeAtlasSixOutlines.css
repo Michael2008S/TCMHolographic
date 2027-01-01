@@ -3,7 +3,7 @@
 #screen .sixEntries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #screen .sixEntries .evOpen{grid-column:auto;padding-inline:2px}
 #screen .sixEntries .evOpen small{display:none}
-.sixEntries .sixOpen,.sixEntries [data-six-bearing]{grid-column:1/-1}
+.sixEntries .sixOpen{grid-column:1/-1}
 #screen .gtOpen,#olGates,#sixGates{border:1px solid #776441;color:var(--gold);background:#302e25;padding:8px 6px;min-height:39px;white-space:normal}
 #screen .gtOpen{width:100%}
 #screen .gtOpen:hover,#olGates:hover,#sixGates:hover{background:#484133}
@@ -16,9 +16,8 @@
 .sixReadLinks{display:grid;gap:7px}
 #sixPanel .sixReadLinks button{font-size:clamp(13px,2vw,15px);white-space:normal;padding-inline:3px}
 @media(min-width:621px){
- .sixReadLinks{flex:0 0 62%;grid-template-columns:repeat(6,1fr)}
- .sixReadLinks button{grid-column:span 2;min-width:0}
- #sixTransition,#sixBearing{grid-column:span 3}
+ .sixReadLinks{flex:0 0 62%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sixReadLinks button{min-width:0}
 }
 #screen .phOpen,#sixPanel .phOpen{border:1px solid #416966;background:#143837;color:var(--sea);padding:7px 10px;min-height:39px;white-space:normal}
 #screen .phOpen{width:100%}
@@ -46,7 +45,6 @@ small#sixArrival{margin-left:8px;white-space:nowrap;display:inline-block}
  .sixReadRow{gap:7px}
  .sixReadRow{align-items:stretch;flex-direction:column}
  .sixReadLinks{grid-template-columns:1fr 1fr}
- #sixBearing{grid-column:1/-1}
  #olNotice{font-size:12px}
  #sixRead{padding:9px 8px}
 }

@@ -190,7 +190,7 @@ export function setupSixWindows($,take,scene){
      {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
    if(d.sixKeys!=null)return startReading(d.sixKeys,{key:'mk',mode:+d.keysMode||0,scope:+d.keysScope||0})
    if(d.sixPhases!=null)return startReading(d.sixPhases,{key:'ph',mode:d.phaseScale!=null?2:0})
-   if(target)return startReading(d['six'+target[0]],{key:target[1],scope:d.sleepFigure||d.transitionFigure})
+   if(target)return startReading(d['six'+target[0]],{key:target[1],scope:d[target[0].toLowerCase()+'Figure']})
    showView(false)
    paint()
    panel.showModal()

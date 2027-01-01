@@ -23,7 +23,12 @@ export const recheckStyle=`
 .wmQuiz b,.wmTask h3,.wmResultCard>span,.wmResultCard p:first-child span{color:var(--gold);font-size:18px}
 .wmQuiz .wmBar>span,.wmTask .wmBar span:last-child,.wmMore b{color:var(--sea)}
 .wmTask h3,.wmQuiz p span{scroll-margin-top:92px}
-@media(min-width:701px){.wmLinks button:last-child:nth-child(3n+1){grid-column:1/-1}}
+@media(min-width:701px){
+ .wmLinks{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .wmLinks button{grid-column:span 2}
+ .wmLinks button:last-child:nth-child(3n+1){grid-column:1/-1}
+ .wmLinks button:nth-last-child(2):nth-child(3n+1),.wmLinks button:last-child:nth-child(3n+2){grid-column:span 3}
+}
 .wmMore{border-top:1px solid #395658;margin-top:4px;padding-top:12px}
 .wmTask,.wmResultCard{padding:16px;gap:14px}
 .wmTask p{display:flex;align-items:center;gap:16px;border-top:1px solid #395958;padding-top:10px;font-size:17px}

@@ -1,0 +1,331 @@
+{
+  "entry_path": "prompts/six-shaoyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "site": [
+          ["html_text", "span#syName", "=", "少阳"],
+          ["html_text", "span#syBranch", "=", "寅"],
+          ["html_text", "span#syGua", "=", "泰"],
+          ["html_text", "span#syScope", "=", "三窍 · 提纲部位"],
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_text", "span#syAction", "=", "眨眼"],
+          ["html_text", "span#sySense", "=", "眩"],
+          ["html_text", "span#syReading", "=", "借动摇比风火"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_exists", "button#syCover"],
+          ["html_exists", "button#syTable1"],
+          ["html_exists", "button#syTable2"]
+        ]
+      }
+    },
+    {
+      "id": "covered",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syCover",
+          "value": "syCover"
+        }
+      },
+      "checks": {
+        "site": [
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_text", "span#syAction", "=", "眨眼"],
+          ["html_text", "span#syHinge", "=", "借开合说枢"],
+          ["html_count", "span#sySense", "=", 0],
+          ["html_count", "span#syReading", "=", 0],
+          ["html_exists", "button#syAnswer0"],
+          ["html_exists", "button#sySpatial"]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "covered#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "site": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "提纲按部位归类。"],
+          ["html_count", "span#sySense", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "five",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTable1",
+          "value": "syTable1"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text", "span#syScope", "=", "五窍 · 五脏联系"],
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_text", "span#syDetail", "=", "肝与目"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0],
+          ["html_count", "span#syAction", "=", 0],
+          ["html_count", "span#syHinge", "=", 0],
+          ["html_count", "button#syCover", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "organ",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "five#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "这里按五脏联系各计一项。"]
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "organ#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTable2",
+          "value": "syTable2"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text", "span#syScope", "=", "九窍 · 分开计数"],
+          ["html_text", "span#syPart", "=", "目"],
+          ["html_text", "span#syDetail", "=", "左目、右目"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "nine#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text", "span#syMark", "=", "再想一想"],
+          ["html_text", "span#syWhy", "=", "这一组分左右，各计一项。"]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer1",
+          "value": "syAnswer1"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syDetail", "=", "左目、右目"]
+        ]
+      }
+    },
+    {
+      "id": "tongue",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPoint5",
+          "value": "syPoint5"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#syPart", "=", "舌"],
+          ["html_text", "span#syDetail", "=", "本表没有这一栏"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "heart",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "tongue#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTable1",
+          "value": "syTable1"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#syPart", "=", "舌"],
+          ["html_text", "span#syDetail", "=", "心与舌"],
+          ["html_text", "span#syMark", "=", "未作答"]
+        ]
+      }
+    },
+    {
+      "id": "throat",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "heart#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syPoint1",
+          "value": "syPoint1"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#syPart", "=", "咽"],
+          ["html_text", "span#syDetail", "=", "本表没有这一栏"]
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "throat#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syTable0",
+          "value": "syTable0"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#syPart", "=", "咽"],
+          ["html_text", "span#syAction", "=", "吞咽"],
+          ["html_count", "span#sySense", "=", 0],
+          ["html_count", "span#syReading", "=", 0],
+          ["html_exists", "button#syCover"],
+          ["html_exists", "button#sySpatial"]
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "three#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syCover",
+          "value": "syCover"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#sySense", "=", "干"],
+          ["html_text", "span#syReading", "=", "借近火易干作比"],
+          ["html_text", "span#syAction", "=", "吞咽"]
+        ]
+      }
+    },
+    {
+      "id": "scene",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "three#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sySpatial",
+          "value": "sySpatial"
+        }
+      },
+      "checks": {
+        "back": [
+          ["html_text", "span#syHost", "=", "六经三维辨读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "dry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "back": [
+          ["html_text", "span#syHost", "=", "六经时相对读"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

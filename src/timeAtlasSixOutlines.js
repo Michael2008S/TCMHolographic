@@ -16,6 +16,8 @@ import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
 import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
 import {sixLessons} from './timeAtlasSixEntries.js'
 import {chapters} from './timeAtlasSixContextData.js'
+import {startShaoyang,changeShaoyang,shaoyangLookup,shaoyangDestination} from './timeAtlasSixShaoyang.js'
+import {shaoyangHtml,shaoyangFeedback} from './timeAtlasSixShaoyangView.js'
 import {startBearing,changeBearing,bearingLookup,bearingDestination,bearingStudy} from './timeAtlasSixBearing.js'
 import {bearingHtml,bearingFeedback} from './timeAtlasSixBearingView.js'
 import {startTransition,changeTransition,transitionLookup,transitionDestination} from './timeAtlasSixTransition.js'
@@ -37,7 +39,9 @@ const readings={
  jt:{start:startTransition,change:changeTransition,html:transitionHtml,feedback:transitionFeedback,
    lookup:transitionLookup,figure:transitionDestination,back:'返回厥阴辨读'},
  ty:{start:startBearing,change:changeBearing,html:bearingHtml,feedback:bearingFeedback,
-   lookup:bearingLookup,figure:bearingDestination,back:'返回太阴辨读'}
+   lookup:bearingLookup,figure:bearingDestination,back:'返回太阴辨读'},
+ sy:{start:startShaoyang,change:changeShaoyang,html:shaoyangHtml,feedback:shaoyangFeedback,
+   lookup:shaoyangLookup,figure:shaoyangDestination,back:'返回少阳辨读'}
 }
 export const fixedLesson=key=>typeof key==='string'&&Object.hasOwn(readings,key)
 const ownLinks=key=>key==='sp'||key==='tf'||fixedLesson(key)
@@ -198,6 +202,14 @@ export function enterLesson(key,entry,context,mode,id,scope){
    if(!key||linkFor(entry,id)!==key)return entry
    if(id===entry.kind+'Locate')return readings[entry.kind].lookup(entry)
    if(id===entry.kind+'Blind')return startContext(entry,3)
+   if(entry.kind==='sy'){
+     const spot=entry.mode===0&&entry.point<3?entry.point:2
+     if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),clue:spot}
+     if(key==='sp')return {...startSpatial(entry,1),spot,mask:entry.mode===0&&entry.table===0&&entry.point<3&&entry.cover}
+     if(key==='ev')return {...startEvidence(entry,0),field:1}
+     if(key==='mk')return startKeys(entry,2)
+     if(key==='ph')return startPhases(entry,1)
+   }
    const transition=entry.kind==='jt'
    if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),clue:transition?4:2}
    if(key==='ev'){
@@ -334,14 +346,17 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
  const {find}=context
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
- const back=fixedLesson(nested)?(key===nested?'返回撤证题':readings[nested].back):
+ // A named parent can give away the answer before a blind round is revealed.
+ const practice=key==='cx'&&s.mode===3||key==='tf'&&s.mode===1||fixedLesson(key)&&s.mode===3
+ const back=fixedLesson(nested)?(practice?'返回上一课':key===nested?'返回撤证题':readings[nested].back):
    nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课',sp:'返回三维辨读',tf:key==='tf'?'返回换例':'返回时相与方义'}[nested]||(compare?'返回提纲':'返回练习')):
    fromGrid?(key==='ol'?'返回对读':'返回时相'):'返回原处'
  const more=ownLinks(key)?'':`<button type="button" class="phOpen cxEntry" id="${key}Spatial">六经三维辨读 · 太阳头项与少阳口咽目 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Timing">六经时相与方义 · 分清所列、推演与比方 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Sleep">少阴寤寐辨读 · 想睡与睡着 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Transition">厥阴交接与厥热辨读 · 分清同见、先后与消长 →</button>
-    <button type="button" class="phOpen cxEntry" id="${key}Bearing">太阴承载与四时辨读 · 分清藏纳、运化与季末 →</button>`
+    <button type="button" class="phOpen cxEntry" id="${key}Bearing">太阴承载与四时辨读 · 分清藏纳、运化与季末 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Shaoyang">少阳窍位与脉文辨读 · 换表计数，分段看脉 →</button>`
  const preview=`${more}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>

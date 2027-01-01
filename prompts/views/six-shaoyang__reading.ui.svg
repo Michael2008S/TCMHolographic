@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1192" viewBox="0 0 768 1192">
+ <title>少阳窍位与脉文辨读 · 三表辨窍</title>
+ <desc>试读寅时，主钟仍在丑时。三个提纲部位并列，目被选中。眨眼是动作，眩是感受，图下可逐项换表或遮去感受。</desc>
+ <defs>
+  <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#123333"/><stop offset="1" stop-color="#071d1e"/></linearGradient>
+  <linearGradient id="board"><stop stop-color="#102d2d"/><stop offset="1" stop-color="#163735"/></linearGradient>
+  <style>
+   .title{font-size:28px;fill:#f8d692;font-weight:600}
+   .sub{font-size:18px;fill:#efcd8a;font-weight:600}
+   .label{font-size:16px;fill:#e5f5ee}
+   .accent{font-size:16px;fill:#a6efdb;font-weight:600}
+   .note{font-size:14px;fill:#b5d8ce}
+   .surface{fill:url(#board);stroke:#3b665e}
+   .control{fill:#133636;stroke:#48726a}
+   .selected{fill:#205047;stroke:#8adfc8}
+   .rule{fill:none;stroke:#416760;stroke-width:1.3}
+  </style>
+ </defs>
+ <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <rect width="768" height="1192" rx="20" fill="url(#back)"/>
+  <g aria-label="课窗和页签">
+   <text x="24" y="44" class="title">少阳窍位与脉文辨读</text>
+   <text x="312" y="42" class="note">少阳 · 试读寅时 · 泰卦　钟表 02:18</text>
+   <rect x="624" y="16" width="120" height="40" class="control" rx="9"/><text x="684" y="42" class="label" text-anchor="middle">返回提纲</text>
+   <path class="rule" d="M24 68H744"/>
+   <rect x="24" y="84" width="174" height="40" class="selected" rx="9"/><text x="111" y="110" class="accent" text-anchor="middle">三表辨窍</text>
+   <rect x="206" y="84" width="174" height="40" class="control" rx="9"/><text x="293" y="110" class="label" text-anchor="middle">单双取象</text>
+   <rect x="388" y="84" width="174" height="40" class="control" rx="9"/><text x="475" y="110" class="label" text-anchor="middle">两段脉文</text>
+   <rect x="570" y="84" width="174" height="40" class="control" rx="9"/><text x="657" y="110" class="label" text-anchor="middle">撤去再答</text>
+  </g>
+  <g aria-label="选择当前表和部位">
+   <rect x="24" y="140" width="234.66666666666666" height="40" class="selected" rx="9"/><text x="141.33333333333331" y="166" class="accent" text-anchor="middle">三窍</text>
+   <rect x="266.66666666666663" y="140" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="166" class="label" text-anchor="middle">五窍</text>
+   <rect x="509.3333333333333" y="140" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="166" class="label" text-anchor="middle">九窍</text>
+   <rect x="24" y="196" width="720" height="124" class="surface" rx="16"/>
+   <text x="44" y="236" class="sub">三窍 · 提纲部位</text>
+   <text x="44" y="276" class="note">按部位看，选一处对读。</text>
+   <rect x="336" y="216" width="92" height="84" class="control" rx="16"/><circle cx="382" cy="242" r="9" fill="#a5d5c8"/><text x="382" y="280" class="label" text-anchor="middle">口</text>
+   <rect x="484" y="216" width="92" height="84" class="control" rx="16"/><circle cx="530" cy="242" r="9" fill="#a5d5c8"/><text x="530" y="280" class="label" text-anchor="middle">咽</text>
+   <rect x="632" y="216" width="92" height="84" class="selected" rx="16"/><circle cx="678" cy="242" r="9" fill="#f8d692"/><text x="678" y="280" class="sub" text-anchor="middle">目</text>
+   <rect x="24" y="336" width="83" height="40" class="control" rx="9"/><text x="65.5" y="362" class="label" text-anchor="middle">口</text>
+   <rect x="115" y="336" width="83" height="40" class="control" rx="9"/><text x="156.5" y="362" class="label" text-anchor="middle">咽</text>
+   <rect x="206" y="336" width="83" height="40" class="selected" rx="9"/><text x="247.5" y="362" class="accent" text-anchor="middle">目</text>
+   <rect x="297" y="336" width="83" height="40" class="control" rx="9"/><text x="338.5" y="362" class="label" text-anchor="middle">耳</text>
+   <rect x="388" y="336" width="83" height="40" class="control" rx="9"/><text x="429.5" y="362" class="label" text-anchor="middle">鼻</text>
+   <rect x="479" y="336" width="83" height="40" class="control" rx="9"/><text x="520.5" y="362" class="label" text-anchor="middle">舌</text>
+   <rect x="570" y="336" width="83" height="40" class="control" rx="9"/><text x="611.5" y="362" class="label" text-anchor="middle">前阴</text>
+   <rect x="661" y="336" width="83" height="40" class="control" rx="9"/><text x="702.5" y="362" class="label" text-anchor="middle">后阴</text>
+  </g>
+  <g aria-label="动作与感受分开读">
+   <rect x="24" y="392" width="720" height="158" class="surface" rx="16"/>
+   <text x="44" y="426" class="title">目</text>
+   <text x="90" y="423" class="accent">目的开合</text>
+   <rect x="606" y="404" width="118" height="36" class="control" rx="9"/><text x="665" y="428" class="label" text-anchor="middle">遮感受</text>
+   <path class="rule" d="M44 452H724 M384 466V531"/>
+   <text x="44" y="483" class="note">动作</text>
+   <text x="114" y="484" class="accent">眨眼</text>
+   <text x="44" y="519" class="label">借开合说枢</text>
+   <text x="408" y="483" class="note">感受</text>
+   <text x="478" y="484" class="sub">眩</text>
+   <text x="408" y="519" class="label">借动摇比风火</text>
+  </g>
+  <g aria-label="小问与作答">
+   <rect x="24" y="566" width="720" height="111" class="surface" rx="16"/>
+   <text x="44" y="601" class="sub">按当前表，所选部位计几项？</text>
+   <text x="653" y="601" class="accent">未作答</text>
+   <rect x="44" y="620" width="221.33333333333334" height="40" class="control" rx="9"/><text x="154.66666666666669" y="646" class="label" text-anchor="middle">一项</text>
+   <rect x="273.33333333333337" y="620" width="221.33333333333334" height="40" class="control" rx="9"/><text x="384.00000000000006" y="646" class="label" text-anchor="middle">两项</text>
+   <rect x="502.6666666666667" y="620" width="221.33333333333334" height="40" class="control" rx="9"/><text x="613.3333333333334" y="646" class="label" text-anchor="middle">本表不列</text>
+  </g>
+  <g aria-label="十一课回查">
+   <text x="24" y="726" class="accent">带着少阳这一行回查</text>
+   <rect x="612" y="698" width="132" height="36" class="control" rx="9"/><text x="678" y="722" class="label" text-anchor="middle">按本列盲练</text>
+   <rect x="24" y="746" width="234.66666666666666" height="40" class="control" rx="9"/><text x="141.33333333333331" y="772" class="label" text-anchor="middle">六经提纲</text>
+   <rect x="266.66666666666663" y="746" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="772" class="label" text-anchor="middle">同症异机对读</text>
+   <rect x="509.3333333333333" y="746" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="772" class="label" text-anchor="middle">三阴三阳开合枢</text>
+   <rect x="24" y="794" width="234.66666666666666" height="40" class="control" rx="9"/><text x="141.33333333333331" y="820" class="label" text-anchor="middle">六经时相辨析</text>
+   <rect x="266.66666666666663" y="794" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="820" class="label" text-anchor="middle">病机关键条件</text>
+   <rect x="509.3333333333333" y="794" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="820" class="label" text-anchor="middle">四时脉与方论异读</text>
+   <rect x="24" y="842" width="234.66666666666666" height="40" class="control" rx="9"/><text x="141.33333333333331" y="868" class="label" text-anchor="middle">六经三维辨读</text>
+   <rect x="266.66666666666663" y="842" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="868" class="label" text-anchor="middle">六经时相与方义</text>
+   <rect x="509.3333333333333" y="842" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="868" class="label" text-anchor="middle">少阴寤寐辨读</text>
+   <rect x="24" y="890" width="356" height="40" class="control" rx="9"/><text x="202" y="916" class="label" text-anchor="middle">厥阴交接与厥热辨读</text>
+   <rect x="388" y="890" width="356" height="40" class="control" rx="9"/><text x="566" y="916" class="label" text-anchor="middle">太阴承载与四时辨读</text>
+  </g>
+  <g aria-label="试读与对时">
+   <rect x="24" y="952" width="234.66666666666666" height="40" class="selected" rx="9"/><text x="141.33333333333331" y="978" class="accent" text-anchor="middle">寅时 · 泰</text>
+   <rect x="266.66666666666663" y="952" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="978" class="label" text-anchor="middle">卯时 · 大壮</text>
+   <rect x="509.3333333333333" y="952" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="978" class="label" text-anchor="middle">辰时 · 夬</text>
+   <rect x="24" y="1004" width="234.66666666666666" height="40" class="control" rx="9"/><text x="141.33333333333331" y="1030" class="label" text-anchor="middle">看时相对读</text>
+   <rect x="266.66666666666663" y="1004" width="234.66666666666666" height="40" class="control" rx="9"/><text x="383.99999999999994" y="1030" class="label" text-anchor="middle">带到天人时序</text>
+   <rect x="509.3333333333333" y="1004" width="234.66666666666666" height="40" class="control" rx="9"/><text x="626.6666666666666" y="1030" class="label" text-anchor="middle">带到医易同观</text>
+   <path class="rule" d="M24 1064H744"/>
+   <text x="24" y="1098" class="note">试读可换时支，明确带到时序或医易才改钟表。送卦只送图。</text>
+   <text x="24" y="1130" class="note">本课只读传统文献，计数和卦图均作教学示意，不用于判断个人病情。</text>
+   <text x="24" y="1162" class="note">返回保留原来的读处，关闭课窗会清空本次练习。</text>
+  </g>
+ </g>
+</svg>

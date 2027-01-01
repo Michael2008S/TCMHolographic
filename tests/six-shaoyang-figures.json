@@ -1,0 +1,341 @@
+{
+  "entry_path": "prompts/six-shaoyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "pairs": [
+          ["html_exists", "button#syMode1"]
+        ]
+      }
+    },
+    {
+      "id": "start",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syMode1",
+          "value": "syMode1"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syPairs", "=", "耳 · 目 · 鼻"],
+          ["html_text", "span#sySingles", "=", "口 · 前阴 · 后阴"],
+          ["html_text", "span#syCounted", "=", "3 双 + 3 单 = 9 处"],
+          ["html_text", "span#syUpper", "=", "坤"],
+          ["html_text", "span#syLower", "=", "乾"],
+          ["html_text", "span#syFigure", "=", "泰"],
+          ["html_text", "span#syIdea", "=", "借相交说通"],
+          ["html_text", "span#syGua", "=", "泰"],
+          ["html_exists", "button#syFlip"],
+          ["html_exists", "button#syLab"],
+          ["html_exists", "button#syNose"],
+          ["html_exists", "button#sySymbol"]
+        ]
+      }
+    },
+    {
+      "id": "join",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "start#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "pairs": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "上坤下乾，按这次取象读泰。"]
+        ]
+      }
+    },
+    {
+      "id": "reverse",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "join#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syFlip",
+          "value": "syFlip"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#syPairs", "=", "耳 · 目 · 鼻"],
+          ["html_text", "span#sySingles", "=", "口 · 前阴 · 后阴"],
+          ["html_text", "span#syCounted", "=", "3 双 + 3 单 = 9 处"],
+          ["html_text", "span#syUpper", "=", "乾"],
+          ["html_text", "span#syLower", "=", "坤"],
+          ["html_text", "span#syFigure", "=", "否"],
+          ["html_text", "span#syGua", "=", "泰"],
+          ["html_text", "span#syIdea", "=", "借不交说塞"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "not-hour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reverse#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer0",
+          "value": "syAnswer0"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#syMark", "=", "再想一想"],
+          ["html_text", "span#syWhy", "=", "上乾下坤，按这次取象读否。"]
+        ]
+      }
+    },
+    {
+      "id": "right",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "not-hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer1",
+          "value": "syAnswer1"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syFigure", "=", "否"]
+        ]
+      }
+    },
+    {
+      "id": "send-pi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLab",
+          "value": "syLab"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#syHost", "=", "卦象推演"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syNose",
+          "value": "syNose"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text", "span#syPairs", "=", "耳 · 目"],
+          ["html_text", "span#sySingles", "=", "口 · 前阴 · 后阴"],
+          ["html_text", "span#syCounted", "=", "2 双 + 3 单 = 7 处可见"],
+          ["html_count", "span#syUpper", "=", 0],
+          ["html_count", "span#syLower", "=", 0],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syIdea", "=", 0],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0],
+          ["html_count", "button#syFlip", "=", 0],
+          ["html_count", "button#syLab", "=", 0],
+          ["html_exists", "button#syNose"]
+        ]
+      }
+    },
+    {
+      "id": "lost",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer2",
+          "value": "syAnswer2"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "取象和六组材料要同时具备。"]
+        ]
+      }
+    },
+    {
+      "id": "return",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "lost#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syNose",
+          "value": "syNose"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text", "span#syCounted", "=", "3 双 + 3 单 = 9 处"],
+          ["html_text", "span#syUpper", "=", "坤"],
+          ["html_text", "span#syLower", "=", "乾"],
+          ["html_text", "span#syFigure", "=", "泰"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_exists", "button#syFlip"],
+          ["html_exists", "button#syLab"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "return#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sySymbol",
+          "value": "sySymbol"
+        }
+      },
+      "checks": {
+        "hide": [
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syIdea", "=", 0],
+          ["html_count", "span#syUpper", "=", 0],
+          ["html_count", "span#syLower", "=", 0],
+          ["html_text", "span#syCounted", "=", "3 双 + 3 单 = 9 处"],
+          ["html_count", "button#syLab", "=", 0],
+          ["html_count", "button#syFlip", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "chen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "hide": [
+          ["html_text", "span#syGua", "=", "夬"],
+          ["html_text", "span#syBranch", "=", "辰"],
+          ["html_count", "span#syFigure", "=", 0],
+          ["html_count", "span#syIdea", "=", 0],
+          ["html_count", "button#syLab", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "chen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syAnswer2",
+          "value": "syAnswer2"
+        }
+      },
+      "checks": {
+        "hide": [
+          ["html_text", "span#syMark", "=", "答对了"],
+          ["html_text", "span#syWhy", "=", "取象和六组材料要同时具备。"]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sySymbol",
+          "value": "sySymbol"
+        }
+      },
+      "checks": {
+        "hide": [
+          ["html_text", "span#syFigure", "=", "泰"],
+          ["html_text", "span#syGua", "=", "夬"],
+          ["html_text", "span#syMark", "=", "未作答"],
+          ["html_count", "span#syWhy", "=", 0],
+          ["html_exists", "button#syLab"]
+        ]
+      }
+    },
+    {
+      "id": "send-tai",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "syLab",
+          "value": "syLab"
+        }
+      },
+      "checks": {
+        "hide": [
+          ["html_text", "span#syHost", "=", "卦象推演"],
+          ["html_text", "span#syClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

@@ -18,8 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
- [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixRecheck|SixEntries|Stage)/,'time/linkedBooks'],
- [/^timeAtlas(?:SixOutlines|SixWindows|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixRecheck|SixEntries|Stage|Seminars)/,'site/meshDemand site/timeSite'],
+ [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixShaoyang|SixRecheck|SixEntries|Stage)/,'time/linkedBooks'],
+ [/^timeAtlas(?:SixOutlines|SixWindows|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixBearing|SixShaoyang|SixRecheck|SixEntries|Stage|Seminars)/,'site/meshDemand site/timeSite'],
  [/^timeAtlas$/,'core/browser core/explore'],
  [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -75,7 +75,8 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(path==='pdd.json'||/^(?:prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing)\.prompt\.md|prompts\/views\/six-(?:evidence|gates|phases|keys|context|spatial|timing)__board\.ui\.svg|prompts\/views\/six-(?:sleep|transition|bearing)__reading\.ui\.svg|\.pdd\/(?:cards\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing)\.prompt\.svg|records\/prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing)\.json))$/.test(path)||
+     if(path==='pdd.json'||path==='tests/timeAtlasSixShaoyang.test.mjs'||/^(?:prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.prompt\.md|prompts\/views\/six-(?:evidence|gates|phases|keys|context|spatial|timing)__board\.ui\.svg|prompts\/views\/six-(?:sleep|transition|bearing|shaoyang)__reading\.ui\.svg|\.pdd\/(?:cards\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.prompt\.svg|records\/prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition|bearing|shaoyang)\.json))$/.test(path)||
+        /^(?:user_stories|tests)\/six-shaoyang-(?:tables|figures|pulse|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-bearing-(?:words|seasons|hours|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-transition-(?:conditions|seasons|records|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-sleep-(?:words|passages|figures|practice|link)\.(?:md|json)$/.test(path)||
