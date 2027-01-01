@@ -16,6 +16,8 @@ import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
 import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
 import {sixLessons} from './timeAtlasSixEntries.js'
 import {chapters} from './timeAtlasSixContextData.js'
+import {startLevels,changeLevels,levelsLookup,levelsScope} from './timeAtlasSixLevels.js'
+import {levelsHtml,levelsFeedback} from './timeAtlasSixLevelsView.js'
 import {startTaiyang,changeTaiyang,taiyangLookup,taiyangDestination,taiyangStudy} from './timeAtlasSixTaiyang.js'
 import {taiyangHtml,taiyangFeedback} from './timeAtlasSixTaiyangView.js'
 import {startYangming,changeYangming,yangmingLookup,yangmingDestination} from './timeAtlasSixYangming.js'
@@ -49,18 +51,20 @@ const readings={
  ym:{start:startYangming,change:changeYangming,html:yangmingHtml,feedback:yangmingFeedback,
    lookup:yangmingLookup,figure:yangmingDestination,back:'返回阳明辨读'},
  hs:{start:startTaiyang,change:changeTaiyang,html:taiyangHtml,feedback:taiyangFeedback,
-   lookup:taiyangLookup,figure:taiyangDestination,back:'返回太阳辨读'}
+   lookup:taiyangLookup,figure:taiyangDestination,back:'返回太阳辨读'},
+ lv:{start:startLevels,change:changeLevels,html:levelsHtml,feedback:levelsFeedback,
+   lookup:levelsLookup,back:'返回病证辨读'}
 }
-export const fixedLesson=key=>typeof key==='string'&&Object.hasOwn(readings,key)
-const ownLinks=key=>key==='sp'||key==='tf'||fixedLesson(key)
+export const recheckLesson=key=>typeof key==='string'&&Object.hasOwn(readings,key)
+const ownLinks=key=>key==='sp'||key==='tf'||recheckLesson(key)
 export function figureDestination(s,id,context){
- if(fixedLesson(s.kind))return readings[s.kind].figure(s,id,context)
+ if(recheckLesson(s.kind))return readings[s.kind].figure?.(s,id,context)
 }
 
 export function studyLink(s,id){
  if(s.kind==='hs')return taiyangStudy(s,id)
  if(s.kind==='ty')return bearingStudy(s,id)
- if(fixedLesson(s.kind))return
+ if(recheckLesson(s.kind))return
  if(s.kind==='tf')return timingQuote(s,id)
  return s.kind==='cx'?contextStudyLink(s,id):keyStudyLink(s,id)
 }
@@ -70,7 +74,7 @@ export function studyLink(s,id){
 const exits={olGrid:'grid',olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
 export function readingExit(s,id,context,masked){
  const key=lessonKey(s)
- if(typeof id!=='string'||s.masked||s.mode===3&&(fixedLesson(key)||key==='cx'))return
+ if(typeof id!=='string'||s.masked||s.mode===3&&(recheckLesson(key)||key==='cx'))return
  if(key==='ph'&&!readsHours(s)||key==='tf'&&(s.mode||!s.visible[0]))return
  if(id==='phMeasure'){
    if(key==='ph'&&s.mode===2&&!masked)return {type:'study',options:[86,{tab:0,branch:+(s.branch==='子')}]}
@@ -104,7 +108,7 @@ export function startOutline(column,preferred){
    tab:0,clue:0,lens:0,extra:false,choice:null}
 }
 export function changeOutline(s,id,concealed=false){
- if(fixedLesson(s.kind))return readings[s.kind].change(s,id)
+ if(recheckLesson(s.kind))return readings[s.kind].change(s,id)
  if(s.kind==='tf')return changeTiming(s,id)
  if(s.kind==='sp')return changeSpatial(s,id,concealed===true)
  if(s.kind==='cx')return changeContext(s,id)
@@ -194,7 +198,7 @@ export const links={
  mkTrace0:'ol',mkTrace1:'ol',mkTrace2:'ol'
 }
 for(const [,from] of sixLessons){
- if(fixedLesson(from)){
+ if(recheckLesson(from)){
    links[from+'Blind']='cx'
    links[from+'Locate']=from
  }
@@ -206,7 +210,7 @@ export function linkFor(s,id){
  if(id==='cxTrace')return traceQuestion(s)?.key
  if(!Object.hasOwn(links,id))return
  const to=links[id]
- if(fixedLesson(from)){
+ if(recheckLesson(from)){
    const lookup=id===from+'Locate'
    if(s.mode===3)return lookup&&s.shown?from:undefined
    return lookup?undefined:to
@@ -228,11 +232,64 @@ export function targetPassage(s,key,id){
  if(s.kind==='mk')return !!outlineTrace(s,id)
  return s.kind==='ph'&&s.clue!=null&&(key==='ol'||key==='ev'&&(s.clue===0||s.clue===2))
 }
+// Trial names can come from a revealed exercise. Until reveal the question
+// cannot be used as a row selector, even through a stale button.
+function toLevels(entry,id){
+ if(linkFor(entry,id??lessonKey(entry)+'Levels')!=='lv')return entry
+ const q=traceQuestion(entry)
+ if(q)return startLevels({name:q.name,branch:entry.column})
+ const s=startLevels(entry)
+ if(entry.tab===1&&entry.lens===5)return {...s,word:0}
+ if(entry.tab===2&&entry.extra||entry.kind==='hs'&&entry.mode===2&&!entry.ask&&entry.bridge&&entry.parts[0]&&entry.parts[1])
+   return {...s,extra:true}
+ return s
+}
+
+function fromLevels(key,s,context){
+ const {name,branch,mode,word,extra}=s
+ if(key==='ol'){
+   const row=startOutline(context.find(branch),name)
+   if(!mode&&!word)return {...row,tab:1,lens:5}
+   if(!mode&&extra)return {...row,tab:2,extra:true}
+   const clue={太阴:2,少阴:2,厥阴:3,少阳:0,太阳:2,阳明:2}[name]
+   return {...row,clue}
+ }
+ if(key==='ev'){
+   if(mode===2||!mode&&extra&&name==='太阴')return changeEvidence(startEvidence(s,1),'evSource1')
+   if(!mode&&name==='太阴')return {...startEvidence(s),field:2}
+   return startEvidence(s)
+ }
+ if(key==='gt')return startGates(s)
+ if(key==='ph')return startPhases(s)
+ if(key==='mk')return startKeys(s,mode,levelsScope(s))
+ if(key==='cx'){
+   if(mode===2)return startContext(s,0)
+   if(mode===1||name==='阳明')return {...startContext(s,1),route:Number(!mode&&!extra)}
+   return startContext(s,2,{part:chapters.findIndex(ch=>ch.name===name)})
+ }
+ if(key==='sp')return startSpatial(s,!mode&&name==='少阳'&&!extra?1:2)
+ if(key==='tf')return startTiming(s)
+ // Each single-name lesson owns its row. Only follow a named excerpt
+ // when the selected material actually belongs to that lesson.
+ const target=readings[key].start(s)
+ if(mode||!word||target.name!==name)return target
+ if(key==='sy')return extra?{...target,mode:2}:{...target,point:0}
+ if(key==='ym')return {...target,mode:2}
+ if(extra){
+   if(key==='wm')return {...target,mode:1}
+   if(key==='jt')return {...target,mode:2,sample:1}
+   if(key==='hs')return {...target,mode:2}
+ }
+ return target
+}
+
 export function enterLesson(key,entry,context,mode,id,scope){
- if(fixedLesson(entry.kind)){
+ if(key==='lv'&&entry.kind!=='lv')return toLevels(entry,id)
+ if(recheckLesson(entry.kind)){
    if(!key||linkFor(entry,id)!==key)return entry
    if(id===entry.kind+'Locate')return readings[entry.kind].lookup(entry)
    if(id===entry.kind+'Blind')return startContext(entry,3)
+   if(entry.kind==='lv')return fromLevels(key,entry,context)
    if(entry.kind==='hs'){
      // The organ, trigram and weather boards ask about three different
      // senses of 太阳. A visit to 六子 still shows its family rank.
@@ -298,7 +355,7 @@ export function enterLesson(key,entry,context,mode,id,scope){
    if(!trace||key!=='ol')return entry
    return {...startOutline(context.find(entry.branch),trace.name),clue:trace.clue}
  }
- if(fixedLesson(key)){
+ if(recheckLesson(key)){
    if(id&&linkFor(entry,id)!==key)return entry
    const source=traceQuestion(entry)?{branch:entry.column}:entry
    return readings[key].start(source,scope,context)
@@ -368,13 +425,13 @@ export function lessonArrival($,key,measure=false){
 
 export function lessonFeedback($,s,id,parent){
  const origin=links[id]||parent
- if(fixedLesson(s.kind)){
-   // On a hop between the fixed-name lessons the caller owns the arrival
+ if(recheckLesson(s.kind)){
+   // On a hop between the two-pass lessons the caller owns the arrival
    // receipt. On a local edit or return label the current reading instead.
-   if(s.mode!==3)panelArrival($,!id&&fixedLesson(parent)?parent:s.kind)
+   if(s.mode!==3)panelArrival($,!id&&recheckLesson(parent)?parent:s.kind)
    return readings[s.kind].feedback($,s,id)
  }
- if(fixedLesson(origin)&&(!id||links[id]===origin))lessonArrival($,origin)
+ if(recheckLesson(origin)&&(!id||links[id]===origin))lessonArrival($,origin)
  if(s.kind==='tf')return timingFeedback($,s,id)
  if(origin==='tf'&&(!id||links[id]==='tf'))lessonArrival($,origin)
  if(s.kind==='sp')return spatialFeedback($,s,id)
@@ -406,8 +463,8 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
  // A named parent can give away the answer before a blind round is revealed.
- const practice=key==='cx'&&s.mode===3||key==='tf'&&s.mode===1||fixedLesson(key)&&s.mode===3
- const back=fixedLesson(nested)?(practice?'返回上一课':key===nested?'返回撤证题':readings[nested].back):
+ const practice=key==='cx'&&s.mode===3||key==='tf'&&s.mode===1||recheckLesson(key)&&s.mode===3
+ const back=recheckLesson(nested)?(practice?'返回上一课':key===nested?'返回撤证题':readings[nested].back):
    nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课',sp:'返回三维辨读',tf:key==='tf'?'返回换例':'返回时相与方义'}[nested]||(compare?'返回提纲':'返回练习')):
    fromGrid?(key==='ol'?'返回对读':'返回时相'):'返回原处'
  const more=ownLinks(key)?'':`<button type="button" class="phOpen cxEntry" id="${key}Spatial">六经三维辨读 · 太阳头项与少阳口咽目 →</button>
@@ -417,14 +474,15 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
     <button type="button" class="phOpen cxEntry" id="${key}Bearing">太阴承载与四时辨读 · 分清藏纳、运化与季末 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Shaoyang">少阳窍位与脉文辨读 · 换表计数，分段看脉 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Yangming">阳明燥湿与通降凉辨读 · 对读需讼，分看胃肠 →</button>
-    <button type="button" class="phOpen cxEntry" id="${key}Taiyang">太阳寒水与气化辨读 · 分栏读两腑，借云雨辨升降 →</button>`
+    <button type="button" class="phOpen cxEntry" id="${key}Taiyang">太阳寒水与气化辨读 · 分栏读两腑，借云雨辨升降 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Levels">六经病与证层次辨读 · 分清总称、分证和单项表现 →</button>`
  const preview=`${more}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>
      <button type="button" id="olTime">带到天人时序</button>
      <button type="button" id="olYi">带到医易同观</button>
     </div>`
- if(fixedLesson(key))return readings[key].html(s,c,back,preview,context)
+ if(recheckLesson(key))return readings[key].html(s,c,back,preview,context)
  if(key==='tf')return timingHtml(s,c,back,preview)
  if(key==='sp')return spatialHtml(s,c,back,preview,masked)
  if(key==='cx')return contextHtml(s,c,back,preview)

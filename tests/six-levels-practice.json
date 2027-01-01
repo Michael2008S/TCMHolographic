@@ -1,0 +1,565 @@
+{
+  "entry_path": "prompts/six-levels.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "choose": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvGua","=","临"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_exists","button#lvMode3"]
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvMode3",
+          "value": "lvMode3"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_text","span#lvCount","=","1 / 6"],
+          ["html_text","span#lvStep","=","撤前"],
+          ["html_text","span#lvTask","=","这里的汗出是分证名。"],
+          ["html_text","span#lvLeft","=","这一组名为太阳中风证。"],
+          ["html_text","span#lvRight","=","汗出列在这组的单项表现里。"],
+          ["html_count","span#lvHost","=",0],
+          ["html_count","span#lvClock","=",0],
+          ["html_count","span#lvName","=",0],
+          ["html_count","span#lvBranch","=",0],
+          ["html_count","span#lvGua","=",0],
+          ["html_count","span#lvBroad","=",0],
+          ["html_count","span#lvGroup","=",0],
+          ["html_count","span#lvItem","=",0],
+          ["html_count","span#lvQuestion","=",0],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","span#lvRecord","=",0],
+          ["html_count","span#lvCaseA","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_attr","button#lvMode3","aria-pressed","=","true"],
+          ["html_attr","button#lvPick0","aria-pressed","=","false"],
+          ["html_attr","button#lvPick1","aria-pressed","=","false"],
+          ["html_attr","button#lvPick2","aria-pressed","=","false"],
+          ["html_count","button#lvRemove","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "try",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "quiz#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPick0",
+          "value": "lvPick0"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_attr","button#lvPick0","aria-pressed","=","true"],
+          ["html_attr","button#lvPick1","aria-pressed","=","false"],
+          ["html_exists","button#lvRemove"],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_text","span#lvTask","=","这里的汗出是分证名。"],
+          ["html_text","span#lvLeft","=","这一组名为太阳中风证。"],
+          ["html_text","span#lvRight","=","汗出列在这组的单项表现里。"],
+          ["html_text","span#lvStep","=","撤前"]
+        ]
+      }
+    },
+    {
+      "id": "amend",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "try#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPick1",
+          "value": "lvPick1"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_attr","button#lvPick0","aria-pressed","=","false"],
+          ["html_attr","button#lvPick1","aria-pressed","=","true"],
+          ["html_exists","button#lvRemove"],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0]
+        ]
+      }
+    },
+    {
+      "id": "drop",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "amend#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvRemove",
+          "value": "lvRemove"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_count","span#lvHost","=",0],
+          ["html_count","span#lvClock","=",0],
+          ["html_count","span#lvName","=",0],
+          ["html_count","span#lvBranch","=",0],
+          ["html_count","span#lvGua","=",0],
+          ["html_count","span#lvBroad","=",0],
+          ["html_count","span#lvGroup","=",0],
+          ["html_count","span#lvItem","=",0],
+          ["html_count","span#lvQuestion","=",0],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","span#lvRecord","=",0],
+          ["html_count","span#lvCaseA","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_text","span#lvTask","=","这里的汗出是分证名。"],
+          ["html_text","span#lvLeft","=","这一组名为太阳中风证。"],
+          ["html_count","span#lvRight","=",0],
+          ["html_text","span#lvStep","=","撤后"],
+          ["html_attr","button#lvPick0","aria-pressed","=","false"],
+          ["html_attr","button#lvPick1","aria-pressed","=","false"],
+          ["html_attr","button#lvPick2","aria-pressed","=","false"],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvRemove","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "post",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "drop#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPick2",
+          "value": "lvPick2"
+        }
+      },
+      "checks": {
+        "show": [
+          ["html_attr","button#lvPick2","aria-pressed","=","true"],
+          ["html_exists","button#lvReveal"],
+          ["html_count","button#lvRemove","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_text","span#lvTask","=","这里的汗出是分证名。"],
+          ["html_text","span#lvLeft","=","这一组名为太阳中风证。"],
+          ["html_count","span#lvRight","=",0],
+          ["html_text","span#lvStep","=","撤后"]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "post#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvReveal",
+          "value": "lvReveal"
+        }
+      },
+      "checks": {
+        "show": [
+          ["html_text","span#lvResult","=","相反 → 不足"],
+          ["html_text","span#lvChoices","=","相反 → 不足"],
+          ["html_text","span#lvReason","=","乙明确把汗出列作一项。只剩组名，就不能判定这个词的层次。"],
+          ["html_count","span#lvScore","=",0],
+          ["html_count","span#lvRight","=",0],
+          ["html_count","span#lvClock","=",0],
+          ["html_count","span#lvName","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvPick0","=",0],
+          ["html_count","button#lvPick1","=",0],
+          ["html_count","button#lvPick2","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_exists","button#lvLocate"],
+          ["html_exists","button#lvNext"],
+          ["html_count","button#lvOutline","=",0]
+        ]
+      }
+    },
+    {
+      "id": "look",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvLocate",
+          "value": "lvLocate"
+        }
+      },
+      "checks": {
+        "show": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_text","span#lvName","=","太阳"],
+          ["html_text","span#lvBranch","=","巳"],
+          ["html_text","span#lvItem","=","汗出"],
+          ["html_text","span#lvGroup","=","太阳中风证"],
+          ["html_text","span#lvQuestion","=","“汗出”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_attr","button#lvMode0","aria-pressed","=","true"],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvNext",
+          "value": "lvNext"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_text","span#lvCount","=","2 / 6"],
+          ["html_text","span#lvStep","=","撤前"],
+          ["html_text","span#lvTask","=","这一段用胃家实概括阳明病。"],
+          ["html_text","span#lvLeft","=","旁边另抄了一项便硬。"],
+          ["html_text","span#lvRight","=","提纲以胃家实概括阳明病。"],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_count","button#lvRemove","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "agree",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPick0",
+          "value": "lvPick0"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_attr","button#lvPick0","aria-pressed","=","true"],
+          ["html_exists","button#lvRemove"],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0]
+        ]
+      }
+    },
+    {
+      "id": "take",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "agree#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvRemove",
+          "value": "lvRemove"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_text","span#lvStep","=","撤后"],
+          ["html_count","span#lvLeft","=",0],
+          ["html_text","span#lvRight","=","提纲以胃家实概括阳明病。"],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvRemove","=",0],
+          ["html_attr","button#lvPick0","aria-pressed","=","false"],
+          ["html_attr","button#lvPick1","aria-pressed","=","false"],
+          ["html_attr","button#lvPick2","aria-pressed","=","false"],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "miss",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "take#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPick2",
+          "value": "lvPick2"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_attr","button#lvPick2","aria-pressed","=","true"],
+          ["html_exists","button#lvReveal"],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0]
+        ]
+      }
+    },
+    {
+      "id": "reason",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "miss#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvReveal",
+          "value": "lvReveal"
+        }
+      },
+      "checks": {
+        "keep": [
+          ["html_text","span#lvResult","=","支持 → 支持"],
+          ["html_text","span#lvChoices","=","支持 → 不足"],
+          ["html_text","span#lvReason","=","提纲的概括仍在，去掉另抄的一项不改变这一点。"],
+          ["html_count","span#lvScore","=",0],
+          ["html_count","span#lvClock","=",0],
+          ["html_count","span#lvLeft","=",0],
+          ["html_exists","button#lvNext"],
+          ["html_exists","button#lvLocate"],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvPick1","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvBlind","=",0]
+        ]
+      }
+    },
+    {
+      "id": "out",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reason#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvMode0",
+          "value": "lvMode0"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_count","span#lvTask","=",0],
+          ["html_count","span#lvLeft","=",0],
+          ["html_count","span#lvRight","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_text","span#lvItem","=","食不下"],
+          ["html_attr","button#lvMode0","aria-pressed","=","true"],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0]
+        ]
+      }
+    },
+    {
+      "id": "clean",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "out#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvMode3",
+          "value": "lvMode3"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text","span#lvCount","=","1 / 6"],
+          ["html_text","span#lvStep","=","撤前"],
+          ["html_text","span#lvTask","=","这里的汗出是分证名。"],
+          ["html_text","span#lvLeft","=","这一组名为太阳中风证。"],
+          ["html_text","span#lvRight","=","汗出列在这组的单项表现里。"],
+          ["html_count","span#lvHost","=",0],
+          ["html_count","span#lvClock","=",0],
+          ["html_count","span#lvName","=",0],
+          ["html_count","span#lvBranch","=",0],
+          ["html_count","span#lvGua","=",0],
+          ["html_count","span#lvBroad","=",0],
+          ["html_count","span#lvGroup","=",0],
+          ["html_count","span#lvItem","=",0],
+          ["html_count","span#lvQuestion","=",0],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","span#lvRecord","=",0],
+          ["html_count","span#lvCaseA","=",0],
+          ["html_count","span#lvResult","=",0],
+          ["html_count","span#lvChoices","=",0],
+          ["html_count","span#lvReason","=",0],
+          ["html_count","span#lvScore","=",0],
+          ["html_attr","button#lvMode3","aria-pressed","=","true"],
+          ["html_attr","button#lvPick0","aria-pressed","=","false"],
+          ["html_attr","button#lvPick1","aria-pressed","=","false"],
+          ["html_attr","button#lvPick2","aria-pressed","=","false"],
+          ["html_count","button#lvRemove","=",0],
+          ["html_count","button#lvReveal","=",0],
+          ["html_count","button#lvName0","=",0],
+          ["html_count","button#lvWord0","=",0],
+          ["html_count","button#lvOutline","=",0],
+          ["html_count","button#lvTaiyang","=",0],
+          ["html_count","button#lvBlind","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#lvLocate","=",0],
+          ["html_count","button#lvNext","=",0],
+          ["html_count","button#lvAgain","=",0],
+          ["html_count","button#lvAnswer0","=",0]
+        ]
+      }
+    }
+  ]
+}

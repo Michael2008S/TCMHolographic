@@ -1,0 +1,377 @@
+{
+  "entry_path": "prompts/six-levels.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "start": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvGua","=","临"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_attr","button#lvMode0","aria-pressed","=","true"],
+          ["html_exists","button#lvMode1"],
+          ["html_exists","button#lvMode2"],
+          ["html_exists","button#lvMode3"],
+          ["html_attr","button#lvName0","aria-pressed","=","true"],
+          ["html_exists","button#lvName1"],
+          ["html_exists","button#lvName2"],
+          ["html_exists","button#lvName3"],
+          ["html_exists","button#lvName4"],
+          ["html_exists","button#lvName5"],
+          ["html_exists","button#lvExtra"],
+          ["html_exists","button#lvWord0"],
+          ["html_count","button#lvWord1","=",0],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"],
+          ["html_text","span#lvBroad","=","太阴病"],
+          ["html_count","span#lvGroup","=",0],
+          ["html_text","span#lvGap","=","本段未列分证"],
+          ["html_text","span#lvItem","=","食不下"],
+          ["html_text","span#lvSource","=","只读提纲"],
+          ["html_text","span#lvQuestion","=","“食不下”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvName4",
+          "value": "lvName4"
+        }
+      },
+      "checks": {
+        "start": [
+          ["html_text","span#lvName","=","太阳"],
+          ["html_text","span#lvBroad","=","太阳病"],
+          ["html_text","span#lvItem","=","恶寒"],
+          ["html_count","span#lvGroup","=",0],
+          ["html_text","span#lvGap","=","本段未列分证"],
+          ["html_text","span#lvBranch","=","巳"],
+          ["html_text","span#lvGua","=","乾"],
+          ["html_text","span#lvQuestion","=","“恶寒”在这里是哪一层？"],
+          ["html_attr","button#lvName4","aria-pressed","=","true"],
+          ["html_attr","button#lvName0","aria-pressed","=","false"],
+          ["html_count","button#lvWord1","=",0],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "add",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvExtra",
+          "value": "lvExtra"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvSource","=","并读另段"],
+          ["html_text","span#lvBroad","=","太阳病"],
+          ["html_text","span#lvGroup","=","太阳中风证"],
+          ["html_text","span#lvItem","=","汗出"],
+          ["html_count","span#lvGap","=",0],
+          ["html_text","span#lvQuestion","=","“汗出”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_attr","button#lvWord0","aria-pressed","=","false"],
+          ["html_attr","button#lvWord1","aria-pressed","=","false"],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"],
+          ["html_exists","button#lvAnswer0"],
+          ["html_exists","button#lvAnswer1"],
+          ["html_exists","button#lvAnswer2"],
+          ["html_exists","button#lvAnswer3"]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "add#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"],
+          ["html_attr","button#lvAnswer1","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "select",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "one#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvWord1",
+          "value": "lvWord1"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvQuestion","=","“太阳中风证”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvWord1","aria-pressed","=","true"],
+          ["html_attr","button#lvWord2","aria-pressed","=","false"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "group",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "select#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer1",
+          "value": "lvAnswer1"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","这个名称把几项表现合在一起，仍在太阳病的范围内。"],
+          ["html_attr","button#lvAnswer1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "base",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "group#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvWord0",
+          "value": "lvWord0"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvQuestion","=","“太阳病”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvWord0","aria-pressed","=","true"],
+          ["html_attr","button#lvWord1","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "broad",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "base#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer0",
+          "value": "lvAnswer0"
+        }
+      },
+      "checks": {
+        "layers": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","病名圈定讨论范围，尚未说到哪一组表现。"],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "broad#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvWord1",
+          "value": "lvWord1"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#lvQuestion","=","“太阳中风证”在这里是哪一层？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_attr","button#lvWord1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvExtra",
+          "value": "lvExtra"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#lvSource","=","只读提纲"],
+          ["html_count","span#lvGroup","=",0],
+          ["html_text","span#lvItem","=","恶寒"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_text","span#lvQuestion","=","“恶寒”在这里是哪一层？"],
+          ["html_count","button#lvWord1","=",0],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "bright",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvName5",
+          "value": "lvName5"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#lvName","=","阳明"],
+          ["html_text","span#lvBroad","=","阳明病"],
+          ["html_text","span#lvItem","=","胃家实"],
+          ["html_count","span#lvGroup","=",0],
+          ["html_text","span#lvQuestion","=","“胃家实”在这里是哪一层？"],
+          ["html_text","span#lvBranch","=","申"],
+          ["html_text","span#lvGua","=","否"],
+          ["html_attr","button#lvName5","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bright#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer3",
+          "value": "lvAnswer3"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","胃家实概括提纲的着眼点，不能拆成一项感受。"],
+          ["html_attr","button#lvAnswer3","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "stool",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "summary#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvExtra",
+          "value": "lvExtra"
+        }
+      },
+      "checks": {
+        "new": [
+          ["html_text","span#lvBroad","=","阳明病"],
+          ["html_count","span#lvGroup","=",0],
+          ["html_text","span#lvItem","=","便硬"],
+          ["html_text","span#lvSource","=","并读另段"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","button#lvWord1","=",0],
+          ["html_attr","button#lvWord2","aria-pressed","=","true"],
+          ["html_exists","button#lvOutline"]
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "stool#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvOutline",
+          "value": "lvOutline"
+        }
+      },
+      "checks": {
+        "new": [
+          ["html_text","span#lvHost","=","六经提纲"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "olgrid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "stool#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "new": [
+          ["html_text","span#lvHost","=","六经时相对读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

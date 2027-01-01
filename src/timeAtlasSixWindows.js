@@ -209,7 +209,7 @@ export function setupSixWindows($,take,scene){
    if(lesson&&fromGrid)return showGrid(false)
    const key=lesson?.kind
    closeVisit()
-   if(key&&reader.fixedLesson(key))reader.lessonArrival($,key,$('studyOptions').contains(opener))
+   if(key&&reader.recheckLesson(key))reader.lessonArrival($,key,$('studyOptions').contains(opener))
    opener?.focus({preventScroll:true})
  }
  function readAction(id){

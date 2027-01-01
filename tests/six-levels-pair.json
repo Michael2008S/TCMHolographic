@@ -1,0 +1,343 @@
+{
+  "entry_path": "prompts/six-levels.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "compare": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvGua","=","临"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_exists","button#lvMode1"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvMode1",
+          "value": "lvMode1"
+        }
+      },
+      "checks": {
+        "compare": [
+          ["html_attr","button#lvMode1","aria-pressed","=","true"],
+          ["html_attr","button#lvMode0","aria-pressed","=","false"],
+          ["html_exists","button#lvCause"],
+          ["html_exists","button#lvOther"],
+          ["html_exists","button#lvSwap"],
+          ["html_attr","button#lvAsk0","aria-pressed","=","true"],
+          ["html_attr","button#lvAsk1","aria-pressed","=","false"],
+          ["html_text","span#lvBefore","=","两人都在饮食失节之后。"],
+          ["html_text","span#lvCaseA","=","甲记下利。"],
+          ["html_text","span#lvCaseB","=","乙记呕吐。"],
+          ["html_text","span#lvQuestion","=","在相同前情下，两条所记怎样？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvBroad","=",0],
+          ["html_count","span#lvItem","=",0]
+        ]
+      }
+    },
+    {
+      "id": "differ",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer0",
+          "value": "lvAnswer0"
+        }
+      },
+      "checks": {
+        "compare": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","前情相同，记下的表现有别。还不能由此认定同病异证。"],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "differ#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvCause",
+          "value": "lvCause"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_count","span#lvBefore","=",0],
+          ["html_text","span#lvCaseA","=","甲记下利。"],
+          ["html_text","span#lvCaseB","=","乙记呕吐。"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","false"],
+          ["html_exists","button#lvCause"]
+        ]
+      }
+    },
+    {
+      "id": "cannot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","两条记录还在，缺少共同前情。"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "narrow",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cannot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAsk1",
+          "value": "lvAsk1"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#lvQuestion","=","只比所记的表现，两条怎样？"],
+          ["html_count","span#lvBefore","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvAsk0","aria-pressed","=","false"],
+          ["html_attr","button#lvAsk1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "narrow#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer0",
+          "value": "lvAnswer0"
+        }
+      },
+      "checks": {
+        "switch": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","一条记下利，一条记呕吐，比较这两项不需要前情。"],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "replace",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "still#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvSwap",
+          "value": "lvSwap"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#lvCaseA","=","甲记下利。"],
+          ["html_text","span#lvCaseB","=","乙记下利。"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_exists","button#lvOther"]
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "replace#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer1",
+          "value": "lvAnswer1"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","两条都写下利，只能说这一项相同。"],
+          ["html_attr","button#lvAnswer1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "match#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvOther",
+          "value": "lvOther"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#lvCaseA","=","甲记下利。"],
+          ["html_count","span#lvCaseB","=",0],
+          ["html_count","span#lvBefore","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","button#lvSwap","=",0],
+          ["html_exists","button#lvOther"]
+        ]
+      }
+    },
+    {
+      "id": "put",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvCause",
+          "value": "lvCause"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#lvBefore","=","两人都在饮食失节之后。"],
+          ["html_count","span#lvCaseB","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_count","button#lvSwap","=",0]
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "put#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "same": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","缺了乙的记述，无法比较两人。"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "missing#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvOther",
+          "value": "lvOther"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#lvCaseB","=","乙记下利。"],
+          ["html_text","span#lvBefore","=","两人都在饮食失节之后。"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_exists","button#lvSwap"],
+          ["html_exists","button#lvKeys"]
+        ]
+      }
+    },
+    {
+      "id": "trace",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvKeys",
+          "value": "lvKeys"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#lvHost","=","病机关键条件"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvEvidence",
+          "value": "lvEvidence"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text","span#lvHost","=","同症异机对读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}
