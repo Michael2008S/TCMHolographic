@@ -203,6 +203,11 @@ def pages_tip():
     return site
 
 
+def preview_fields(*, draft):
+    # A body-only PATCH can replace the intended draft tag with "untagged-…".
+    return dict(tag_name=tag, target_commitish=commit, draft=draft, prerelease=True)
+
+
 def verify_site(site):
     record = json.loads(Path('data/public-receiver.json').read_bytes())
     require(record['version'] == version and record['build'] == ENV['BUILD'],
@@ -312,7 +317,7 @@ def create():
     require(tag not in existing, 'A release or draft already owns this version')
     build, path = staged()
     unused_tag()
-    info = api('releases','POST',dict(tag_name=tag,target_commitish=commit,draft=True,prerelease=True,
+    info = api('releases','POST',dict(**preview_fields(draft=True),
                                      name='观络 '+tag+' 预览版',body='等待成品核对'))
     ENV['DRAFT'] = str(info['id'])
     output('draft',info['id'])
@@ -344,8 +349,10 @@ def seal():
     path = Path(SUMS)
     path.write_bytes(sums)
     manifest = attach(path)
-    api('releases/'+ENV['DRAFT'],'PATCH',dict(body=notes(sums)))
+    unused_tag()
+    api('releases/'+ENV['DRAFT'],'PATCH',dict(**preview_fields(draft=True),body=notes(sums)))
     info, assets = draft()
+    unused_tag()
     check_uploads(assets)
     require(info['name']=='观络 '+tag+' 预览版' and uploaded([manifest])==uploaded([assets[SUMS]]),
             'Draft title or checksum file changed before review')
@@ -413,7 +420,7 @@ def publish():
     validate(info,assets,True)
     current()
     unused_tag()
-    api('releases/'+ENV['DRAFT'],'PATCH',dict(draft=False,prerelease=True,target_commitish=commit))
+    api('releases/'+ENV['DRAFT'],'PATCH',preview_fields(draft=False))
     info,assets=draft(True)
     validate(info,assets,True)
     require(api('git/ref/tags/'+tag)['object']['sha']==commit,'Wrong tag target')

@@ -171,6 +171,57 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(c,'BUNDLES',Path(tmp)):
 `)
 })
 
+test('预览说明更新时保留原标签与提交，回读到临时标签时不提交审批摘要',()=>{
+ offline(`
+from unittest.mock import patch
+import copy
+c.version='5.100.0-preview.1'
+c.tag='v'+c.version
+c.commit='a'*40
+c.ENV={'BUILD':'b'*10,'DRAFT':'16','GITHUB_RUN_ID':'128'}
+items=[dict(id=i,name=n,size=len(n),digest='sha256:'+c.digest(n.encode()),state='uploaded')
+       for i,n in enumerate(c.names(c.version)+[c.WEB],1)]
+sums=c.checksum(c.version,{a['name']:a for a in items})
+items.append(dict(id=6,name=c.SUMS,size=len(sums),digest='sha256:'+c.digest(sums),state='uploaded'))
+c.ENV.update(WINDOWS=c.uploaded(items[:1]),MACOS=c.uploaded(items[1:2]),ARCHIVES=c.uploaded(items[2:5]),
+             WEB=items[4]['digest'][7:])
+def run(fault):
+    release=dict(id=16,target_commitish=c.commit,tag_name=c.tag,name='观络 '+c.tag+' 预览版',
+                 body='等待成品核对',assets=items,draft=True,prerelease=True,html_url='https://example.org/draft')
+    calls=[]
+    def api(path,method='GET',body=None):
+        if path=='git/ref/heads/main':return {'object':{'sha':c.commit}}
+        if path=='git/ref/heads/gh-pages':return {'object':{'sha':'e'*40}}
+        if path=='git/matching-refs/tags/'+c.tag:return []
+        assert path=='releases/16'
+        if method=='GET':return copy.deepcopy(release)
+        assert method=='PATCH'
+        calls.append(method)
+        release.update(body)
+        # Regression fixture for a draft whose tag is lost during a partial update.
+        if fault=='tag' or 'tag_name' not in body:release['tag_name']='untagged-example'
+        if fault=='commit':release['target_commitish']='f'*40
+        if fault=='published':release['draft']=False
+        if fault=='body':release['body']='changed'
+        assert body==dict(tag_name=c.tag,target_commitish=c.commit,draft=True,prerelease=True,body=c.notes(sums))
+        return copy.deepcopy(release)
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(c.ENV,GITHUB_STEP_SUMMARY=str(Path(tmp)/'step')), \\
+         patch.object(c,'api',api), patch.object(c,'pull') as pull, patch.object(c,'check_archives'), \\
+         patch.object(c.Path,'write_bytes'), patch.object(c,'attach',return_value=items[-1]), patch.object(c,'output') as out:
+        if fault:
+            rejects(c.seal)
+            assert not out.called and not pull.called
+        else:
+            c.seal()
+            assert pull.call_count==6
+            out.assert_any_call('seal',c.fingerprint(release))
+            assert release['draft'] and release['tag_name']==c.tag
+        assert calls==['PATCH']
+for fault in ('tag','commit','published','body',None):
+    run(fault)
+`)
+})
+
 test('审批与发布交接时重新核对主分支、标签和五个正式附件，只移除本次核查包',()=>{
  offline(`
 from unittest.mock import patch
@@ -215,7 +266,7 @@ def run(fault):
             if fault=='replace':release['assets'][0]['id']+=20
             return
         if path=='releases/11' and method=='PATCH':
-            assert body==dict(draft=False,prerelease=True,target_commitish=c.commit)
+            assert body==dict(tag_name=c.tag,target_commitish=c.commit,draft=False,prerelease=True)
             assert [a['name'] for a in release['assets']]==c.names(c.version)+[c.SUMS]
             calls.append('release')
             release.update(body)
