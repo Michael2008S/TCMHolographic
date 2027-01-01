@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {at,read,dateOf,clock} from '../src/timeAtlasCycles.js'
 import {outlineContext as context,takeSixTime} from '../src/timeAtlasSixWindows.js'
-import {startOutline,enterLesson,changeOutline,outlineHtml,linkFor,studyLink,sleepDestination} from '../src/timeAtlasSixOutlines.js'
+import {startOutline,enterLesson,changeOutline,outlineHtml,linkFor,studyLink,figureDestination} from '../src/timeAtlasSixOutlines.js'
 import {lessons as yi} from '../src/timeAtlasYiFigures.js'
 import {lessons} from '../src/timeAtlasStudy.js'
 import {materialIndex} from '../src/timeAtlasStudyContext.js'
@@ -16,7 +16,7 @@ const view=s=>outlineHtml(s,context,false,false)
 // Derive the title from the destination's own rendered selection. The browser
 // replay additionally checks the actual buttons, focus, clock and live labels.
 function destination(s,id){
- const figure=sleepDestination(s,id,context)
+ const figure=figureDestination(s,id,context)
  if(figure)return yi[figure.section].name
  const study=studyLink(s,id)
  if(study){

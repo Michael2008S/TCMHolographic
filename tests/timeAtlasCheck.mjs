@@ -602,6 +602,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await checkSixSleep({p,ui,click,text,phone,shot})
  await click('#reset')
+ await checkSixTransition({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -1287,11 +1289,11 @@ async function checkGateMotion(p,panel){
 // Replay from the precise parent of each action. Read real controls including
 // the host clock and destination titles after leaving the reader.
 async function replaySixStories(ui,click,lesson){
- const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial',timing=lesson==='timing',sleep=lesson==='sleep'
+ const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial',timing=lesson==='timing',sleep=lesson==='sleep',transition=lesson==='transition'
  const panel=ui.locator('#sixPanel')
  const begin=async()=>{
    for(let n=0;n<3&&await panel.isVisible();n++){
-     await click('#sixPanel :is(#wmBack,#tfBack,#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
+     await click('#sixPanel :is(#jtBack,#wmBack,#tfBack,#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
    }
    // Some actions exit to the study room, where calendar controls
    // are hidden. Return through the same tab the learner would use.
@@ -1300,10 +1302,10 @@ async function replaySixStories(ui,click,lesson){
    await ui.locator('#hour').fill('02:18')
    await ui.locator('#hour').blur()
    await click('#sixEntries [data-six-outline]')
-   await click(sleep?'#olSleep':timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
+   await click(transition?'#olTransition':sleep?'#olSleep':timing?'#olTiming':spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
  }
  let count=0
- const cases=sleep?['words','passages','figures','practice','link']:timing?['layers','compare','withdraw','practice','link']:spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
+ const cases=transition?['conditions','seasons','records','practice','link']:sleep?['words','passages','figures','practice','link']:timing?['layers','compare','withdraw','practice','link']:spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
  for(const key of cases){
    const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
    const paths=new Map()
@@ -1315,7 +1317,24 @@ async function replaySixStories(ui,click,lesson){
        await begin()
        for(const id of prefix)await click('#'+id)
      }
+     // The native dialog close event is queued. Sample the exit in the same
+     // click, after the lesson handler and before a delayed close can hide a leak.
+     const timingExit=(sleep||transition)&&['olTime','olYi'].includes(event?.target)
+     const exit=timingExit&&await panel.evaluateHandle(el=>{
+       const observed={}
+       el.addEventListener('click',()=>{
+         observed.open=el.open
+         observed.nodes=el.querySelector('#outlineView').childNodes.length
+         observed.live=el.querySelector('#sixAnnounce').textContent
+       },{once:true})
+       return observed
+     })
      if(event)await click('#'+event.target)
+     if(exit){
+       const observed=await exit.jsonValue()
+       await exit.dispose()
+       assert.deepEqual(observed,{open:false,nodes:0,live:''},lesson+' / '+step.id+' / 对时当下清空课窗')
+     }
      current=step.id
      paths.set(current,event?[...prefix,event.target]:[])
      const checks=Object.values(step.checks||{}).flat()
@@ -1386,6 +1405,29 @@ async function replaySixStories(ui,click,lesson){
          }
        }
      }
+     if(transition){
+       const {mode,group,second,note,revealed,items}=await panel.evaluate(el=>({
+         mode:el.querySelector('[id^=jtMode][aria-pressed=true]')?.id,
+         group:!!el.querySelector('#jtCase2[aria-pressed=true]'),
+         second:!!el.querySelector('#jtCase1[aria-pressed=true]'),
+         note:el.querySelector('.jtLedger')?.parentElement.innerText,
+         revealed:!!el.querySelector('#jtResult'),
+         items:[...el.querySelectorAll('[id^=jtAnswer],[id^=jtPick]')].map(b=>[
+           b.id,b.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!b.disabled?b.innerText:null])
+       }))
+       if(mode){
+         const options={
+           jtMode0:['两组都合','见到错接','前提不足'],
+           jtMode1:['丑单独最多','丑寅并列'],
+           jtMode2:group?['温次增加','温次减少','温次相同','依据不足']:['同刻并见','先冷后温','先温后冷','时点不足'],
+           jtMode3:revealed?[]:['支持','相反','不足']
+         }
+         if(second)assert.match(note,/温不等于发热/)
+         if(group)assert.match(note,/温只指手足相对温暖，次数不表示轻重/)
+         const prefix=mode==='jtMode3'?'jtPick':'jtAnswer'
+         assert.deepEqual(items,options[mode].map((label,i)=>[prefix+i,label]),key+' / '+step.id+' / 可见作答顺序')
+       }
+     }
      if(sleep&&key==='link'){
        const target={outline:'ol',evidence:'ev',gates:'gt',phases:'ph',keys:'mk',context:'cx',spatial:'sp',timing:'tf',back:'ol'}[step.id]
        if(target){
@@ -1453,7 +1495,7 @@ async function replaySixStories(ui,click,lesson){
      }
    }
  }
- assert.equal(count,sleep?291:timing?227:spatial?161:context?237:keys?145:phases?142:107)
+ assert.equal(count,transition?296:sleep?291:timing?227:spatial?161:context?237:keys?145:phases?142:107)
 }
 
 async function checkSixPhases({p,ui,click,text,phone,shot}){
@@ -1732,11 +1774,11 @@ async function checkSixKeys({p,ui,click,text,phone,shot}){
    return [...new Set(tops)].map(top=>tops.filter(y=>y===top).length)
  })
  const narrow=await p.evaluate(()=>innerWidth<=620)
- assert.deepEqual(rows,narrow?[2,2,2,2,1]:[3,3,3])
+ assert.deepEqual(rows,narrow?[2,2,2,2,2]:[3,3,3,1])
  assert.deepEqual(await panel.locator('.sixReadLinks button').evaluateAll(bs=>bs.map(b=>b.id)),
-   ['sixRead','sixEvidence','sixGates','sixPhases','sixKeys','sixContext','sixSpatial','sixTiming','sixSleep'])
- const lastWidth=await panel.locator('#sixSleep').evaluate(b=>b.clientWidth/b.parentElement.clientWidth)
- assert(narrow?lastWidth>.97:lastWidth>.28&&lastWidth<.34)
+   ['sixRead','sixEvidence','sixGates','sixPhases','sixKeys','sixContext','sixSpatial','sixTiming','sixSleep','sixTransition'])
+ const lastWidth=await panel.locator('#sixTransition').evaluate(b=>b.clientWidth/b.parentElement.clientWidth)
+ assert(narrow?lastWidth>.46&&lastWidth<.51:lastWidth>.97)
  await press('sixKeys','mkName2','olHour2','mkOutline','olTab1','olLens1')
  await check({olValue:'已遮住'})
  assert.equal(await panel.locator('.olPhaseEntry button').evaluateAll(buttons=>new Set(buttons.map(b=>b.offsetTop)).size),1)
@@ -2484,24 +2526,7 @@ async function checkSixTiming({p,ui,click,text,phone,shot}){
 
 async function checkSixSleep({p,ui,click,text,phone,shot}){
  const entry='#sixEntries [data-six-sleep]',yi='#yiControls [data-six-sleep]'
- const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
- const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
- const escape=()=>p.keyboard.press('Escape')
- const focused=async id=>assert(await ui.locator('#'+id).evaluate(el=>el.matches(':focus')),id+' 应恢复焦点')
- const top=()=>panel.evaluate(el=>el.scrollTop)
- const nothing=async pattern=>{
-   // Match even hidden content and attributes, excluding CSS selectors.
-   const html=await reader.evaluate(el=>[...el.childNodes].filter(n=>n.nodeName!=='STYLE').map(n=>n.outerHTML??n.textContent).join(''))
-   assert.doesNotMatch(html+await text('#sixAnnounce'),pattern)
- }
- const hour=()=>ui.locator('#hour').inputValue()
- const check=async fields=>{
-   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
-   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-   const overflow=await reader.locator('.wmLesson button,.wmCard,.wmTask p,#wmBack').evaluateAll(nodes=>
-     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
-   assert.deepEqual(overflow,[],'寤寐课件不能截断文字')
- }
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'wm')
  await ui.locator('#hour').fill('02:18')
  await ui.locator('#hour').blur()
  const date=await ui.locator('#date').inputValue()
@@ -2575,26 +2600,6 @@ async function checkSixSleep({p,ui,click,text,phone,shot}){
  await escape()
  await focused('wmBlind')
  await press('wmMode3')
- const visibleFocus=async id=>{
-   await focused(id)
-   assert(await panel.evaluate(el=>{
-     const box=el.querySelector(':focus').getBoundingClientRect()
-     const sticky=el.querySelector('.wmHead').getBoundingClientRect()
-     return box.top>=sticky.bottom-1&&box.bottom<=el.getBoundingClientRect().bottom+1
-   }),id+' 焦点不应被题头遮挡或落到面板外')
- }
- const nextQuestion=async(id,landscape)=>{
-   const original=p.viewportSize()
-   try{
-     if(phone&&landscape)await p.setViewportSize({width:568,height:320})
-     await p.keyboard.press('Tab')
-     await focused(id)
-     await p.keyboard.press('Enter')
-     await visibleFocus('wmHeading')
-     await p.keyboard.press('Tab')
-     await visibleFocus('wmPick0')
-   }finally{if(phone&&landscape)await p.setViewportSize(original)}
- }
  const answers=[[0,2],[1,1],[0,0],[2,2],[0,2],[0,2]]
  const targets=[{wmRecord:'过了一会儿，我睡着了。'},{wmRecord:'到这时我一直没睡着。'},{wmB:'心烦'},
    {wmC:'若小便色白'},{wmFigure:'明夷',wmOrgan:'借肾讲收藏'},{wmForce:'脉微',wmWidth:'脉细'}]
@@ -2676,4 +2681,225 @@ async function checkSixSleep({p,ui,click,text,phone,shot}){
  await press('sixClose')
  await replaySixStories(ui,click,'sleep')
  await click('[data-mode="0"]')
+}
+
+async function checkSixTransition({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-transition]',yi='#yiControls [data-six-transition]'
+ const {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}=drillTools({p,ui,click,text,phone},'jt')
+ const active=async id=>assert.equal(await reader.locator('#'+id).getAttribute('aria-pressed'),'true',id)
+ const actual=()=>ui.locator('#date').inputValue()
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await actual()
+ await click(entry)
+ await focused('jtMode0')
+ await check({jtName:'厥阴',jtClock:'02:18',jtBranch:'丑',jtGua:'临',jtLead0:'进食',jtTail1:'下利不止'})
+ await press('jtFlip','jtAnswer1','jtSource0')
+ await nothing(/进食|jtWhy|只要有一行/)
+ await press('jtAnswer1')
+ await check({jtMark:'答对了',jtTail1:'吐蛔'})
+ await press('jtSource1','jtOther','jtAnswer2')
+ await check({jtMark:'答对了',jtWhy:'前提缺失，另段不能代填。'})
+ await press('jtReset')
+ await nothing(/再次发汗|jtAside|jtWhy|前提缺失/)
+ await shot('six-transition-pairs-'+Number(phone))
+ await press('jtMode1','jtRange','jtAnswer1','olHour1')
+ await check({jtExtra:'寅 3',jtBranch:'寅',jtMark:'答对了',jtClock:'02:18'})
+ assert.deepEqual(await reader.locator('.jtFigure svg').evaluateAll(figures=>figures.map(svg=>
+   [...svg.querySelectorAll('path')].sort((a,b)=>b.getBBox().y-a.getBBox().y)
+     .map(line=>line.getTotalLength()>160?'1':'0').join(''))),['110000','111000'])
+ await panel.evaluate(el=>{el.scrollTop=0})
+ await shot('six-transition-junction-'+Number(phone))
+ await press('jtImage')
+ await nothing(/阴尽阳生|讲者借|手足比作|jtIdea|jtWhy/)
+ await press('jtEnd2')
+ await check({jtMonths:'六月 → 七月',jtGua:'泰',jtExtra:'寅 3'})
+ await press('jtMode2','jtCase2','jtReverse','jtAnswer1','jtLevel','jtAnswer2')
+ await check({jtMark:'答对了',jtCountA:'温 2 次',jtCountB:'温 2 次'})
+ await press('jtDrop')
+ await nothing(/jtCountB|jtLevel|jtReverse|jtWhy|两段记全/)
+ assert.equal(await reader.locator('.jtMarks rect').count(),1)
+ await press('jtAnswer3')
+ await check({jtB:'冷 缺记 温',jtWhy:'少了一次记录，不能把缺记算作冷或温。'})
+ await reader.locator('.jtLedger').evaluate(el=>el.scrollIntoView({block:'center'}))
+ await shot('six-transition-gap-'+Number(phone))
+ await press('jtWhen')
+ await nothing(/前段|后段|jtTime|jtDrop|jtLevel|jtReverse|jtWhy|少了一次|→/)
+ await press('jtAnswer3')
+ await check({jtMark:'答对了',jtWhy:'时点已撤，摆放顺序不能当作先后。'})
+ await press('jtWhen','jtDrop','jtLevel','jtAnswer1')
+ await check({jtMark:'答对了',jtCountB:'温 1 次'})
+
+ // Follow every pair of links, including the two fixed-name lessons.
+ // The gate exercise must ask its original question before drawing a turn.
+ for(const [suffix,key] of Object.entries({Outline:'ol',Evidence:'ev',Gates:'gt',Phases:'ph',Keys:'mk',Context:'cx',Spatial:'sp',Timing:'tf',Sleep:'wm'})){
+   const launch='jt'+suffix,back=key+'Transition'
+   await reader.locator('#'+launch).evaluate(el=>el.scrollIntoView({block:'center'}))
+   const y=await top()
+   await press(launch)
+   await check({[key+'Name']:key==='wm'?'少阴':'厥阴',[key+'Branch']:'寅',jtClock:'02:18'})
+   if(key==='ol')await active('olClue4')
+   if(key==='ev')assert.match(await text('#evClaim'),/以进食为前提/)
+   if(key==='gt'){
+     await active('gtMode1')
+     await check({gtPair:'先辨两个开'})
+     await press('gtAnswer0')
+     await check({gtArrow:'厥阴合 → 太阳开'})
+     await press('gtMask')
+     await nothing(/gtTransition|jtHost|jtClock|厥阴交接/)
+     await escape()
+   }
+   if(key==='ph')await active('phRange1')
+   if(key==='mk')await active('mkScope2')
+   if(key==='cx'){
+     await check({cxPart:'厥阴'})
+     assert.equal(await text('.cxLens [aria-pressed=true]'),'寒温')
+   }
+   if(key==='sp')await active('spMode2')
+   if(key==='tf')await check({tfSlot:'丑寅卯',tfOther:'本课未列'})
+   await press(back)
+   await check({jtMark:'未作答',jtBranch:'寅',jtTail0:'吐蛔'})
+   await escape()
+   await focused(back)
+   await press(key+'Back')
+   await focused(launch)
+   assert(Math.abs(y-await top())<=2,'恢复滚动位置 '+launch)
+   await check({jtHost:'厥阴交接与厥热辨读',jtClock:'02:18',jtMark:'答对了',jtB:'冷 冷 温'})
+ }
+ await press('jtBlind')
+ await active('cxCol3')
+ assert.equal(await reader.locator('#cxTransition').count(),0)
+ await press('cxCol4','cxGuess2','cxShow','cxTransition')
+ await check({jtBranch:'卯',jtGua:'大壮'})
+ await escape()
+ await focused('cxTransition')
+ await escape()
+ await focused('jtBlind')
+ await press('olHour2','jtSleep')
+ await check({wmName:'少阴',wmBranch:'子',wmGua:'复',jtClock:'02:18'})
+ await press('wmBack','jtMode3')
+ const answers=[[0,2],[1,1],[1,0],[0,2],[2,2],[0,2]]
+ const targets=[{jtLead0:'进食'},{jtTail1:'下利不止'},{jtExtra:'寅 3'},{jtTimeA:'同刻'},{jtA:'手足逆冷'},{jtCountB:'温 2 次'}]
+ for(const [i,[a,b]] of answers.entries()){
+   const word=await text(i===1||i===2?'#jtRight':'#jtLeft')
+   await press('jtPick'+(i? a:1),'jtRemove')
+   await focused('jtPick0')
+   assert.equal(await reader.locator('[id^="jtPick"][aria-pressed=true]').count(),0)
+   await nothing(/jtName|jtGua|jtClock|jtHost|jtResult|jtScore|jtChoices|jtReason|jtLocate|jtReveal|jtSleep|jtMark|olGrid|olHour0|大壮卦/)
+   await nothing(new RegExp(word))
+   await press('jtPick'+b,'jtReveal')
+   await focused('jtLocate')
+   if(i<5)assert.equal(await reader.locator('#jtScore').count(),0)
+   else await check({jtScore:'撤前 5/6 · 撤后 6/6'})
+   const answer=await text('#jtChoices')
+   await press('jtLocate')
+   await check({...targets[i],jtHost:'厥阴交接与厥热辨读',jtClock:'02:18',jtBranch:'卯',jtMark:'未作答'})
+   await escape()
+   await focused('jtLocate')
+   await check({jtCount:(i+1)+' / 6',jtChoices:answer})
+   if(i<5)await nextQuestion('jtNext',i===4)
+ }
+ await shot('six-transition-practice-'+Number(phone))
+ await nextQuestion('jtAgain',true)
+ await check({jtCount:'1 / 6',jtStep:'撤前'})
+ await press('jtMode1')
+ await check({jtLeftGua:'未 · 遯',jtMark:'未作答',jtGua:'大壮'})
+ await nothing(/jtScore|jtResult|jtIdea/)
+ await escape()
+ await reader.locator('#jtBack').waitFor({state:'detached'})
+ assert.equal(await text('#sixAnnounce'),'')
+ assert(await ui.locator(entry).evaluate(b=>b.matches(':focus')))
+ await check({jtHost:'时序藏象',jtClock:'02:18'})
+
+ // Send both sides of all four images. A changed diagram updates its
+ // backlink, leaving the actual clock untouched even across a return.
+ await click(entry)
+ await press('jtMode1')
+ for(const [i,pair] of ['临泰','夬乾','遯否','剥坤'].entries()){
+   await press('jtEnd'+i)
+   for(const [k,name] of [...pair].entries()){
+     await press('olHour2','jtLab'+k)
+     await check({jtHost:'卦象推演',jtClock:'02:18'})
+     assert((await text('#yiTitle')).includes('卦 · '+name))
+     assert.equal(await ui.locator(yi).getAttribute('data-transition-figure'),name)
+     await click(yi)
+     await active('jtEnd'+i)
+     await check({jtGua:'临',jtBranch:'丑',jtClock:'02:18'})
+   }
+ }
+ await press('jtBack')
+ await click('[data-yi=example][data-n="0"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=example][data-n="3"]')
+ await click(yi)
+ await check({jtLeftGua:'未 · 遯',jtRightGua:'申 · 否',jtClock:'02:18'})
+ await press('olYi')
+ await check({jtHost:'十二消息',jtClock:'02:18'})
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ await click(yi)
+ await press('olYi')
+ assert.equal(await hour(),'04:18')
+ assert.equal(await text('#diff'),diff)
+ await click(yi)
+ await press('olHour2','olTime')
+ await check({jtHost:'时序藏象',jtClock:'06:00'})
+ assert(!await ui.locator('#versus').isVisible())
+ assert.equal(await actual(),date)
+ await press('sixOpen','sixPin','sixMask','sixTransition','olHour1','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'泰',jtClock:'06:00'})
+ assert.match(await text('#sixPair'),/卯时 → 寅时/)
+ await press('sixTransition','jtSpatial')
+ assert.equal(await reader.locator('#spScene').count(),0)
+ await press('spBack','jtBack')
+ await focused('sixTransition')
+ await check({jtHost:'六经时相对读',jtClock:'06:00'})
+ await press('sixClose')
+ assert.equal(await ui.locator('#jtHost,#jtClock,#sixPanel #sixArrival').count(),0,'关闭总表后不遗留抵达标签')
+ await replaySixStories(ui,click,'transition')
+ await click('[data-mode="0"]')
+}
+
+// Both evidence drills use the same keyboard path and need to fit the
+// same small landscape viewport. Include hidden nodes in withdrawal checks.
+function drillTools({p,ui,click,text,phone},prefix){
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=async id=>assert(await ui.locator('#'+id).evaluate(el=>el.matches(':focus')),id+' 应恢复焦点')
+ const top=()=>panel.evaluate(el=>el.scrollTop)
+ const nothing=async pattern=>{
+   // Match even hidden content and attributes, excluding CSS selectors.
+   const html=await reader.evaluate(el=>[...el.childNodes].filter(n=>n.nodeName!=='STYLE').map(n=>n.outerHTML??n.textContent).join(''))
+   assert.doesNotMatch(html+await text('#sixAnnounce'),pattern)
+ }
+ const hour=()=>ui.locator('#hour').inputValue()
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('.wmLesson button,.wmCard,.wmTask p,.wmHead button,.jtPair,.jtFigure,.jtRecord,.jtLedger,.jtMarks').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'课件不能截断文字')
+ }
+ const visibleFocus=async id=>{
+   await focused(id)
+   assert(await panel.evaluate(el=>{
+     const box=el.querySelector(':focus').getBoundingClientRect()
+     const sticky=el.querySelector('.wmHead').getBoundingClientRect()
+     return box.top>=sticky.bottom-1&&box.bottom<=el.getBoundingClientRect().bottom+1
+   }),id+' 焦点不应被题头遮挡或落到面板外')
+ }
+ const nextQuestion=async(id,landscape)=>{
+   const original=p.viewportSize()
+   try{
+     if(phone&&landscape)await p.setViewportSize({width:568,height:320})
+     await p.keyboard.press('Tab')
+     await focused(id)
+     await p.keyboard.press('Enter')
+     await visibleFocus(prefix+'Heading')
+     await p.keyboard.press('Tab')
+     await visibleFocus(prefix+'Pick0')
+   }finally{if(phone&&landscape)await p.setViewportSize(original)}
+ }
+ return {panel,reader,press,escape,focused,top,nothing,hour,check,nextQuestion}
 }

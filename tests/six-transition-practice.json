@@ -1,0 +1,336 @@
+{
+  "entry_path": "prompts/six-transition.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#jtName", "=", "厥阴"],
+          ["html_exists", "button#jtMode3"]
+        ]
+      }
+    },
+    {
+      "id": "start",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtMode3",
+          "value": "jtMode3"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#jtCount", "=", "1 / 6"],
+          ["html_text", "span#jtStep", "=", "撤前"],
+          ["html_text", "span#jtTask", "=", "按提纲，眼前是进食接吐蛔。"],
+          ["html_text", "span#jtLeft", "=", "前提是进食。"],
+          ["html_text", "span#jtRight", "=", "后项为吐蛔。"],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtScore", "=", 0],
+          ["html_count", "span#jtName", "=", 0],
+          ["html_count", "span#jtBranch", "=", 0],
+          ["html_count", "span#jtGua", "=", 0],
+          ["html_count", "span#jtClock", "=", 0],
+          ["html_exists", "button#jtPick0"],
+          ["html_exists", "button#jtPick1"],
+          ["html_exists", "button#jtPick2"],
+          ["html_count", "button#jtRemove", "=", 0],
+          ["html_count", "button#jtLocate", "=", 0],
+          ["html_count", "button#olGrid", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "pick",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "start#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtPick1",
+          "value": "jtPick1"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#jtStep", "=", "撤前"],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtWhy", "=", 0],
+          ["html_exists", "button#jtRemove"],
+          ["html_count", "button#jtReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "drop",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pick#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtRemove",
+          "value": "jtRemove"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#jtStep", "=", "撤后"],
+          ["html_count", "span#jtLeft", "=", 0],
+          ["html_text", "span#jtRight", "=", "后项为吐蛔。"],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtChoices", "=", 0],
+          ["html_count", "span#jtReason", "=", 0],
+          ["html_exists", "button#jtPick0"],
+          ["html_count", "button#jtReveal", "=", 0],
+          ["html_count", "button#jtLocate", "=", 0],
+          ["html_count", "button#jtRemove", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "drop#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtPick2",
+          "value": "jtPick2"
+        }
+      },
+      "checks": {
+        "feedback": [
+          ["html_text", "span#jtStep", "=", "撤后"],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtScore", "=", 0],
+          ["html_exists", "button#jtReveal"],
+          ["html_count", "button#jtLocate", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "shown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtReveal",
+          "value": "jtReveal"
+        }
+      },
+      "checks": {
+        "feedback": [
+          ["html_text", "span#jtResult", "=", "支持 → 不足"],
+          ["html_text", "span#jtChoices", "=", "相反 → 不足"],
+          ["html_text", "span#jtReason", "=", "撤去进食，只剩后项。"],
+          ["html_count", "span#jtScore", "=", 0],
+          ["html_exists", "button#jtLocate"],
+          ["html_exists", "button#jtNext"],
+          ["html_count", "button#jtPick0", "=", 0],
+          ["html_count", "button#jtReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "locate",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtLocate",
+          "value": "jtLocate"
+        }
+      },
+      "checks": {
+        "feedback": [
+          ["html_text", "span#jtHost", "=", "厥阴交接与厥热辨读"],
+          ["html_text", "span#jtClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtNext",
+          "value": "jtNext"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text", "span#jtCount", "=", "2 / 6"],
+          ["html_text", "span#jtStep", "=", "撤前"],
+          ["html_text", "span#jtTask", "=", "材料把下利不止接在进食之后。"],
+          ["html_text", "span#jtLeft", "=", "用过下法后，才接下利不止。"],
+          ["html_text", "span#jtRight", "=", "另一行谈进食和吐蛔。"],
+          ["html_count", "span#jtChoices", "=", 0],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtScore", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "no",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtPick1",
+          "value": "jtPick1"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_exists", "button#jtRemove"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtRemove",
+          "value": "jtRemove"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_text", "span#jtStep", "=", "撤后"],
+          ["html_text", "span#jtLeft", "=", "用过下法后，才接下利不止。"],
+          ["html_count", "span#jtRight", "=", 0],
+          ["html_count", "button#jtReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtPick1",
+          "value": "jtPick1"
+        }
+      },
+      "checks": {
+        "second": [
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_exists", "button#jtReveal"]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "still#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtReveal",
+          "value": "jtReveal"
+        }
+      },
+      "checks": {
+        "exit": [
+          ["html_text", "span#jtResult", "=", "相反 → 相反"],
+          ["html_text", "span#jtChoices", "=", "相反 → 相反"],
+          ["html_text", "span#jtReason", "=", "不同的前提仍写在留下的那一行。"],
+          ["html_count", "span#jtScore", "=", 0],
+          ["html_exists", "button#jtNext"],
+          ["html_exists", "button#jtLocate"],
+          ["html_count", "button#jtAgain", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtMode0",
+          "value": "jtMode0"
+        }
+      },
+      "checks": {
+        "exit": [
+          ["html_text", "span#jtName", "=", "厥阴"],
+          ["html_count", "span#jtCount", "=", 0],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "span#jtChoices", "=", 0],
+          ["html_count", "span#jtScore", "=", 0],
+          ["html_text", "span#jtMark", "=", "未作答"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reset#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtMode3",
+          "value": "jtMode3"
+        }
+      },
+      "checks": {
+        "exit": [
+          ["html_text", "span#jtCount", "=", "1 / 6"],
+          ["html_text", "span#jtStep", "=", "撤前"],
+          ["html_text", "span#jtLeft", "=", "前提是进食。"],
+          ["html_count", "span#jtChoices", "=", 0],
+          ["html_count", "span#jtReason", "=", 0],
+          ["html_count", "span#jtResult", "=", 0],
+          ["html_count", "button#jtRemove", "=", 0],
+          ["html_count", "button#jtLocate", "=", 0]
+        ]
+      }
+    }
+  ]
+}

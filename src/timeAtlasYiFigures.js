@@ -1,4 +1,5 @@
 import {hours} from './timeAtlasCycles.js'
+import {figureButton} from './timeAtlasSixEntries.js'
 import {describe,levels,operations,gua,changed} from './timeAtlasYiLab.js'
 import * as book from './timeAtlasYiModel.js'
 const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt,kin,twin,rankMate,checkedPairings}=book
@@ -102,7 +103,7 @@ function water(s){
   diagram:svg(heading+'，'+legend,chart),
   legend,
   read,
-  controls:select('互换上下卦','gua',['水火既济','火水未济'],idx)+select('选择读法','layer',['看卦象','查当位','看相应','读心肾'],mode)+(mode===3?sleepLink():''),
+  controls:select('互换上下卦','gua',['水火既济','火水未济'],idx)+select('选择读法','layer',['看卦象','查当位','看相应','读心肾'],mode)+(mode===3?figureButton('wm'):''),
   under:'可拖转人体。卦画与箭头只在图解中变化。',
   refs:mode===3?source([1,'AKTYAHND','图308'],[1,'AK2DU5DG'],[1,'AKJWPFEC','图420'],[2,'BKK7UDP2'],[2,'BKEWKRTB']):mode===0?source([1,'AKQ45GMG'],[2,'BKTXHWJZ','图447'],[2,'BKL8WCJR','图406'],'ji','wei'):source([1,'AKE5PEU3'],[1,'AK9HV6HC'],[1,'AKAXZFVK'],'ji','wei'),
   lights:[['heart',red,'心'],['kidneys',blue,'双肾']]
@@ -297,8 +298,11 @@ function axes(s,axisControls){
 }
 
 
-function sleepLink(figure=''){
- return '<button class="phOpen" data-six-sleep="少阴" data-sleep-figure="'+figure+'" aria-haspopup="dialog">少阴寤寐辨读'+(figure?' · '+figure:'')+'</button>'
+// In the 子-first cycle, each block of three has a middle month,
+// a season's last month and the first month of the following season.
+function figureLink(name){
+ if(name==='晋'||name==='明夷')return figureButton('wm',name)
+ return cycle.indexOf(name)%3>0?figureButton('jt',name):''
 }
 function lab(s){
  const {trail,cursor}=s.track,last=trail.length-1
@@ -334,7 +338,7 @@ function lab(s){
  return {
    fighead:`第 ${now.number} 卦 · ${now.name}　上${now.high}下${now.low}`,diagram,transport:nav,
    legend:'点击任一爻变阴阳 · 金色标出本步变化',read,
-   controls:controls+(now.name==='晋'||now.name==='明夷'?sleepLink(now.name):''),
+   controls:controls+figureLink(now.name),
    bodyhead:example===0||example===1?'心与双肾':'本步只读卦画',
    lights:example===0||example===1?[['heart',red,'心'],['kidneys',blue,'双肾']]:[],
    under:'卦序据《周易》。变化操作为读图练习，不作占断。',

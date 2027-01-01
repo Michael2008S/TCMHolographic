@@ -18,8 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
- [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixEntries|Stage)/,'time/linkedBooks'],
- [/^timeAtlas(?:SixOutlines|SixWindows|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixEntries|Stage|Seminars)/,'site/meshDemand site/timeSite'],
+ [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixRecheck|SixEntries|Stage)/,'time/linkedBooks'],
+ [/^timeAtlas(?:SixOutlines|SixWindows|SixEvidence|SixGates|SixPhases|SixKeys|SixContext|SixSpatial|SixTiming|SixSleep|SixTransition|SixRecheck|SixEntries|Stage|Seminars)/,'site/meshDemand site/timeSite'],
  [/^timeAtlas$/,'core/browser core/explore'],
  [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -75,7 +75,8 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(path==='pdd.json'||/^(?:prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep)\.prompt\.md|prompts\/views\/six-(?:evidence|gates|phases|keys|context|spatial|timing)__board\.ui\.svg|prompts\/views\/six-sleep__reading\.ui\.svg|\.pdd\/(?:cards\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep)\.prompt\.svg|records\/prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep)\.json))$/.test(path)||
+     if(path==='pdd.json'||/^(?:prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition)\.prompt\.md|prompts\/views\/six-(?:evidence|gates|phases|keys|context|spatial|timing)__board\.ui\.svg|prompts\/views\/six-(?:sleep|transition)__reading\.ui\.svg|\.pdd\/(?:cards\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition)\.prompt\.svg|records\/prompts\/six-(?:evidence|gates|phases|keys|context|spatial|timing|sleep|transition)\.json))$/.test(path)||
+        /^(?:user_stories|tests)\/six-transition-(?:conditions|seasons|records|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-sleep-(?:words|passages|figures|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-timing-(?:layers|compare|withdraw|practice|link)\.(?:md|json)$/.test(path)||
         /^(?:user_stories|tests)\/six-spatial-(?:route|places|records|guide|link)\.(?:md|json)$/.test(path)||

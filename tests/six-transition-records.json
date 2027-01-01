@@ -1,0 +1,331 @@
+{
+  "entry_path": "prompts/six-transition.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#jtName", "=", "厥阴"],
+          ["html_exists", "button#jtMode2"]
+        ]
+      }
+    },
+    {
+      "id": "same",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtMode2",
+          "value": "jtMode2"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#jtTimeA", "=", "同刻"],
+          ["html_text", "span#jtTimeB", "=", "同刻"],
+          ["html_text", "span#jtA", "=", "上部觉热"],
+          ["html_text", "span#jtB", "=", "手足觉冷"],
+          ["html_text", "span#jtQuestion", "=", "这两条能支持哪种时间关系？"],
+          ["html_exists", "button#jtWhen"],
+          ["html_exists", "button#jtCase1"],
+          ["html_exists", "button#jtCase2"],
+          ["html_count", "button#jtReverse", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "together",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "same#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer0",
+          "value": "jtAnswer0"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "两处共用一个时点，只能说同刻并见。"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "together#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtWhen",
+          "value": "jtWhen"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_count", "span#jtTimeA", "=", 0],
+          ["html_count", "span#jtTimeB", "=", 0],
+          ["html_text", "span#jtA", "=", "上部觉热"],
+          ["html_text", "span#jtB", "=", "手足觉冷"],
+          ["html_count", "span#jtWhy", "=", 0],
+          ["html_text", "span#jtMark", "=", "未作答"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer3",
+          "value": "jtAnswer3"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "时点已撤，摆放顺序不能当作先后。"]
+        ]
+      }
+    },
+    {
+      "id": "two",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtCase1",
+          "value": "jtCase1"
+        }
+      },
+      "checks": {
+        "two": [
+          ["html_text", "span#jtTimeA", "=", "初记"],
+          ["html_text", "span#jtTimeB", "=", "再记"],
+          ["html_text", "span#jtA", "=", "手足逆冷"],
+          ["html_text", "span#jtB", "=", "手足温暖"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0],
+          ["html_exists", "button#jtReverse"]
+        ]
+      }
+    },
+    {
+      "id": "before",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "two#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer1",
+          "value": "jtAnswer1"
+        }
+      },
+      "checks": {
+        "two": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "初记冷，再记温，只说明这两次的先后。"]
+        ]
+      }
+    },
+    {
+      "id": "reverse",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "before#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtReverse",
+          "value": "jtReverse"
+        }
+      },
+      "checks": {
+        "two": [
+          ["html_text", "span#jtA", "=", "手足温暖"],
+          ["html_text", "span#jtB", "=", "手足逆冷"],
+          ["html_text", "span#jtTimeA", "=", "初记"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "after",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reverse#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer2",
+          "value": "jtAnswer2"
+        }
+      },
+      "checks": {
+        "two": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "初记温，再记冷，只说明这两次的先后。"]
+        ]
+      }
+    },
+    {
+      "id": "groups",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "after#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtCase2",
+          "value": "jtCase2"
+        }
+      },
+      "checks": {
+        "group": [
+          ["html_text", "span#jtTimeA", "=", "前段"],
+          ["html_text", "span#jtTimeB", "=", "后段"],
+          ["html_text", "span#jtA", "=", "冷 冷 温"],
+          ["html_text", "span#jtB", "=", "冷 温 温"],
+          ["html_text", "span#jtCountA", "=", "温 1 次"],
+          ["html_text", "span#jtCountB", "=", "温 2 次"],
+          ["html_text", "span#jtQuestion", "=", "按两段各三次比较，温的次数怎样变？"],
+          ["html_exists", "button#jtDrop"],
+          ["html_exists", "button#jtLevel"]
+        ]
+      }
+    },
+    {
+      "id": "rise",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "groups#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer0",
+          "value": "jtAnswer0"
+        }
+      },
+      "checks": {
+        "group": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "两段记全，温由一次增到两次。"]
+        ]
+      }
+    },
+    {
+      "id": "swap",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rise#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtReverse",
+          "value": "jtReverse"
+        }
+      },
+      "checks": {
+        "group": [
+          ["html_text", "span#jtA", "=", "冷 温 温"],
+          ["html_text", "span#jtB", "=", "冷 冷 温"],
+          ["html_text", "span#jtCountA", "=", "温 2 次"],
+          ["html_text", "span#jtCountB", "=", "温 1 次"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "fall",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "swap#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer1",
+          "value": "jtAnswer1"
+        }
+      },
+      "checks": {
+        "group": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "两段记全，温由两次减到一次。"]
+        ]
+      }
+    },
+    {
+      "id": "lost",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fall#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtDrop",
+          "value": "jtDrop"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text", "span#jtB", "=", "冷 缺记 温"],
+          ["html_count", "span#jtCountB", "=", 0],
+          ["html_text", "span#jtCountA", "=", "温 2 次"],
+          ["html_text", "span#jtMark", "=", "未作答"],
+          ["html_count", "span#jtWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "gap",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "lost#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "jtAnswer3",
+          "value": "jtAnswer3"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text", "span#jtMark", "=", "答对了"],
+          ["html_text", "span#jtWhy", "=", "少了一次记录，不能把缺记算作冷或温。"]
+        ]
+      }
+    }
+  ]
+}

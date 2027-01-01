@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="952" viewBox="0 0 920 952" role="img"><title>Inputs, outputs and dependencies of prompts/six-transition</title><style>.f10{fill:#0F172A}.f11{fill:#FFFFFF}.f12{fill:#A5B4C8}.f13{fill:#334155}.f14{fill:#F8FAFC}.f15{fill:#64748B}.f18{fill:#4338CA}.f19{fill:#0F172A}.f1c{fill:#475569}.f1d{fill:#475569}.f1e{fill:#F1F5F9}.f1f{fill:#334155}.f1g{fill:#FFFFFF}.s1a{stroke:#E2E8F0}.s1b{stroke:#CBD5E1}.s1d{stroke:#475569}@media (prefers-color-scheme:dark){.f10{fill:#262C36}.f11{fill:#F0F6FC}.f12{fill:#9DA7B3}.f13{fill:#C9D1D9}.f14{fill:#0D1117}.f15{fill:#8B949E}.f18{fill:#A5B4FC}.f19{fill:#F0F6FC}.f1c{fill:#9DA7B3}.f1d{fill:#9DA7B3}.f1e{fill:#1C2128}.f1f{fill:#C9D1D9}.f1g{fill:#161B22}.s1a{stroke:#30363D}.s1b{stroke:#3D444D}.s1d{stroke:#9DA7B3}}</style>
+<rect x="0.5" y="0.5" width="919" height="951" rx="12" class="f14 s1a"/>
+<rect x="296" y="23" width="328" height="912" rx="10" class="f10" opacity="0.07"/>
+<rect x="295" y="20" width="330" height="912" rx="10" class="f1g s1b"/>
+<path d="M295 56V30A10 10 0 0 1 305 20H615A10 10 0 0 1 625 30V56Z" class="f10"/>
+<line x1="295" y1="106" x2="625" y2="106" class="s1a"/>
+<line x1="295" y1="188" x2="625" y2="188" class="s1a"/>
+<line x1="295" y1="238" x2="625" y2="238" class="s1a"/>
+<line x1="295" y1="288" x2="625" y2="288" class="s1a"/>
+<line x1="295" y1="338" x2="625" y2="338" class="s1a"/>
+<line x1="295" y1="388" x2="625" y2="388" class="s1a"/>
+<line x1="295" y1="470" x2="625" y2="470" class="s1a"/>
+<line x1="295" y1="520" x2="625" y2="520" class="s1a"/>
+<line x1="295" y1="586" x2="625" y2="586" class="s1a"/>
+<line x1="295" y1="636" x2="625" y2="636" class="s1a"/>
+<line x1="295" y1="718" x2="625" y2="718" class="s1a"/>
+<line x1="295" y1="816" x2="625" y2="816" class="s1a"/>
+<line x1="295" y1="866" x2="625" y2="866" class="s1a"/>
+<rect x="180.2" y="462.14" width="58.8" height="26" rx="6" class="f1e s1b"/>
+<rect x="681" y="68" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="126.5" width="198.64" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="200" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="250" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="300" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="350" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="401" width="198.64" height="56" rx="6" class="f1g s1b"/>
+<rect x="681" y="482" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="532.5" width="198.64" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="590.5" width="198.64" height="41" rx="6" class="f1g s1b"/>
+<rect x="681" y="709" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="828" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="886" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<g fill="none" stroke-width="1.5">
+<path d="M239 475.14C263 475.14 263 81 287 81M239 475.14C263 475.14 263 147 287 147M239 475.14C263 475.14 263 213 287 213M239 475.14C263 475.14 263 263 287 263M239 475.14C263 475.14 263 313 287 313M239 475.14C263 475.14 263 363 287 363M239 475.14C263 475.14 263 429 287 429M239 475.14C263 475.14 263 495 287 495M239 475.14C263 475.14 263 553 287 553M239 475.14C263 475.14 263 611 287 611M239 475.14C263 475.14 263 677 287 677M239 475.14C263 475.14 263 767 287 767M239 475.14C263 475.14 263 841 287 841M239 475.14C263 475.14 263 899 287 899M625 81H673M625 147H673M625 213H673M625 263H673M625 313H673M625 363H673M625 429H673M625 495H673M625 553H673M625 611H673M625 677C649 677 649 722 673 722M625 767C649 767 649 722 673 722M625 841H673M625 899H673" class="s1d"/>
+</g>
+<path d="M294 147l-8 -5v10zM294 213l-8 -5v10zM294 263l-8 -5v10zM294 313l-8 -5v10zM294 363l-8 -5v10zM294 429l-8 -5v10zM294 495l-8 -5v10zM294 553l-8 -5v10zM294 611l-8 -5v10zM294 677l-8 -5v10zM294 767l-8 -5v10zM294 81l-8 -5v10zM294 841l-8 -5v10zM294 899l-8 -5v10zM680 147l-8 -5v10zM680 213l-8 -5v10zM680 263l-8 -5v10zM680 313l-8 -5v10zM680 363l-8 -5v10zM680 429l-8 -5v10zM680 495l-8 -5v10zM680 553l-8 -5v10zM680 611l-8 -5v10zM680 722l-8 -5v10zM680 81l-8 -5v10zM680 841l-8 -5v10zM680 899l-8 -5v10z" class="f1d"/>
+<circle cx="239" cy="475.14" r="3" class="f1d"/>
+<circle cx="625" cy="81" r="3" class="f1d"/>
+<circle cx="625" cy="147" r="3" class="f1d"/>
+<circle cx="625" cy="213" r="3" class="f1d"/>
+<circle cx="625" cy="263" r="3" class="f1d"/>
+<circle cx="625" cy="313" r="3" class="f1d"/>
+<circle cx="625" cy="363" r="3" class="f1d"/>
+<circle cx="625" cy="429" r="3" class="f1d"/>
+<circle cx="625" cy="495" r="3" class="f1d"/>
+<circle cx="625" cy="553" r="3" class="f1d"/>
+<circle cx="625" cy="611" r="3" class="f1d"/>
+<circle cx="625" cy="677" r="3" class="f1d"/>
+<circle cx="625" cy="767" r="3" class="f1d"/>
+<circle cx="625" cy="841" r="3" class="f1d"/>
+<circle cx="625" cy="899" r="3" class="f1d"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<g font-size="11.5" text-anchor="end" class="f12"><text x="609" y="43">14 controls</text></g>
+<g font-size="11" font-weight="700" class="f15"><text x="309" y="77.5">1</text><text x="309" y="127.5">2</text><text x="309" y="209.5">3</text><text x="309" y="259.5">4</text><text x="309" y="309.5">5</text><text x="309" y="359.5">6</text><text x="309" y="409.5">7</text><text x="309" y="491.5">8</text><text x="309" y="541.5">9</text><text x="309" y="607.5">10</text><text x="309" y="657.5">11</text><text x="309" y="739.5">12</text><text x="309" y="837.5">13</text><text x="309" y="887.5">14</text></g>
+<g font-size="12.5" font-weight="700" class="f19"><text x="331" y="77.5">两组条件、四季交接、厥热先后、撤去再答<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="127.5">上行前提、下行前提、交换后项、另段对照、恢复</text><text x="331" y="143.5">原配<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtSource0,</tspan></text><text x="331" y="209.5">丑到寅、辰到巳、未到申、戌到亥<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="259.5">取象、再纳寅或只比季末<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtImage,</tspan></text><text x="331" y="309.5">左图、右图的送卦去推演<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtLab0,</tspan></text><text x="331" y="359.5">例甲、例乙、例丙<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtCase0,</tspan></text><text x="331" y="409.5">撤去或恢复时点、互换先后、撤去或补回中次、改</text><text x="331" y="425.5">为同次数或还原差别<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtWhen,</tspan></text><text x="331" y="491.5">依题下顺序选择<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtAnswer0,</tspan></text><text x="331" y="541.5">支持、相反、不足、撤去一份、揭晓<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="607.5">下一题、再练、本题回查<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtNext,</tspan></text><text x="331" y="657.5">六经提纲、同症异机对读、三阴三阳开合枢、六经</text><text x="331" y="673.5">时相辨析、病机关键条件<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#jtOutline,</tspan></text><text x="331" y="739.5">四时脉与方论异读、六经三维辨读、六经时相与方</text><text x="331" y="755.5">义、少阴寤寐辨读、按本列盲练<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="837.5">丑、寅、卯<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olHour0,</tspan></text><text x="331" y="887.5">看时相对读、带到天人时序、带到医易同观、返回</text></g>
+<g font-size="12" class="f15"><text x="331" y="903.5">·<tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" class="f1c"> button#olGrid, button#olTime,</tspan></text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f18"><text x="180.2" y="43">INPUTS</text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f1f"><text x="681" y="43">OUTPUTS</text></g>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">
+<g font-size="13.5" font-weight="700" class="f11"><text x="311" y="43">prompts/six-transition</text></g>
+<g font-size="11" class="f1c"><text x="331" y="93.5">button#jtMode0, button#jtMode3</text><text x="331" y="159.5">button#jtSource1, button#jtFlip,</text><text x="331" y="175.5">button#jtOther, button#jtReset</text><text x="331" y="225.5">button#jtEnd0, button#jtEnd3</text><text x="331" y="275.5">button#jtRange</text><text x="331" y="325.5">button#jtLab1</text><text x="331" y="375.5">button#jtCase2</text><text x="331" y="441.5">button#jtReverse, button#jtDrop,</text><text x="331" y="457.5">button#jtLevel</text><text x="331" y="507.5">button#jtAnswer3</text><text x="331" y="557.5">button#jtPick0, button#jtPick2,</text><text x="331" y="573.5">button#jtRemove, button#jtReveal</text><text x="331" y="623.5">button#jtAgain, button#jtLocate</text><text x="331" y="689.5">button#jtEvidence, button#jtGates,</text><text x="331" y="705.5">button#jtPhases, button#jtKeys</text><text x="331" y="771.5">button#jtContext, button#jtSpatial,</text><text x="331" y="787.5">button#jtTiming, button#jtSleep,</text><text x="331" y="803.5">button#jtBlind</text><text x="331" y="853.5">button#olHour2</text><text x="331" y="919.5">button#olYi, button#jtBack</text></g>
+<g font-size="11.5" class="f13"><text x="191.2" y="479.14">click</text><text x="692" y="85">state.mode</text><text x="692" y="143.5">state.leads,</text><text x="692" y="158.5">state.flip, state.other</text><text x="692" y="217">state.end</text><text x="692" y="267">state.image, state.tiger</text><text x="692" y="317">state.view</text><text x="692" y="367">state.sample</text><text x="692" y="418">state.dated,</text><text x="692" y="433">state.reverse,</text><text x="692" y="448">state.drop, state.level</text><text x="692" y="499">state.answer</text><text x="692" y="549.5">state.pick, state.first,</text><text x="692" y="564.5">state.shown</text><text x="692" y="607.5">state.at, state.round,</text><text x="692" y="622.5">state.view</text><text x="692" y="726">state.view</text><text x="692" y="845">state.branch</text><text x="692" y="903">state.view, state.clock</text></g>
+</g>
+</svg>

@@ -1,5 +1,6 @@
 // Prompt: prompts/six-sleep.prompt.md
 
+import {fresh,practise,quiz} from './timeAtlasSixRecheck.js'
 import {sixSlots} from './timeAtlasSixWindowsData.js'
 import {turns,roles} from './timeAtlasSixGates.js'
 
@@ -17,7 +18,7 @@ const figures=[
 
 // Each example keeps the source of the judgement distinct from the question.
 // Removing a detail can leave the judgement intact, including a negative one.
-export const picks=['支持','相反','不足']
+export {picks} from './timeAtlasSixRecheck.js'
 const result='例记已交代睡着了。'
 export const exercises=[
  {task:result,items:['起初觉得困。','后来睡着了。'],remove:1,correct:[0,2],why:'撤去结果，只能读到困意。',lookup:{note:1,ask:1}},
@@ -29,8 +30,6 @@ export const exercises=[
 ]
 
 const all=()=>[true,true,true]
-const unanswered={first:null,pick:null,shown:false}
-const fresh=()=>({...unanswered,at:0,round:[]})
 const slot=sixSlots.少阴
 
 export function startSleep({branch},shape){
@@ -66,7 +65,6 @@ export function sleepReading(s,context){
  return view
 }
 
-const quiz=(question,labels,reasons,correct)=>({question,labels,correct,why:reasons[correct]})
 export function sleepQuiz(s){
  if(s.mode===0){
    if(s.ask)return quiz('只看例记，睡着了吗？',
@@ -90,26 +88,13 @@ export function sleepQuiz(s){
    ['这一读以出地比醒来。','这一读以入地比入睡。','只看上下两卦，不能补出寤寐解释。'],s.image?s.figure:2)
 }
 
-function practise(s,id){
- if(s.shown){
-   if(s.at===exercises.length-1)return id==='wmAgain'?{...s,...fresh()}:s
-   return id==='wmNext'?{...s,...unanswered,at:s.at+1}:s
- }
- const match=/^wmPick([0-2])$/.exec(id)
- if(match&&+match[1]!==s.pick)return {...s,pick:+match[1]}
- if(s.pick==null)return s
- if(id==='wmRemove'&&s.first==null)return {...s,first:s.pick,pick:null}
- if(id==='wmReveal'&&s.first!=null)return {...s,shown:true,round:[...s.round,[s.first,s.pick]]}
- return s
-}
-
 const toggle=(flags,i)=>flags.map((v,n)=>i===n?!v:v)
 export function changeSleep(s,id){
  if(typeof id!=='string')return s
  const update=patch=>({...s,...patch,answer:null})
  const mode=/^wmMode([0-3])$/.exec(id)
  if(mode)return s.mode===+mode[1]?s:update({mode:+mode[1],...fresh()})
- if(s.mode===3)return practise(s,id)
+ if(s.mode===3)return practise(s,id,exercises)
  const action=/^(wmAnswer|olHour|wmWord|wmAsk|wmNote|wmPair|wmPart)([0-3])$/.exec(id)
  if(action){
    const i=+action[2]

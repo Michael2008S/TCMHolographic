@@ -45,15 +45,24 @@ export function setupSixWindows($,take,scene){
  let selected,pin,masked,opener
  let reader,spatial,lesson,carried,fromGrid,gridScroll,gridEntry,maskScroll
  const trail=[]
- // A nested Back keeps the caller. A real close discards the entire
- // visit, including any revealed answers and the live announcement.
- panel.addEventListener('close',()=>{
-   if(panel.open)return
+ // The dialog's close event is queued. Clear the old reading before
+ // handing off, even if another visit starts in the same turn.
+ function discardLesson(){
    spatial?.()
    lesson=null
    trail.length=0
    outline.replaceChildren()
    status.textContent=''
+ }
+ function closeVisit(){
+   clearArrival()
+   discardLesson()
+   panel.close()
+ }
+ // The host can also close the panel directly. Ignore a late close
+ // after a new visit or an explicit handoff.
+ panel.addEventListener('close',()=>{
+   if(!panel.open&&lesson)discardLesson()
  })
  function clearArrival(){
    for(const [,key] of sixLessons)$(key+'Host')?.removeAttribute('id')
@@ -154,15 +163,12 @@ export function setupSixWindows($,take,scene){
  }
  function showGrid(carry){
    const origin=lesson.kind
-   spatial?.()
    if(carry){
      selected=find(lesson.branch)
      carried={column:selected,name:lesson.name}
      paint()
    }
-   lesson=null
-   trail.length=0
-   outline.replaceChildren()
+   discardLesson()
    showView(false)
    if(origin)reader.lessonArrival($,origin)
    panel.scrollTop=carry?0:gridScroll
@@ -175,19 +181,16 @@ export function setupSixWindows($,take,scene){
    if(panel.open)return
    const d=trigger.dataset,target=lessonEntry(d)
    opener=trigger
-   status.textContent=''
+   discardLesson()
    selected=find(d.phaseScale||d.sixOpen)||find(time.hour.label[0])
    carried=null
    pin=null
    masked=false
-   lesson=null
-   trail.length=0
-   outline.replaceChildren()
    if(d.sixContext!=null)return startReading(d.sixContext,
      {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
    if(d.sixKeys!=null)return startReading(d.sixKeys,{key:'mk',mode:+d.keysMode||0,scope:+d.keysScope||0})
    if(d.sixPhases!=null)return startReading(d.sixPhases,{key:'ph',mode:d.phaseScale!=null?2:0})
-   if(target)return startReading(d['six'+target[0]],{key:target[1],scope:d.sleepFigure})
+   if(target)return startReading(d['six'+target[0]],{key:target[1],scope:d.sleepFigure||d.transitionFigure})
    showView(false)
    paint()
    panel.showModal()
@@ -204,11 +207,9 @@ export function setupSixWindows($,take,scene){
      return
    }
    if(lesson&&fromGrid)return showGrid(false)
-   spatial?.()
-   const sleep=lesson?.kind==='wm'
-   if(sleep)clearArrival()
-   panel.close()
-   if(sleep)reader.lessonArrival($,'wm',$('studyOptions').contains(opener))
+   const key=lesson?.kind
+   closeVisit()
+   if(key&&reader.fixedLesson(key))reader.lessonArrival($,key,$('studyOptions').contains(opener))
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
@@ -223,18 +224,16 @@ export function setupSixWindows($,take,scene){
      trail.push({lesson,id,scroll:panel.scrollTop})
      return displayLesson(reader.enterLesson(key,lesson,outlineContext,undefined,id))
    }
-   if(lesson.kind==='wm'&&lesson.mode===3&&/^(?:olGrid|olTime|olYi)$/.test(id))return
+   if(reader.fixedLesson(lesson.kind)&&lesson.mode===3&&/^ol/.test(id))return
    if(id==='olGrid')return showGrid(true)
    const destinations={olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
    const study=id==='phMeasure'?[86,{tab:0,branch:+(lesson.branch==='子')}]:reader.studyLink(lesson,id)
-   const figure=reader.sleepDestination(lesson,id,outlineContext)
+   const figure=reader.figureDestination(lesson,id,outlineContext)
    if(study||figure||Object.hasOwn(destinations,id)){
-     if(lesson.kind==='wm')clearArrival()
-     spatial()
-     panel.close()
-     const origin=lesson.kind
+     const {kind:origin,branch,name}=lesson
      const options=study||figure||(origin==='gt'?reader.gateDestination(lesson,masked):undefined)
-     const ready=take(study?'study':figure?'figure':destinations[id],lesson.branch,lesson.name,options)
+     closeVisit()
+     const ready=take(study?'study':figure?'figure':destinations[id],branch,name,options)
      if(study)Promise.resolve(ready).then(()=>{
        if(!panel.open&&$('screen').open&&!$('studyPlot').hidden&&$('studyChoose').value===String(study[0]))reader.lessonArrival($,origin,true)
      })
@@ -270,7 +269,7 @@ export function setupSixWindows($,take,scene){
    if(Object.hasOwn(routes,b.id))return startReading(carried?.column===selected?carried.name:null,{key:routes[b.id],id:b.id})
    if(b.id==='sixClose')return back()
    if(b.id==='sixTime'||b.id==='sixYi'){
-     panel.close()
+     closeVisit()
      take(b.id==='sixYi'?'yi':'time',selected.branch)
      return
    }

@@ -1,26 +1,10 @@
 // Prompt: prompts/six-sleep.prompt.md
 
 export const sleepStyle=`
-.wmHead #wmBack,.wmLesson button{color:var(--ink);background:#123435;border:1px solid #416462;padding:7px 6px;font-size:15px;line-height:1.45;min-height:40px;min-width:0;white-space:normal;scroll-margin-top:92px}
-.wmHead #wmBack{margin-left:auto;padding-inline:14px}
-.wmHead #sixArrival{color:var(--soft)}
-.wmHead #wmBack:hover,.wmLesson button:hover{background:#204944}
-.wmLesson button[aria-pressed=true]{background:#234d47;color:#a9eed7;border-color:#83c4b3;font-weight:600}
-.wmLesson,.wmRow,.wmBoard,.wmCard,.wmAside,.wmPieces{display:grid;gap:8px;min-width:0}
-.wmLesson{margin:14px 0;gap:12px;grid-template-columns:minmax(0,1fr)}
-.wmLesson .olRow{margin:0}
-.wmN2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wmN3,.wmPieces{grid-template-columns:repeat(3,minmax(0,1fr))}
-.wmN4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wmBoard,.wmAside,.wmPieces{display:grid;gap:8px;min-width:0}
+.wmPieces{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wmLayers strong{color:var(--sea)}
 .wmBoard{grid-template-columns:2fr 3fr;gap:12px}
-.wmCard{border:1px solid #395d5b;border-radius:12px;background:#102f30;padding:12px 14px;gap:10px}
-.wmCard b,#wmWhy,#wmChoices,.wmLayers strong{color:var(--sea)}
-.wmLesson small,.wmNote,.wmRef small{font-size:13px;line-height:1.55;color:#aecac3}
-.wmBar,.wmPair{display:flex;align-items:center;gap:8px}
-.wmBar{justify-content:space-between;flex-wrap:wrap}
-.wmBar button{padding:5px 10px;min-height:35px;font-size:14px}
-.wmPair>*{flex:1}
-.wmPair>.wmRow{flex:2}
 .wmLesson .wmFold{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 22px;align-content:center;gap:3px;min-height:68px;text-align:left;padding:10px 12px;border-radius:9px}
 .wmFold .wmSign{grid-column:2;grid-row:1;justify-self:end;font-size:17px;line-height:1.2;color:var(--sea)}
 .wmLabel{font-size:14px;color:#a1e8d4;font-weight:600}
@@ -81,20 +65,10 @@ export const sleepStyle=`
  .wmHalf svg{max-width:110px}
  .wmLayers{padding:0 8px}
  .wmLayers .wmFold{min-height:58px;padding-block:8px}
- .wmN4{grid-template-columns:repeat(2,minmax(0,1fr))}
- .wmBar .wmN2{width:100%}
- .wmLesson .wmRow button{font-size:14px;padding-inline:4px}
 }
 @media(max-width:620px){
- .wmHead #wmBack{grid-column:2;grid-row:1/3;font-size:13px;max-width:7em;padding-inline:7px}
- .wmHead #olTitle{font-size:19px}
- .wmHead .olWhen{font-size:13px}
- .wmHead small#sixArrival{font-size:12px}
- .wmLesson{gap:8px;margin:9px 0}
- .wmBoard,.wmAside,.wmRow,.wmCard,.wmPieces,.wmPair{gap:6px}
- .wmCard:not(.wmExplain):not(.wmLayers){padding:10px}
- .wmQuiz b,.wmFold strong,.wmNotes p,.wmTask h3{font-size:16px}
- .wmQuiz .wmBar{gap:1px 6px}
+ .wmBoard,.wmAside,.wmPieces{gap:6px}
+ .wmFold strong,.wmNotes p{font-size:16px}
  .wmPieces .wmFold{padding:8px;align-content:start}
  .wmRef{font-size:14px}
  .wmRef small{width:100%}
@@ -106,6 +80,5 @@ export const sleepStyle=`
  .wmWords .wmFold small{font-size:12px}
  .wmPieces .wmLabel{font-size:13px}
  #wmImage strong{font-size:15px}
- .wmLesson .wmRow button,.wmPair button{font-size:13px;padding-inline:2px}
 }
 `
