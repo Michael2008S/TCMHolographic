@@ -152,10 +152,11 @@ test('历史页面缓存命中、损坏重建、锁文件变更和禁用缓存',
 })
 
 import {verifyCases,unitNames,replayKeys,failureSummary,caseLimit,caseViews,studyCount,combineViews} from './test-report.mjs'
-test('仅联读全目录获得独立进程时限，其它浏览器用例沿用原时限',()=>{
+test('时相双端共用长用例时限，联读按端计时，其余时限保持不变',()=>{
  for(const [group,names] of Object.entries(groups)){
    for(const name of names){
-     const minutes=group+'/'+name==='time/linkedBooks'?25:name==='film'?40:8
+     const key=group+'/'+name
+     const minutes=key==='time/linkedBooks'?25:(key==='time/clockComparison'||name==='film')?40:8
      assert.equal(caseLimit(group,name),minutes*60000)
      assert.deepEqual(caseViews(group,name),minutes===25?['desktop','phone']:[''])
    }
