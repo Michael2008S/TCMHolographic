@@ -140,12 +140,9 @@
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
 <!-- published-preview -->
-**已发布的待审预览 v5.132.0-preview.1**　构建 `d13d9411e7`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.132.0-preview.1)
+**已发布的待审预览 v5.259.0-preview.3**　构建 `ba3b544e67`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.259.0-preview.3)
 
-> [!WARNING]
-> **Apple 芯片 Mac 用户请暂缓使用本版 PKG。** 安装程序显示成功后，系统未能通过应用校验。请保留系统安全设置，改用在线图谱或离线便携版。修复将在下个版本提供。
-
-[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.132.0-preview.1/GuanLuo-5.132.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG（暂缓使用）](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.132.0-preview.1/GuanLuo-5.132.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.132.0-preview.1/GuanLuo-5.132.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.132.0-preview.1/GuanLuo-5.132.0-preview.1-source.zip)
+[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.259.0-preview.3/GuanLuo-5.259.0-preview.3-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.259.0-preview.3/GuanLuo-5.259.0-preview.3-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.259.0-preview.3/GuanLuo-5.259.0-preview.3-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.259.0-preview.3/GuanLuo-5.259.0-preview.3-source.zip)
 
 下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。
 <!-- /published-preview -->
